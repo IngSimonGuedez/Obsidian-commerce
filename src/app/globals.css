@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   OBSIDIAN — DARK CINEMATIC ART DIRECTION
+   Dark Cinematic Minimalism · Editorial Composition · Sculptural Tonal Depth
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Mineral Base Palette */
+  --obsidian-deep: #13161b;
+  --obsidian-bg: #181b20;
+  --obsidian-surface-low: #1c2027;
+  --obsidian-graphite: #20242b;
+  --obsidian-slate: #282f3a;
+  --obsidian-blue-gray: #343d49;
+  --obsidian-mid-gray: #4c5560;
+
+  /* Editorial Text Hierarchy */
+  --obsidian-smoke: #d9dee5;
+  --obsidian-text-sec: #929ca9;
+  --obsidian-text-muted: #65707d;
+
+  /* Restrained Dual Accents (< 8% surface budget) */
+  --obsidian-turquoise: #19c8c0;
+  --obsidian-turquoise-ink: #0b1516;
+  --obsidian-amber: #d6a36f;
+
+  /* Structural Hairlines & Ambient Shadows */
+  --hairline-subtle: rgba(217, 222, 229, 0.065);
+  --hairline-strong: rgba(217, 222, 229, 0.13);
+  --frame-amber: rgba(214, 163, 111, 0.36);
+  --shadow-slab: 0 30px 64px -16px rgba(6, 8, 11, 0.68);
+
+  /* Emil Kowalski Precision Motion Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* {
+  border-color: var(--hairline-subtle);
+}
+
+html,
+body {
+  background-color: var(--obsidian-bg);
+  color: var(--obsidian-smoke);
+  font-family: var(--font-sans, "Manrope", system-ui, -apple-system, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial, "Instrument Serif", Georgia, serif);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser Surfaces — Matte & Restrained */
+::selection {
+  background-color: rgba(25, 200, 192, 0.22);
+  color: var(--obsidian-smoke);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--obsidian-turquoise);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--obsidian-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--obsidian-slate);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--obsidian-blue-gray);
+}
+
+/* Directional Studio Ambient Light (Upper-left soft falloff, zero neon) */
+.obsidian-ambient-canvas {
+  background-color: var(--obsidian-bg);
+  background-image:
+    radial-gradient(68% 54% at 14% 0%, rgba(40, 47, 58, 0.52) 0%, rgba(24, 27, 32, 0) 100%),
+    radial-gradient(50% 45% at 88% 18%, rgba(32, 36, 43, 0.55) 0%, rgba(24, 27, 32, 0) 100%);
+}
+
+/* Elevated Dark-on-Dark Architectural Slab (TRUSDO reference) */
+.obsidian-elevated-slab {
+  background: linear-gradient(155deg, #232831 0%, #1c2027 100%);
+  box-shadow: var(--shadow-slab);
+}
+
+/* Matte Tonal Monolith Surface (NovaERP reference) */
+.obsidian-monolith {
+  background: linear-gradient(180deg, rgba(32, 36, 43, 0.86) 0%, rgba(24, 28, 34, 0.92) 100%);
+  border: 1px solid var(--hairline-subtle);
+}
+
+/* Subtle Tactile Response */
+.obsidian-pressable {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.obsidian-pressable:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

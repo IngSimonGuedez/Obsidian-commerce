@@ -1,0 +1,34 @@
+# Índice de Especificaciones (`specs/`) — Ecommerce SaaS
+
+Este directorio aloja las **épicas funcionales del proyecto** bajo la metodología **Spec-Driven Development (SDD)**.
+Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos roles:
+
+- `spec.md` — **Qué** se construye (producido por `Spec Agent`, aprobado por Tech Lead).
+- `plan.md` — **Cómo** se construye técnicamente (producido por `Architect Agent`, requiere `spec.md` aprobado).
+- `tasks.md` — **Tareas atómicas** de implementación y su progreso `[ ]` / `[~]` / `[x]` (ejecutadas una a una por `Coder Agent` y auditadas por `Reviewer Agent`).
+
+---
+
+## Fase 1 — MVP Comercial (Activa)
+
+| Épica | Estado `spec.md` | Estado `plan.md` | Progreso `tasks.md` | Alcance Resumido |
+|-------|------------------|------------------|---------------------|------------------|
+| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | **Frontend Universal:** Tokens *Obsidian Cobalt & Solar Gold*, App Shell, 4 KPI Glow Cards, tablas, tabs, formularios, animaciones y `/design-system` |
+| [`001-platform-foundation`](001-platform-foundation/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Monorepo/estructura base, PostgreSQL, aislamiento multi-tenant, RBAC base, utilidades de dinero/UTC y CI |
+| [`002-commercial-website`](002-commercial-website/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Sitio comercial del SaaS: inicio, funcionalidades, cómo funciona, precios, contacto, FAQ y páginas legales |
+| [`003-auth-and-onboarding`](003-auth-and-onboarding/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Registro, login, verificación de correo, recuperación de clave, selector de tienda y wizard de onboarding |
+| [`004-merchant-core-and-settings`](004-merchant-core-and-settings/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Shell del comerciante (menú de 10 bloques), dashboard KPI, notificaciones, ajustes generales/impuestos, seguridad y tickets |
+| [`005-catalog-and-inventory`](005-catalog-and-inventory/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Productos físicos/digitales, imágenes, variantes y atributos, categorías, SKU y control de inventario |
+| [`006-storefront-and-theme-editor`](006-storefront-and-theme-editor/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Motor de tienda pública multi-tenant, editor básico de plantillas/marca/páginas/menús y SEO base |
+| [`007-checkout-orders-and-customers`](007-checkout-orders-and-customers/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Carrito, checkout, adaptadores de pago LATAM/global, métodos de envío, pedidos, comprobantes y clientes |
+| [`008-saas-subscriptions-and-billing`](008-saas-subscriptions-and-billing/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Planes (`Free`, `Starter`, `Professional`, `Enterprise`), cobro mensual/anual, límites y facturación al comerciante |
+| [`009-superadmin-control-center`](009-superadmin-control-center/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Dashboard global SaaS, gestión de usuarios/comercios/suscripciones/planes, soporte global y configuración maestra |
+
+---
+
+## Fases Futuras Planificadas (Se crearán al iniciar cada fase)
+
+> Consulta el detalle completo y mapeo de las 138 páginas en [`docs/roadmap-sdd.md`](../docs/roadmap-sdd.md) y [`docs/page-catalog.md`](../docs/page-catalog.md).
+
+- **Fase 2 — Plataforma Profesional:** `010-marketing-and-promotions` · `011-analytics-and-reports` · `012-internationalization-and-domains` · `013-apps-webhooks-and-rbac`
+- **Fase 3 — Competencia Internacional:** `014-b2b-wholesale` · `015-pos-and-branches` · `016-advanced-logistics` · `017-commerce-ai` · `018-multichannel-and-public-api`

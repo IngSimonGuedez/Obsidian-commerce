@@ -1,0 +1,41 @@
+# .gitignore — Ecommerce SaaS (TypeScript / Next.js / PostgreSQL)
+
+# Variables de entorno (NUNCA commitear secretos)
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Dependencias Node.js / pnpm / npm
+node_modules/
+.pnp
+.pnp.js
+
+# Artefactos de compilación y frameworks
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# Cobertura y reportes de testing
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# IDEs y sistema operativo
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs y temporales
+*.log
+logs/
+*.tmp
+*.bak
