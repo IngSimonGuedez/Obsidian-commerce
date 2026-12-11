@@ -11,33 +11,32 @@ export interface StatusBadgeProps {
 
 const statusMap: Record<
   OrderStatusVariant,
-  { defaultLabel: string; dotColor: string; textColor: string }
+  { defaultLabel: string; dotClass: string; textClass: string }
 > = {
   delivered: {
     defaultLabel: "Liquidada",
-    dotColor: "#19C8C0",
-    textColor: "#D9DEE5",
+    dotClass: "bg-obsidian-turquoise",
+    textClass: "text-obsidian-smoke",
   },
   shipping: {
     defaultLabel: "En tránsito",
-    dotColor: "#19C8C0",
-    textColor: "#929CA9",
+    dotClass: "bg-obsidian-turquoise/80",
+    textClass: "text-obsidian-secondary",
   },
   pending: {
     defaultLabel: "Por confirmar",
-    dotColor: "#D6A36F",
-    textColor: "#D6A36F",
+    dotClass: "bg-obsidian-amber",
+    textClass: "text-obsidian-amber",
   },
   cancelled: {
     defaultLabel: "Anulada",
-    dotColor: "#4C5560",
-    textColor: "#65707D",
+    dotClass: "bg-obsidian-mid",
+    textClass: "text-obsidian-muted",
   },
 };
 
 /**
- * Minimalist architectural presence signal (6px mineral dot + restrained typography),
- * replacing conventional loud SaaS candy-colored pills.
+ * Minimalist architectural presence signal (6px mineral dot + WCAG AA typography).
  */
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   const cfg = statusMap[status];
@@ -46,14 +45,13 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
     <span
       className={cn(
         "inline-flex items-center gap-2 text-xs tracking-wide select-none",
+        cfg.textClass,
         className,
       )}
-      style={{ color: cfg.textColor }}
     >
       <span
         aria-hidden="true"
-        className="size-1.5 rounded-full shrink-0"
-        style={{ backgroundColor: cfg.dotColor }}
+        className={cn("size-1.5 rounded-full shrink-0", cfg.dotClass)}
       />
       <span>{label ?? cfg.defaultLabel}</span>
     </span>

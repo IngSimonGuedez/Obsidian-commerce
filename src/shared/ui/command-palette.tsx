@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Search } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
-export type ObsidianSurfaceId = "overview" | "orders" | "studio" | "manifesto";
+export type ObsidianSurfaceId = "overview" | "orders" | "studio" | "manifesto" | "components";
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -74,6 +74,16 @@ export function CommandPalette({
           onClose();
         },
       },
+      {
+        id: "components",
+        coordinate: ".05",
+        label: "Taller de Componentes Originales",
+        subtitle: "Drawer arquitectónico, Stepper, Matriz de variantes, Decisión crítica y Planes",
+        onSelect: () => {
+          onNavigateSurface("components");
+          onClose();
+        },
+      },
     ],
     [onClose, onNavigateSurface],
   );
@@ -126,10 +136,10 @@ export function CommandPalette({
             filtered[activeIndex].onSelect();
           }
         }}
-        className="obsidian-elevated-slab w-full max-w-xl border border-[#343D49]"
+        className="obsidian-elevated-slab w-full max-w-xl border border-obsidian-blue-gray"
       >
         <div className="flex items-center gap-3 border-b border-[var(--hairline-subtle)] px-5 py-4">
-          <Search className="size-4 text-[#65707D] shrink-0" aria-hidden="true" />
+          <Search className="size-4 text-obsidian-muted shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             value={query}
@@ -137,15 +147,15 @@ export function CommandPalette({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Saltar a coordenada o módulo (.01, órdenes, estudio...)"
-            className="w-full bg-transparent text-sm text-[#D9DEE5] placeholder:text-[#65707D] focus:outline-none"
+            placeholder="Saltar a coordenada o módulo (.01–.05, taller, órdenes...)"
+            className="w-full bg-transparent text-base sm:text-sm text-obsidian-smoke placeholder:text-obsidian-muted focus:outline-none"
           />
-          <kbd className="font-mono-tech text-[11px] text-[#65707D]">ESC</kbd>
+          <kbd className="font-mono-tech text-xs text-obsidian-muted">ESC</kbd>
         </div>
 
         <ul className="divide-y divide-[var(--hairline-subtle)]">
           {filtered.length === 0 ? (
-            <li className="py-10 text-center text-xs text-[#65707D]">
+            <li className="py-10 text-center text-xs text-obsidian-muted">
               Sin resultados para &ldquo;{query}&rdquo;
             </li>
           ) : (
@@ -159,21 +169,21 @@ export function CommandPalette({
                     onClick={item.onSelect}
                     className={cn(
                       "flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors cursor-pointer",
-                      selected ? "bg-[#282F3A]/65" : "hover:bg-[#282F3A]/30",
+                      selected ? "bg-obsidian-slate/75" : "hover:bg-obsidian-slate/35",
                     )}
                   >
                     <div className="flex items-baseline gap-3.5 min-w-0">
-                      <span className="font-mono-tech text-xs text-[#19C8C0]">
+                      <span className="font-mono-tech text-xs text-obsidian-turquoise">
                         {item.coordinate}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm text-[#D9DEE5] truncate">{item.label}</p>
-                        <p className="text-xs text-[#65707D] truncate">{item.subtitle}</p>
+                        <p className="text-sm text-obsidian-smoke truncate">{item.label}</p>
+                        <p className="text-xs text-obsidian-muted truncate">{item.subtitle}</p>
                       </div>
                     </div>
                     {selected && (
                       <CornerDownLeft
-                        className="size-3.5 text-[#929CA9] shrink-0"
+                        className="size-3.5 text-obsidian-secondary shrink-0"
                         aria-hidden="true"
                       />
                     )}

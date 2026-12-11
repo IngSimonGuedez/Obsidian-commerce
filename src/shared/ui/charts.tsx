@@ -58,8 +58,8 @@ const DATA_BY_RANGE: Record<HorizonRange, HorizonPoint[]> = {
 };
 
 /**
- * Editorial analytical horizon curve (`Rendimiento General`) using a minimalist 2px
- * turquoise underline range selector (`7D`, `30D`, `90D`, `1A`) instead of boxy buttons.
+ * Editorial analytical horizon curve (`Rendimiento General`) with mouse, touch,
+ * and keyboard-accessible data points and a 2px turquoise underline selector.
  */
 export function PerformanceHorizonChart({ className }: { className?: string }) {
   const [range, setRange] = useState<HorizonRange>("30D");
@@ -105,8 +105,8 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <BarChart2 className="size-4 text-[#65707D] stroke-[1.5]" aria-hidden="true" />
-          <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[#D9DEE5]">
+          <BarChart2 className="size-4 text-obsidian-muted stroke-[1.5]" aria-hidden="true" />
+          <h2 className="text-[15px] font-medium tracking-[-0.01em] text-obsidian-smoke">
             Rendimiento General
           </h2>
         </div>
@@ -129,13 +129,13 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
                   setFocusIdx(null);
                 }}
                 className={cn(
-                  "relative pb-1.5 text-xs tracking-wider cursor-pointer transition-colors font-mono-tech tabular-nums",
-                  active ? "text-[#D9DEE5]" : "text-[#65707D] hover:text-[#929CA9]",
+                  "relative min-h-8 pb-1.5 text-xs tracking-wider cursor-pointer transition-colors font-mono-tech tabular-nums",
+                  active ? "text-obsidian-smoke" : "text-obsidian-muted hover:text-obsidian-secondary",
                 )}
               >
                 {item}
                 {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#19C8C0]" />
+                  <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-obsidian-turquoise" />
                 )}
               </button>
             );
@@ -147,12 +147,12 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
         viewBox={`0 0 ${w} ${h}`}
         className="w-full h-[205px] overflow-visible"
         role="img"
-        aria-label={`Curva de rendimiento general en rango ${range}`}
+        aria-label={`Curva de rendimiento general en rango ${range}. Punto activo: ${current?.date} ${current?.formatted}`}
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#19C8C0" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#19C8C0" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--obsidian-turquoise)" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="var(--obsidian-turquoise)" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
@@ -166,12 +166,12 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
                 x2={w - padR}
                 y1={y}
                 y2={y}
-                stroke="rgba(217, 222, 229, 0.05)"
+                stroke="rgba(217, 222, 229, 0.06)"
               />
               <text
                 x={2}
                 y={y + 3.5}
-                fill="#65707D"
+                fill="var(--obsidian-text-muted)"
                 fontSize="10.5"
                 className="font-mono-tech tabular-nums"
               >
@@ -197,7 +197,7 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
         <path
           d={spline}
           fill="none"
-          stroke="#19C8C0"
+          stroke="var(--obsidian-turquoise)"
           strokeWidth="1.75"
           strokeLinecap="round"
         />
@@ -209,18 +209,29 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
               <circle
                 cx={pt.x}
                 cy={pt.y}
-                r={selected ? 4.5 : 3}
-                fill={selected ? "#19C8C0" : "#181B20"}
-                stroke="#19C8C0"
+                r={selected ? 5 : 3.5}
+                tabIndex={0}
+                role="button"
+                aria-label={`${pt.date}: ${pt.formatted}`}
+                fill={selected ? "var(--obsidian-turquoise)" : "var(--obsidian-bg)"}
+                stroke="var(--obsidian-turquoise)"
                 strokeWidth={selected ? 2 : 1.5}
-                className="cursor-pointer"
+                className="cursor-pointer outline-none"
                 onMouseEnter={() => setFocusIdx(idx)}
+                onClick={() => setFocusIdx(idx)}
+                onFocus={() => setFocusIdx(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setFocusIdx(idx);
+                  }
+                }}
               />
               <text
                 x={pt.x}
                 y={h - 6}
                 textAnchor="middle"
-                fill="#65707D"
+                fill="var(--obsidian-text-muted)"
                 fontSize="9.5"
                 className="font-mono-tech"
               >
@@ -241,14 +252,14 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
               width="76"
               height="24"
               rx="6"
-              fill="#20242B"
-              stroke="rgba(217, 222, 229, 0.14)"
+              fill="var(--obsidian-graphite)"
+              stroke="rgba(217, 222, 229, 0.16)"
             />
             <text
               x="38"
               y="15.5"
               textAnchor="middle"
-              fill="#D9DEE5"
+              fill="var(--obsidian-smoke)"
               fontSize="11"
               fontWeight="500"
               className="font-mono-tech tabular-nums"
@@ -263,7 +274,7 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
 }
 
 /**
- * Minimalist circular inventory ring gauge (`78%`) inspired by Reference 1.
+ * Minimalist circular inventory ring gauge (`78%`) using semantic OBSIDIAN tokens.
  */
 export function InventoryRingModule({ onInspect }: { onInspect?: () => void }) {
   const percentage = 78;
@@ -274,12 +285,12 @@ export function InventoryRingModule({ onInspect }: { onInspect?: () => void }) {
   return (
     <section className="obsidian-monolith rounded-[16px] p-6 flex flex-col justify-between gap-5">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-[#D9DEE5]">Inventario</span>
+        <span className="text-sm font-medium text-obsidian-smoke">Inventario</span>
         {onInspect && (
           <button
             type="button"
             onClick={onInspect}
-            className="text-xs text-[#19C8C0] hover:opacity-80 cursor-pointer"
+            className="text-xs text-obsidian-turquoise hover:opacity-80 cursor-pointer"
           >
             Ver detalle →
           </button>
@@ -294,7 +305,7 @@ export function InventoryRingModule({ onInspect }: { onInspect?: () => void }) {
               cy="42"
               r={r}
               fill="none"
-              stroke="#282F3A"
+              stroke="var(--obsidian-slate)"
               strokeWidth="5.5"
             />
             <circle
@@ -302,26 +313,26 @@ export function InventoryRingModule({ onInspect }: { onInspect?: () => void }) {
               cy="42"
               r={r}
               fill="none"
-              stroke="#19C8C0"
+              stroke="var(--obsidian-turquoise)"
               strokeWidth="5.5"
               strokeLinecap="round"
               strokeDasharray={`${strokeDash} ${c - strokeDash}`}
             />
           </svg>
-          <span className="absolute text-lg font-light text-[#D9DEE5] tabular-nums">
+          <span className="absolute text-lg font-light text-obsidian-smoke tabular-nums">
             {percentage}%
           </span>
         </div>
 
         <div className="flex flex-col gap-3">
           <div>
-            <p className="text-[11px] text-[#65707D]">Productos en stock</p>
-            <p className="text-base font-normal text-[#D9DEE5] tabular-nums">1,240</p>
+            <p className="text-xs text-obsidian-muted">Productos en stock</p>
+            <p className="text-base font-normal text-obsidian-smoke tabular-nums">1,240</p>
           </div>
           <div>
-            <p className="text-[11px] text-[#65707D]">Productos en bajo stock</p>
-            <p className="flex items-center gap-1.5 text-sm font-normal text-[#D9DEE5] tabular-nums">
-              <span className="size-1.5 rounded-full bg-[#D6A36F]" aria-hidden="true" />
+            <p className="text-xs text-obsidian-muted">Productos en bajo stock</p>
+            <p className="flex items-center gap-1.5 text-sm font-normal text-obsidian-smoke tabular-nums">
+              <span className="size-1.5 rounded-full bg-obsidian-amber" aria-hidden="true" />
               120
             </p>
           </div>

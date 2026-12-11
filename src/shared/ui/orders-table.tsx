@@ -93,9 +93,8 @@ const FILTER_INDICES: { id: "all" | OrderStatusVariant; label: string }[] = [
 ];
 
 /**
- * Editorial Frameless Orders Ledger + Interactive Order Dossier Slab.
- * Rejects repeated KPI boxes and loud pills in favor of dash-indices (`— Todas`)
- * and calm tonal hierarchy.
+ * Editorial Frameless Orders Ledger + Interactive Order Dossier Slab
+ * with full keyboard row navigation (`Tab`, `Enter`, `Space`) and WCAG AA contrast.
  */
 export function OrdersLedgerView() {
   const [filter, setFilter] = useState<"all" | OrderStatusVariant>("all");
@@ -137,12 +136,12 @@ export function OrdersLedgerView() {
                 aria-selected={active}
                 onClick={() => setFilter(item.id)}
                 className={cn(
-                  "inline-flex items-center gap-2 text-xs tracking-wide transition-colors cursor-pointer",
-                  active ? "text-[#D6A36F]" : "text-[#65707D] hover:text-[#D9DEE5]",
+                  "inline-flex min-h-9 items-center gap-2 text-xs tracking-wide transition-colors cursor-pointer",
+                  active ? "text-obsidian-amber" : "text-obsidian-muted hover:text-obsidian-smoke",
                 )}
               >
                 {active && (
-                  <span className="inline-block h-[1px] w-4 bg-[#D6A36F]" aria-hidden="true" />
+                  <span className="inline-block h-[1px] w-4 bg-obsidian-amber" aria-hidden="true" />
                 )}
                 <span>{item.label}</span>
               </button>
@@ -152,7 +151,7 @@ export function OrdersLedgerView() {
 
         <div className="relative w-full sm:w-72">
           <Search
-            className="pointer-events-none absolute right-0 top-2.5 size-4 text-[#65707D]"
+            className="pointer-events-none absolute right-0 top-3 size-4 text-obsidian-muted"
             aria-hidden="true"
           />
           <HairlineInput
@@ -170,7 +169,7 @@ export function OrdersLedgerView() {
         <div className="xl:col-span-8 overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[var(--hairline-subtle)] text-[11px] uppercase tracking-[0.14em] text-[#65707D]">
+              <tr className="border-b border-[var(--hairline-subtle)] text-[11px] uppercase tracking-[0.14em] text-obsidian-muted">
                 <th className="py-3 pr-4 font-normal">Orden</th>
                 <th className="py-3 px-4 font-normal">Pieza / Cliente</th>
                 <th className="py-3 px-4 font-normal">Pasarela</th>
@@ -181,7 +180,7 @@ export function OrdersLedgerView() {
             <tbody className="divide-y divide-[var(--hairline-subtle)]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-16 text-center text-sm text-[#65707D]">
+                  <td colSpan={5} className="py-16 text-center text-sm text-obsidian-muted">
                     No existen registros que coincidan con el criterio actual.
                   </td>
                 </tr>
@@ -191,31 +190,39 @@ export function OrdersLedgerView() {
                   return (
                     <tr
                       key={row.id}
+                      tabIndex={0}
+                      aria-selected={selected}
                       onClick={() => setSelectedId(row.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedId(row.id);
+                        }
+                      }}
                       className={cn(
-                        "group cursor-pointer transition-colors",
-                        selected ? "bg-[#20242B]/75" : "hover:bg-[#20242B]/35",
+                        "group cursor-pointer transition-colors focus-visible:bg-obsidian-slate/70",
+                        selected ? "bg-obsidian-graphite/80" : "hover:bg-obsidian-graphite/40",
                       )}
                     >
                       <td className="py-4 pr-4 pl-2 whitespace-nowrap">
-                        <p className="font-mono-tech text-xs text-[#D9DEE5] tabular-nums">
+                        <p className="font-mono-tech text-xs text-obsidian-smoke tabular-nums">
                           {row.code}
                         </p>
-                        <p className="text-[11px] text-[#65707D] mt-0.5">{row.ago}</p>
+                        <p className="text-xs text-obsidian-muted mt-0.5">{row.ago}</p>
                       </td>
                       <td className="py-4 px-4">
-                        <p className="text-sm font-normal text-[#D9DEE5]">{row.piece}</p>
-                        <p className="text-xs text-[#929CA9] mt-0.5">
-                          {row.client} · <span className="text-[#65707D]">{row.city}</span>
+                        <p className="text-sm font-normal text-obsidian-smoke">{row.piece}</p>
+                        <p className="text-xs text-obsidian-secondary mt-0.5">
+                          {row.client} · <span className="text-obsidian-muted">{row.city}</span>
                         </p>
                       </td>
-                      <td className="py-4 px-4 whitespace-nowrap text-xs text-[#929CA9]">
+                      <td className="py-4 px-4 whitespace-nowrap text-xs text-obsidian-secondary">
                         {row.channel}
                       </td>
                       <td className="py-4 px-4 whitespace-nowrap">
                         <StatusBadge status={row.status} />
                       </td>
-                      <td className="py-4 pl-4 pr-2 text-right whitespace-nowrap font-mono-tech text-sm text-[#D9DEE5] tabular-nums">
+                      <td className="py-4 pl-4 pr-2 text-right whitespace-nowrap font-mono-tech text-sm text-obsidian-smoke tabular-nums">
                         {row.amount}
                       </td>
                     </tr>
@@ -227,15 +234,15 @@ export function OrdersLedgerView() {
         </div>
 
         {/* Elevated Right Dossier Framed in 1px Bronze/Amber */}
-        <aside className="xl:col-span-4 border border-[var(--frame-amber)] bg-[#20242B]/85 p-6 flex flex-col gap-6">
+        <aside className="xl:col-span-4 border border-[var(--frame-amber)] bg-obsidian-graphite/85 p-6 flex flex-col gap-6">
           {activeOrder ? (
             <>
               <div className="flex items-start justify-between border-b border-[var(--hairline-subtle)] pb-4">
                 <div>
-                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#D6A36F]">
+                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-obsidian-amber">
                     Dossier de Orden
                   </span>
-                  <h3 className="mt-1 font-mono-tech text-xl font-light text-[#D9DEE5] tabular-nums">
+                  <h3 className="mt-1 font-mono-tech text-xl font-light text-obsidian-smoke tabular-nums">
                     {activeOrder.code}
                   </h3>
                 </div>
@@ -244,32 +251,32 @@ export function OrdersLedgerView() {
 
               <div className="flex flex-col gap-4 text-xs">
                 <div>
-                  <p className="text-[#65707D] uppercase tracking-[0.12em] text-[10px]">
+                  <p className="text-obsidian-muted uppercase tracking-[0.12em] text-[11px]">
                     Pieza Adquirida
                   </p>
-                  <p className="mt-1 text-sm text-[#D9DEE5]">{activeOrder.piece}</p>
+                  <p className="mt-1 text-sm text-obsidian-smoke">{activeOrder.piece}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-[#65707D] uppercase tracking-[0.12em] text-[10px]">
+                    <p className="text-obsidian-muted uppercase tracking-[0.12em] text-[11px]">
                       Comprador
                     </p>
-                    <p className="mt-1 text-[#D9DEE5]">{activeOrder.client}</p>
-                    <p className="text-[#65707D]">{activeOrder.email}</p>
+                    <p className="mt-1 text-obsidian-smoke">{activeOrder.client}</p>
+                    <p className="text-obsidian-muted">{activeOrder.email}</p>
                   </div>
                   <div>
-                    <p className="text-[#65707D] uppercase tracking-[0.12em] text-[10px]">
+                    <p className="text-obsidian-muted uppercase tracking-[0.12em] text-[11px]">
                       Destino
                     </p>
-                    <p className="mt-1 text-[#D9DEE5]">{activeOrder.city}</p>
-                    <p className="text-[#65707D]">{activeOrder.channel}</p>
+                    <p className="mt-1 text-obsidian-smoke">{activeOrder.city}</p>
+                    <p className="text-obsidian-muted">{activeOrder.channel}</p>
                   </div>
                 </div>
 
                 <div className="flex items-baseline justify-between border-t border-[var(--hairline-subtle)] pt-4">
-                  <span className="text-[#929CA9]">Total liquidado</span>
-                  <span className="text-2xl font-light text-[#D9DEE5] tabular-nums">
+                  <span className="text-obsidian-secondary">Total liquidado</span>
+                  <span className="text-2xl font-light text-obsidian-smoke tabular-nums">
                     {activeOrder.amount}
                   </span>
                 </div>
@@ -285,7 +292,7 @@ export function OrdersLedgerView() {
                   }
                 >
                   <span>Emitir despacho</span>
-                  <ArrowUpRight className="size-3.5" />
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Button>
                 <Button
                   variant="architectural"
@@ -301,7 +308,7 @@ export function OrdersLedgerView() {
               </div>
             </>
           ) : (
-            <p className="text-xs text-[#65707D]">
+            <p className="text-xs text-obsidian-muted">
               Selecciona una orden del registro para inspeccionar su dossier.
             </p>
           )}

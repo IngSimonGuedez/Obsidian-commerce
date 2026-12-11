@@ -25,7 +25,7 @@ import {
   HairlineSelect,
   HairlineTextarea,
 } from "@/shared/ui/form-controls";
-import { TonalMetricMonolith } from "@/shared/ui/kpi-glow-card";
+import { TonalMetricMonolith } from "@/shared/ui/tonal-metric-monolith";
 import { OrdersLedgerView } from "@/shared/ui/orders-table";
 import { cn } from "@/shared/lib/cn";
 

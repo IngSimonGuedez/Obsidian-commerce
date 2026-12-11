@@ -38,8 +38,8 @@ function buildSmoothWave(points: number[]): { stroke: string; fill: string } {
 }
 
 /**
- * Matte graphite metric monolith with an ultra-fine bottom-bleed horizon wave,
- * modeled on the restrained NovaERP / OBSIDIAN visual language (zero neon glow).
+ * Matte graphite metric monolith with a fine bottom-bleed horizon wave
+ * using semantic OBSIDIAN tokens (zero neon glow).
  */
 export function TonalMetricMonolith({
   title,
@@ -51,7 +51,7 @@ export function TonalMetricMonolith({
   className,
 }: TonalMetricMonolithProps) {
   const uid = useId().replace(/:/g, "");
-  const strokeColor = tone === "turquoise" ? "#19C8C0" : "#D6A36F";
+  const strokeColor = tone === "turquoise" ? "var(--obsidian-turquoise)" : "var(--obsidian-amber)";
   const { stroke, fill } = buildSmoothWave(points);
 
   return (
@@ -63,20 +63,20 @@ export function TonalMetricMonolith({
       )}
     >
       <div className="flex flex-col gap-3">
-        <div className="text-[#19C8C0] opacity-90" aria-hidden="true">
+        <div className="text-obsidian-turquoise opacity-90" aria-hidden="true">
           {icon}
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-normal text-[#929CA9] tracking-wide">
+          <span className="text-xs font-normal text-obsidian-secondary tracking-wide">
             {title}
           </span>
-          <p className="text-[28px] font-light tracking-[-0.03em] text-[#D9DEE5] tabular-nums leading-tight">
+          <p className="text-[28px] font-light tracking-[-0.03em] text-obsidian-smoke tabular-nums leading-tight">
             {value}
           </p>
         </div>
 
-        <div className="flex items-center gap-1 text-xs text-[#19C8C0] tabular-nums">
+        <div className="flex items-center gap-1 text-xs text-obsidian-turquoise tabular-nums">
           <ArrowUp className="size-3 stroke-[1.75]" aria-hidden="true" />
           <span>{delta}</span>
         </div>
