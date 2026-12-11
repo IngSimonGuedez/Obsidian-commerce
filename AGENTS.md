@@ -102,7 +102,7 @@ Todo agente que diseñe, implemente o audite interfaz de usuario **debe** apoyar
 
 - **Idioma del código:** Inglés (variables, funciones, clases, comentarios técnicos).
 - **Idioma de documentación:** Español (todos los `.md` del proyecto).
-- **Commits:** Formato Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`).
+- **Commits:** Por cada cambio realizado se sube un commit en **español**, redactado de forma natural y técnica como ingeniero en sistemas (sin frases genéricas de IA), usando prefijos `feat:`, `fix:`, `docs:`, `test:`, `refactor:`.
 - **Ramas:** `feature/<nombre>`, `fix/<nombre>`, `docs/<nombre>`.
 - **Tests:** Todo código de producción debe tener tests. Sin excepciones.
 

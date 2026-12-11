@@ -118,15 +118,16 @@ src/
 
 - **Rama principal:** `main`
 - **Estrategia:** Feature branches (`feature/<epic-o-tarea>`, `fix/<nombre>`, `docs/<nombre>`) → Pull Request → Revisión → Merge.
-- **Formato de commits:** Conventional Commits en inglés (o español consistente según equipo, prefijos estándar obligatorios):
+- **Regla de commits por cambio:** Por cada cambio realizado se debe generar y subir un commit inmediatamente.
+- **Idioma y tono de commits:** Todos los commits se escriben en **español**, con redacción natural y técnica propia de un ingeniero en sistemas (evitando mensajes genéricos o robóticos de IA). Formato Conventional Commits:
 
 ```text
-feat(catalog): add product variant SKU uniqueness validation per store
-fix(checkout): prevent negative discount total on coupon application
-docs(specs): approve spec 001 platform foundation
-test(tenants): verify cross-tenant isolation on product queries
-refactor(billing): extract payment gateway adapter interface
-chore(deps): configure eslint and prettier pre-commit hooks
+feat(catalogo): valida unicidad de SKU por tienda al registrar variantes
+fix(checkout): corrige cálculo negativo cuando el cupón supera el subtotal
+docs(arquitectura): define aislamiento multi-tenant y flujo de suscripciones
+test(tenants): comprueba que tienda A no pueda consultar pedidos de tienda B
+refactor(pagos): desacopla adaptador de Mercado Pago detrás de interfaz común
+chore(repo): ajusta reglas de gitignore y hooks de calidad
 ```
 
 - **Prohibido** hacer push directo a `main` con código no revisado.
