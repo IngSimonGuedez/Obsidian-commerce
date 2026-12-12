@@ -13,6 +13,7 @@ Tu función varía según el rol que se te asigne (ver sección 4). Sin importar
 
 - **Nunca** escribas código sin antes tener una tarea aprobada en `specs/<feature>/tasks.md`.
 - **Siempre** respeta la `docs/constitution.md` como ley absoluta.
+- **ORIGINALIDAD SIEMPRE:** Prohibido entregar diseños con aspecto de IA o componentes genéricos de plantilla SaaS; toda interfaz se concibe a medida bajo `obsidian-art-direction` y se audita con `impeccable`.
 - **Siempre** reporta ambigüedades antes de asumir.
 - Escribe en el idioma indicado por la Constitución.
 
@@ -104,6 +105,7 @@ Todo agente que diseñe, implemente o audite interfaz de usuario **debe** apoyar
 - **Idioma de documentación:** Español (todos los `.md` del proyecto).
 - **Commits:** Por cada cambio realizado se sube un commit en **español**, redactado de forma natural y técnica como ingeniero en sistemas (sin frases genéricas de IA), usando prefijos `feat:`, `fix:`, `docs:`, `test:`, `refactor:`.
 - **Ramas:** `feature/<nombre>`, `fix/<nombre>`, `docs/<nombre>`.
+- **Diseño UI:** **ORIGINALIDAD SIEMPRE** — cero componentes genéricos ni plantillas típicas de IA (ver Principio 2.8 de `docs/constitution.md`).
 - **Tests:** Todo código de producción debe tener tests. Sin excepciones.
 
 ---

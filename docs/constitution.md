@@ -63,6 +63,12 @@
 - Valida y sanitiza toda entrada externa con esquemas tipados (ej. `Zod` / `class-validator`).
 - Audita acciones críticas (cambios de plan, reembolsos, accesos de superadmin, cambios de permisos) en registros trazables (`audit_logs`).
 
+### 2.8 ORIGINALIDAD SIEMPRE (Cero Diseño IA y Cero Componentes Genéricos)
+- **Regla innegociable de producto:** Ninguna pantalla, layout ni componente UI puede parecer una plantilla genérica de IA ni un kit SaaS repetitivo por defecto.
+- **Prohibido por diseño:** Héroes centrados genéricos, filas repetitivas de tarjetas redondeadas con iconos flotantes, badges chillones, efectos neón, gradientes multicolores, *steppers* de círculos numerados, *loaders* `animate-pulse` genéricos o formularios encajonados sin criterio compositivo.
+- **Requisito obligatorio de autoría:** Todo componente y cada nueva pantalla debe concebirse desde composición, asimetría, tipografía editorial y espacio negativo bajo [`.agents/skills/obsidian-art-direction/SKILL.md`](../.agents/skills/obsidian-art-direction/SKILL.md) y auditarse con `impeccable`.
+- **Causa de rechazo inmediato:** El `Reviewer Agent` rechazará cualquier implementación que, aun funcionando técnicamente, luzca como una plantilla estándar de IA.
+
 ---
 
 ## 3. Reglas de Arquitectura
@@ -185,6 +191,7 @@ chore(repo): ajusta reglas de gitignore y hooks de calidad
 |-------|---------|--------|-------|
 | 2026-11-09 | 1.0.0 | Versión inicial de plantilla de la constitución | Tech Lead |
 | 2026-12-06 | 1.1.0 | Definición de identidad SaaS tipo Shopify, enfoque LATAM + global, aislamiento multi-tenant, stack TypeScript/Next.js/PostgreSQL y alcance Fase 1–3 | Tech Lead + Orquestador SDD |
+| 2026-12-11 | 1.2.0 | Regla de commits en español por cambio y principio innegociable 2.8: ORIGINALIDAD SIEMPRE (cero diseño IA y cero componentes genéricos) | Tech Lead (Saimon) |
 
 ---
 

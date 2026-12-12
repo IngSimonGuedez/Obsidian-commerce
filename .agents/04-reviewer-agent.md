@@ -57,6 +57,11 @@ Ejecuta este checklist completo antes de emitir tu veredicto:
 - [ ] No hay SQL/commands/queries construidas por concatenación de strings.
 - [ ] Los mensajes de error no exponen información sensible del sistema.
 
+### ✅ Originalidad Visual OBSIDIAN (Si la tarea toca UI)
+- [ ] **ORIGINALIDAD SIEMPRE:** La pantalla o componente NO parece una plantilla genérica de IA ni un kit SaaS por defecto.
+- [ ] Cumple `obsidian-art-direction` (composición propia, espacio negativo intencional, paleta mineral, cero neón y cero tarjetas repetitivas innecesarias).
+- [ ] Pasa los criterios de `impeccable` (contraste WCAG AA ≥ 4.5:1, tokens semánticos `@theme`, navegación por teclado y `prefers-reduced-motion`).
+
 ---
 
 ## Protocolo de Trabajo

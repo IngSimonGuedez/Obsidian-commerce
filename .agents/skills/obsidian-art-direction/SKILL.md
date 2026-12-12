@@ -9,6 +9,7 @@ description: >-
 
 # OBSIDIAN ART DIRECTION
 > **Dark Cinematic Minimalism · Contemporary Editorial Design · Architectural Composition**
+> **DIRECTIVA #0 — ORIGINALIDAD SIEMPRE:** Prohibido estrictamente cualquier diseño con apariencia de IA o componente genérico de plantilla SaaS. Si un bloque parece salido de un template estándar, se descarta y se replantea desde la composición.
 
 ## Role
 
