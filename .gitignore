@@ -42,3 +42,7 @@ logs/
 
 # Base de datos PostgreSQL local embebida (PGlite fallback en desarrollo)
 .local-pgdata/
+
+# Almacenamiento local de medios e ítems digitales en desarrollo
+.local-storage/
+public/uploads/
