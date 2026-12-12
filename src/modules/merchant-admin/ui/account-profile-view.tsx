@@ -4,10 +4,8 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Save } from "lucide-react";
 import { toast } from "sonner";
-import {
-  SUPPORTED_PANEL_LOCALES,
-  type AccountProfileView as AccountProfileDto,
-} from "@/modules/identity/account.service";
+import { SUPPORTED_PANEL_LOCALES } from "@/modules/identity/panel-locales";
+import type { AccountProfileView as AccountProfileDto } from "@/modules/identity/account.service";
 import type { SupportedPanelLocale } from "@/shared/db/schema";
 import { Button } from "@/shared/ui/button";
 import {

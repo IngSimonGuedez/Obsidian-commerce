@@ -4,10 +4,8 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
-import {
-  simulateJurisdictionalTax,
-  type StoreSettingsView,
-} from "@/modules/tenants/store-settings.service";
+import { simulateJurisdictionalTax } from "@/modules/tenants/tax-simulator";
+import type { StoreSettingsView } from "@/modules/tenants/store-settings.service";
 import { CURRENCY_CATALOG } from "@/shared/domain/money";
 import { Button } from "@/shared/ui/button";
 import {

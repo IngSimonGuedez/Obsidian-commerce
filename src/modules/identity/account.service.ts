@@ -17,17 +17,10 @@ import {
   ResourceNotFoundError,
   UnauthorizedSessionError,
 } from "@/shared/domain/errors";
+import { SUPPORTED_PANEL_LOCALES } from "@/modules/identity/panel-locales";
 import { nowUtc } from "@/shared/domain/utc-date";
 
-export const SUPPORTED_PANEL_LOCALES: readonly {
-  readonly code: SupportedPanelLocale;
-  readonly label: string;
-}[] = [
-  { code: "es-419", label: "Español (Latinoamérica)" },
-  { code: "es-ES", label: "Español (España)" },
-  { code: "pt-BR", label: "Português (Brasil)" },
-  { code: "en-US", label: "English (International)" },
-] as const;
+export { SUPPORTED_PANEL_LOCALES };
 
 export interface AccountProfileView {
   readonly id: string;
