@@ -1,6 +1,6 @@
 # Tareas: 004 — Panel del Comerciante: Core, Configuración, Seguridad y Soporte
 > **Plan de referencia:** [`specs/004-merchant-core-and-settings/plan.md`](plan.md)
-> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (2 / 5)
+> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (3 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 2
+Completadas: 3
 En curso:    0
-Pendientes:  3
+Pendientes:  2
 ```
 
 ---
@@ -35,7 +35,7 @@ Pendientes:  3
 
 ## Bloque 3: Endpoints REST Tipados con `Zod` y Guardias Multi-tenant
 
-- [ ] **T-03** — Construir Route Handlers en `src/app/api/stores/[storeSlug]/*` (`dashboard`, `notifications`, `settings/general`, `settings/taxes`, `support/tickets`, `support/tickets/[ticketId]/messages`) y `src/app/api/account/*` (`profile`, `password`, `sessions`) con validación `Zod`, sesión `HttpOnly` y códigos HTTP exactos (`400`, `401`, `403`, `404`, `409`)
+- [x] **T-03** — Construir Route Handlers en `src/app/api/stores/[storeSlug]/*` (`dashboard`, `notifications`, `settings/general`, `settings/taxes`, `support/tickets`, `support/tickets/[ticketId]/messages`) y `src/app/api/account/*` (`profile`, `password`, `sessions`) con validación `Zod`, sesión `HttpOnly` y códigos HTTP exactos (`400`, `401`, `403`, `404`, `409`)
   - **Archivos:** `src/app/api/stores/[storeSlug]/**`, `src/app/api/account/**`
   - **Tests requeridos:** Validación de contratos y aislamiento de rutas por miembro autorizado
   - **Dependencias:** T-02

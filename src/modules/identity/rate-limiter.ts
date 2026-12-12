@@ -49,3 +49,8 @@ export const passwordRecoveryRateLimiter = new SlidingWindowRateLimiter({
   maxAttempts: 4,
   windowMs: 15 * 60 * 1000,
 });
+
+export const passwordRotationRateLimiter = new SlidingWindowRateLimiter({
+  maxAttempts: 5,
+  windowMs: 15 * 60 * 1000,
+});
