@@ -1,6 +1,6 @@
 # Tareas: 005 — Catálogo, Productos, Categorías e Inventario
 > **Plan de referencia:** [`specs/005-catalog-and-inventory/plan.md`](plan.md)
-> **Inicio:** 2026-12-12 | **Estado:** EN EJECUCIÓN (2 / 5)
+> **Inicio:** 2026-12-12 | **Estado:** EN EJECUCIÓN (3 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 2
+Completadas: 3
 En curso:    1
-Pendientes:  2
+Pendientes:  1
 ```
 
 ---
@@ -31,14 +31,14 @@ Pendientes:  2
 
 ## Bloque 3: Contratos Zod y Endpoints REST Multi-Tenant
 
-- [~] **T-03** — Construir `api-contracts.ts` y los Route Handlers bajo `src/app/api/stores/[storeSlug]/catalog/*` (categorías, productos, variantes, ajustes de stock, historial Kardex y carga `multipart/form-data` verificada)
+- [x] **T-03** — Construir `api-contracts.ts` y los Route Handlers bajo `src/app/api/stores/[storeSlug]/catalog/*` (categorías, productos, variantes, ajustes de stock, historial Kardex y carga `multipart/form-data` verificada)
   - **Tests requeridos:** Validación de contratos Zod y códigos HTTP (`400`, `401`, `403`, `404`, `409`)
 
 ---
 
 ## Bloque 4: Cinco Pantallas Originales OBSIDIAN (3 Atmósferas) y Activación del Menú `.02 Catálogo`
 
-- [ ] **T-04** — Desbloquear la sección `.02 Catálogo` en `navigation.ts` y diseñar las 5 vistas (`#031` Productos, `#032`/`#033` Estudio de Pieza Físico/Digital, `#034` Árbol de Categorías, `#036` Matriz de Variantes y `#037` Inventario + Drawer Kardex) compatibles con `Oscuro`, `Claro` y `Protector de Vista`
+- [~] **T-04** — Desbloquear la sección `.02 Catálogo` en `navigation.ts` y diseñar las 5 vistas (`#031` Productos, `#032`/`#033` Estudio de Pieza Físico/Digital, `#034` Árbol de Categorías, `#036` Matriz de Variantes y `#037` Inventario + Drawer Kardex) compatibles con `Oscuro`, `Claro` y `Protector de Vista`
   - **Tests requeridos:** Pruebas unitarias de componentes UI verificando generación en vivo de variantes, vista previa editorial y cambio de atmósfera
 
 ---
