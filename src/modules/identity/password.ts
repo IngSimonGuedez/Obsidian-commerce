@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import crypto from "crypto";
 import { DomainError } from "@/shared/domain/errors";
 
 function deriveScryptKey(
