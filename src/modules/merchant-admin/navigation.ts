@@ -1,0 +1,257 @@
+export interface MerchantNavChild {
+  readonly id: string;
+  readonly label: string;
+  readonly catalogRef: string;
+  readonly relativePath: string;
+  readonly availableInEpic004: boolean;
+  readonly roadmapTag?: string;
+}
+
+export interface MerchantNavSection {
+  readonly id: string;
+  readonly code: string;
+  readonly label: string;
+  readonly defaultRelativePath: string;
+  readonly availableInEpic004: boolean;
+  readonly roadmapTag?: string;
+  readonly children: readonly MerchantNavChild[];
+}
+
+/**
+ * Canonical 10-section hierarchical Merchant Admin menu defined in
+ * `docs/architecture-overview.md` §4 and `docs/page-catalog.md` §3.
+ */
+export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
+  {
+    id: "general",
+    code: ".01",
+    label: "General",
+    defaultRelativePath: "",
+    availableInEpic004: true,
+    children: [
+      {
+        id: "dashboard",
+        label: "Panel principal",
+        catalogRef: "#028",
+        relativePath: "",
+        availableInEpic004: true,
+      },
+      {
+        id: "notifications",
+        label: "Notificaciones",
+        catalogRef: "#029",
+        relativePath: "/notifications",
+        availableInEpic004: true,
+      },
+    ],
+  },
+  {
+    id: "catalog",
+    code: ".02",
+    label: "Catálogo",
+    defaultRelativePath: "/products",
+    availableInEpic004: false,
+    roadmapTag: "Épica 005",
+    children: [
+      {
+        id: "products",
+        label: "Productos e inventario",
+        catalogRef: "#031–#037",
+        relativePath: "/products",
+        availableInEpic004: false,
+        roadmapTag: "Épica 005",
+      },
+    ],
+  },
+  {
+    id: "sales",
+    code: ".03",
+    label: "Ventas",
+    defaultRelativePath: "/orders",
+    availableInEpic004: false,
+    roadmapTag: "Épica 007",
+    children: [
+      {
+        id: "orders",
+        label: "Pedidos y comprobantes",
+        catalogRef: "#039–#045",
+        relativePath: "/orders",
+        availableInEpic004: false,
+        roadmapTag: "Épica 007",
+      },
+    ],
+  },
+  {
+    id: "customers",
+    code: ".04",
+    label: "Clientes",
+    defaultRelativePath: "/customers",
+    availableInEpic004: false,
+    roadmapTag: "Épica 007",
+    children: [
+      {
+        id: "customers-dir",
+        label: "Directorio de clientes",
+        catalogRef: "#046–#047",
+        relativePath: "/customers",
+        availableInEpic004: false,
+        roadmapTag: "Épica 007",
+      },
+    ],
+  },
+  {
+    id: "marketing",
+    code: ".05",
+    label: "Marketing",
+    defaultRelativePath: "/marketing",
+    availableInEpic004: false,
+    roadmapTag: "Fase 2 · 010",
+    children: [
+      {
+        id: "coupons",
+        label: "Cupones y campañas",
+        catalogRef: "#050–#055",
+        relativePath: "/marketing",
+        availableInEpic004: false,
+        roadmapTag: "Fase 2 · 010",
+      },
+    ],
+  },
+  {
+    id: "storefront",
+    code: ".06",
+    label: "Diseño de tienda",
+    defaultRelativePath: "/storefront/editor",
+    availableInEpic004: false,
+    roadmapTag: "Épica 006",
+    children: [
+      {
+        id: "theme-editor",
+        label: "Editor visual y SEO",
+        catalogRef: "#056–#062",
+        relativePath: "/storefront/editor",
+        availableInEpic004: false,
+        roadmapTag: "Épica 006",
+      },
+    ],
+  },
+  {
+    id: "analytics",
+    code: ".07",
+    label: "Analítica",
+    defaultRelativePath: "/analytics/sales",
+    availableInEpic004: false,
+    roadmapTag: "Fase 2 · 011",
+    children: [
+      {
+        id: "sales-reports",
+        label: "Reportes y conversión",
+        catalogRef: "#071–#075",
+        relativePath: "/analytics/sales",
+        availableInEpic004: false,
+        roadmapTag: "Fase 2 · 011",
+      },
+    ],
+  },
+  {
+    id: "integrations",
+    code: ".08",
+    label: "Integraciones",
+    defaultRelativePath: "/apps",
+    availableInEpic004: false,
+    roadmapTag: "Fase 2 · 013",
+    children: [
+      {
+        id: "apps-webhooks",
+        label: "Apps y webhooks",
+        catalogRef: "#079–#081",
+        relativePath: "/apps",
+        availableInEpic004: false,
+        roadmapTag: "Fase 2 · 013",
+      },
+    ],
+  },
+  {
+    id: "settings",
+    code: ".09",
+    label: "Configuración",
+    defaultRelativePath: "/settings/general",
+    availableInEpic004: true,
+    children: [
+      {
+        id: "settings-general",
+        label: "General y fiscal",
+        catalogRef: "#063",
+        relativePath: "/settings/general",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-taxes",
+        label: "Impuestos",
+        catalogRef: "#067",
+        relativePath: "/settings/taxes",
+        availableInEpic004: true,
+      },
+      {
+        id: "support-tickets",
+        label: "Solicitudes de soporte",
+        catalogRef: "#090",
+        relativePath: "/support/tickets",
+        availableInEpic004: true,
+      },
+      {
+        id: "account-profile",
+        label: "Perfil de usuario",
+        catalogRef: "#091",
+        relativePath: "/account/profile",
+        availableInEpic004: true,
+      },
+      {
+        id: "account-security",
+        label: "Seguridad y sesiones",
+        catalogRef: "#092",
+        relativePath: "/account/security",
+        availableInEpic004: true,
+      },
+    ],
+  },
+  {
+    id: "billing",
+    code: ".10",
+    label: "Mi suscripción",
+    defaultRelativePath: "/billing",
+    availableInEpic004: false,
+    roadmapTag: "Épica 008",
+    children: [
+      {
+        id: "my-plan",
+        label: "Plan y facturación SaaS",
+        catalogRef: "#085–#088",
+        relativePath: "/billing",
+        availableInEpic004: false,
+        roadmapTag: "Épica 008",
+      },
+    ],
+  },
+] as const;
+
+export function buildStoreHref(storeSlug: string, relativePath: string): string {
+  return `/stores/${storeSlug}${relativePath}`;
+}
+
+export function resolveActiveSectionId(
+  pathname: string,
+  storeSlug: string,
+): string {
+  const prefix = `/stores/${storeSlug}`;
+  const sub = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
+
+  if (
+    sub.startsWith("/settings") ||
+    sub.startsWith("/support") ||
+    sub.startsWith("/account")
+  ) {
+    return "settings";
+  }
+  return "general";
+}

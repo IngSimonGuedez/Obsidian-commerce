@@ -1,6 +1,6 @@
 # Tareas: 004 — Panel del Comerciante: Core, Configuración, Seguridad y Soporte
 > **Plan de referencia:** [`specs/004-merchant-core-and-settings/plan.md`](plan.md)
-> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (3 / 5)
+> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (4 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 3
+Completadas: 4
 En curso:    0
-Pendientes:  2
+Pendientes:  1
 ```
 
 ---
@@ -44,7 +44,7 @@ Pendientes:  2
 
 ## Bloque 4: Shell de 10 Secciones y las 7 Pantallas Originales OBSIDIAN
 
-- [ ] **T-04** — Construir `MerchantWorkspaceShell` (menú jerárquico de 10 secciones, selector rápido de tienda, estado de plan y `Ctrl + K` contextual) y las 7 vistas compositivas distintas (`#028` Dashboard, `#029` Notificaciones, `#063` Configuración general, `#067` Impuestos con simulador `Money`, `#090` Tickets maestro-detalle, `#091` Perfil y `#092` Seguridad/Sesiones con `SplitConfirmDialog`) conectadas a `src/app/stores/[storeSlug]/**`
+- [x] **T-04** — Construir `MerchantWorkspaceShell` (menú jerárquico de 10 secciones, selector rápido de tienda, estado de plan y `Ctrl + K` contextual) y las 7 vistas compositivas distintas (`#028` Dashboard, `#029` Notificaciones, `#063` Configuración general, `#067` Impuestos con simulador `Money`, `#090` Tickets maestro-detalle, `#091` Perfil y `#092` Seguridad/Sesiones con `SplitConfirmDialog`) conectadas a `src/app/stores/[storeSlug]/**`
   - **Archivos:** `src/modules/merchant-admin/**`, `src/app/stores/[storeSlug]/**`
   - **Tests requeridos:** `tests/unit/merchant-admin-ui.test.tsx` validando las 10 secciones del menú, checklist guiado sin `NaN%`, cálculo vivo de impuestos y bloqueo visual de moneda
   - **Dependencias:** T-03
