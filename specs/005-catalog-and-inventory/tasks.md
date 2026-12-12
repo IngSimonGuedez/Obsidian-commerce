@@ -1,6 +1,6 @@
 # Tareas: 005 — Catálogo, Productos, Categorías e Inventario
 > **Plan de referencia:** [`specs/005-catalog-and-inventory/plan.md`](plan.md)
-> **Inicio:** 2026-12-12 | **Estado:** EN EJECUCIÓN (1 / 5)
+> **Inicio:** 2026-12-12 | **Estado:** EN EJECUCIÓN (2 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 1
+Completadas: 2
 En curso:    1
-Pendientes:  3
+Pendientes:  2
 ```
 
 ---
@@ -24,14 +24,14 @@ Pendientes:  3
 
 ## Bloque 2: Servicios de Dominio, Cupos por Plan, Matriz Cartesiana y Kardex
 
-- [~] **T-02** — Implementar `plan-entitlements.ts` (`25/250/2500/∞`), `variant-matrix.ts` (hasta 3 opciones y 60 variantes), `asset-storage.ts` (*magic bytes* + disco local/puerto S3), `category.service.ts`, `catalog.service.ts` e `inventory.service.ts` (con alertas automáticas en `merchant_notifications`)
+- [x] **T-02** — Implementar `plan-entitlements.ts` (`25/250/2500/∞`), `variant-matrix.ts` (hasta 3 opciones y 60 variantes), `asset-storage.ts` (*magic bytes* + disco local/puerto S3), `category.service.ts`, `catalog.service.ts` e `inventory.service.ts` (con alertas automáticas en `merchant_notifications`)
   - **Tests requeridos:** Suite de integración SQL validando aislamiento `store_id`, tope de plan `FREE`, colisión de SKU, validación `compareAtPriceMinor > priceMinor`, prevención de ciclos en categorías, archivado `CB-01`, bloqueo de sobreventa y Kardex
 
 ---
 
 ## Bloque 3: Contratos Zod y Endpoints REST Multi-Tenant
 
-- [ ] **T-03** — Construir `api-contracts.ts` y los Route Handlers bajo `src/app/api/stores/[storeSlug]/catalog/*` (categorías, productos, variantes, ajustes de stock, historial Kardex y carga `multipart/form-data` verificada)
+- [~] **T-03** — Construir `api-contracts.ts` y los Route Handlers bajo `src/app/api/stores/[storeSlug]/catalog/*` (categorías, productos, variantes, ajustes de stock, historial Kardex y carga `multipart/form-data` verificada)
   - **Tests requeridos:** Validación de contratos Zod y códigos HTTP (`400`, `401`, `403`, `404`, `409`)
 
 ---
