@@ -24,6 +24,7 @@ Sobre estos tokens se construye el módulo desacoplado `src/shared/ui/` con prim
 | 3 | Animaciones | CSS Transitions (`--ease-out`) + `motion/react` | Keyframes manuales | Sigue la skill `animate` de Emil Kowalski: CSS para press/hover y `Motion` (`layoutId`) para pestañas deslizantes |
 | 4 | Gráficos ligeros | Componentes SVG tipados de alta precisión (`AreaChart` & `DonutChart`) | Librerías pesadas sin tematizar | Reproducción exacta 1:1 del resplandor azul `#347FF2`, tooltips oscuros, sparklines de KPIs y dona tricolor con cero parpadeo SSR |
 | 5 | Testing | Vitest + React Testing Library + jsdom | Jest | Estándar constitucional rápido con soporte nativo ESM y TypeScript |
+| 6 | Motor Global de 3 Atmósferas | `@theme inline` vinculado a variables CSS en `:root`, `:root[data-theme="light"]` y `:root[data-theme="eyecare"]` + script bloqueante inline en `<head>` | `filter: sepia()` o clases duplicadas `dark:` por componente | Actualiza el 100 % de utilidades Tailwind v4 (incluyendo modificadores de opacidad `/75`), gráficos SVG, toasts y scrollbars sin parpadeo inicial ni degradar imágenes |
 
 ---
 

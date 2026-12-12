@@ -25,3 +25,9 @@ Se descarta por completo cualquier apariencia de plantilla SaaS convencional (ca
 
 ### RF-03: Navegación arquitectónica y búsqueda instantánea `Ctrl + K`
 > **Cuando** el usuario navega por la barra lateral o pulsa `Ctrl + K`, **el sistema debe** indicar la sección activa mediante un filete vertical preciso de `2px` en `#19C8C0` y abrir la paleta de comandos en `0ms` con soporte completo de teclado.
+
+### RF-04: Motor global de tres atmósferas visuales (`obsidian`, `light`, `eyecare`) en todo el sistema
+> **Cuando** el usuario conmuta la atmósfera visual desde cualquier pantalla del SaaS (Autenticación `#018`–`#022`, Portafolio `/stores` `#026`, Onboarding `/onboarding` `#027`, Panel del Comerciante `/stores/[storeSlug]/*` `#028`–`#092`, Paleta `Ctrl + K` o Laboratorio `/design-system`), **el sistema debe** aplicar instantáneamente en `0ms` y persistir sin parpadeo SSR (`localStorage` + atributo `<html data-theme="...">`) una de las tres paletas minerales calibradas bajo contraste WCAG AA (`>= 4.5:1`), sin emplear filtros CSS `filter: sepia()` que degraden fotografías o rompan `position: fixed`:
+- **`obsidian` (Oscuro Cinematográfico — predeterminado):** Carbón profundo `#181B20`, grafito `#20242B`, blanco humo `#D9DEE5`, turquesa `#19C8C0` y ámbar `#D6A36F`.
+- **`light` (Claro Arquitectónico — Galería de Alabastro):** Piedra alabastro `#F3F5F7` (nunca blanco clínico deslumbrante), losas de papel `#FBFCFD`, tinta obsidiana `#161A20`, verde mineral profundo `#0B7A75` y bronce bruñido `#945D27`.
+- **`eyecare` (Protector de Vista — Pergamino Mineral sin Luz Azul):** Travertino cálido `#EAE2D3` con reducción del canal azul en todas las superficies, vitela `#F2ECE1`, tinta sepia-sombra `#26211B`, textos secundarios teñidos del mismo matiz cálido (`#52483C` / `#6B5F50`), jade botánico `#126E63` y ocre siena `#8C5620`.
