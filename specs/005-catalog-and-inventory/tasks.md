@@ -1,6 +1,6 @@
 # Tareas: 005 — Catálogo, Productos, Categorías e Inventario
 > **Plan de referencia:** [`specs/005-catalog-and-inventory/plan.md`](plan.md)
-> **Inicio:** 2026-12-12 | **Estado:** EN EJECUCIÓN (3 / 5)
+> **Inicio:** 2026-12-12 | **Estado:** COMPLETADO Y AUDITADO (5 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 3
-En curso:    1
-Pendientes:  1
+Completadas: 5
+En curso:    0
+Pendientes:  0
 ```
 
 ---
@@ -38,11 +38,11 @@ Pendientes:  1
 
 ## Bloque 4: Cinco Pantallas Originales OBSIDIAN (3 Atmósferas) y Activación del Menú `.02 Catálogo`
 
-- [~] **T-04** — Desbloquear la sección `.02 Catálogo` en `navigation.ts` y diseñar las 5 vistas (`#031` Productos, `#032`/`#033` Estudio de Pieza Físico/Digital, `#034` Árbol de Categorías, `#036` Matriz de Variantes y `#037` Inventario + Drawer Kardex) compatibles con `Oscuro`, `Claro` y `Protector de Vista`
+- [x] **T-04** — Desbloquear la sección `.02 Catálogo` en `navigation.ts` y diseñar las 5 vistas (`#031` Productos, `#032`/`#033` Estudio de Pieza Físico/Digital, `#034` Árbol de Categorías, `#036` Matriz de Variantes y `#037` Inventario + Drawer Kardex) compatibles con `Oscuro`, `Claro` y `Protector de Vista`
   - **Tests requeridos:** Pruebas unitarias de componentes UI verificando generación en vivo de variantes, vista previa editorial y cambio de atmósfera
 
 ---
 
 ## Bloque 5: Auditoría Impeccable, `next build` Webpack, Suite Vitest y Cierre
 
-- [ ] **T-05** — Verificar cero arrastre de módulos Node al cliente, contraste WCAG AA en las 3 atmósferas, `tsc --noEmit` (`0` errores), `next build` limpio y suite completa Vitest para cerrar `005-catalog-and-inventory`
+- [x] **T-05** — Verificar cero arrastre de módulos Node al cliente, contraste WCAG AA en las 3 atmósferas, `tsc --noEmit` (`0` errores), `next build` limpio y suite completa Vitest para cerrar `005-catalog-and-inventory`
