@@ -253,7 +253,14 @@ export function MerchantShell({
             </button>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4">
+            <a
+              href="/auth/register"
+              className="hidden md:inline-flex min-h-9 items-center gap-1.5 border border-[var(--frame-amber)] bg-obsidian-graphite/75 px-3.5 text-xs text-obsidian-amber hover:bg-obsidian-amber/10 transition-colors"
+            >
+              <span>Crear Cuenta / Tienda Real →</span>
+            </a>
+
             <div
               role="navigation"
               aria-label="Selector rápido de escenas OBSIDIAN"
