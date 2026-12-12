@@ -12,6 +12,7 @@ import {
 } from "@/modules/tenants/country-presets";
 import type { ProductFocusType } from "@/shared/db/schema";
 import { CURRENCY_CATALOG, type CurrencyCode } from "@/shared/domain/money";
+import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { Button } from "@/shared/ui/button";
 import { EditorialStepper, type EditorialStep } from "@/shared/ui/editorial-stepper";
 import {
@@ -266,7 +267,8 @@ export function OnboardingStudio({
           </span>
         </div>
 
-        <div className="flex items-center gap-5 text-xs text-obsidian-muted">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-obsidian-muted">
+          <AtmosphericModeSwitcher variant="compact" />
           <span className="font-mono-tech tabular-nums">
             Cuota Free: {freeStoresOwnedCount} / {maxFreeStores}
           </span>

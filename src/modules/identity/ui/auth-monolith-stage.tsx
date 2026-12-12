@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 
 export interface AuthMonolithStageProps {
   coordinate: string;
@@ -43,11 +44,11 @@ export function AuthMonolithStage({
       >
         <path
           d="M -60 900 C 120 520, 480 390, 920 430 L 920 900 Z"
-          fill="rgba(32, 36, 43, 0.45)"
+          fill="var(--arc-sculpt-primary)"
         />
         <path
           d="M 520 -40 C 460 210, 650 380, 1020 420 L 1020 -40 Z"
-          fill="rgba(40, 47, 58, 0.25)"
+          fill="var(--arc-sculpt-secondary)"
         />
       </svg>
 
@@ -69,14 +70,19 @@ export function AuthMonolithStage({
               <polygon points="32,11 18,19 18,33 32,25" fill="var(--obsidian-surface-low)" />
             </svg>
             <div>
-              <p className="text-sm font-medium tracking-[-0.02em] text-obsidian-smoke group-hover:text-white">
+              <p className="text-sm font-medium tracking-[-0.02em] text-obsidian-smoke group-hover:text-obsidian-turquoise transition-colors">
                 OBSIDIAN
               </p>
               <p className="text-xs text-obsidian-muted">Commerce Architecture</p>
             </div>
           </Link>
 
-          <span className="font-mono-tech text-xs text-obsidian-muted">{coordinate}</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden sm:inline font-mono-tech text-xs text-obsidian-muted">
+              {coordinate}
+            </span>
+            <AtmosphericModeSwitcher variant="compact" />
+          </div>
         </div>
 
         {/* Central Editorial Statement */}
@@ -181,7 +187,12 @@ export function AuthDispatchFolio({
           </span>
         </Link>
 
-        <span className="font-mono-tech text-xs text-obsidian-muted">{coordinate}</span>
+        <div className="flex items-center gap-4">
+          <span className="hidden sm:inline font-mono-tech text-xs text-obsidian-muted">
+            {coordinate}
+          </span>
+          <AtmosphericModeSwitcher variant="compact" />
+        </div>
       </header>
 
       <main className="relative z-10 mx-auto my-12 w-full max-w-3xl grid grid-cols-1 md:grid-cols-12 gap-8 items-start">

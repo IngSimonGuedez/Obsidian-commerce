@@ -166,7 +166,7 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
                 x2={w - padR}
                 y1={y}
                 y2={y}
-                stroke="rgba(217, 222, 229, 0.06)"
+                stroke="var(--hairline-subtle)"
               />
               <text
                 x={2}
@@ -189,7 +189,8 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
             x2={current.x}
             y1={current.y}
             y2={h - padB}
-            stroke="rgba(25, 200, 192, 0.28)"
+            stroke="var(--obsidian-turquoise)"
+            strokeOpacity="0.34"
             strokeDasharray="2 3"
           />
         )}
@@ -253,7 +254,7 @@ export function PerformanceHorizonChart({ className }: { className?: string }) {
               height="24"
               rx="6"
               fill="var(--obsidian-graphite)"
-              stroke="rgba(217, 222, 229, 0.16)"
+              stroke="var(--hairline-strong)"
             />
             <text
               x="38"

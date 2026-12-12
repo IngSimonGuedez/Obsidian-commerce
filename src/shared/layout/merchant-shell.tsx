@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { CommandPalette, type ObsidianSurfaceId } from "@/shared/ui/command-palette";
 import { cn } from "@/shared/lib/cn";
 
@@ -79,7 +80,7 @@ export function MerchantShell({
       >
         <path
           d="M -20 260 C 10 150, 120 110, 240 135 L 240 260 Z"
-          fill="#181C23"
+          fill="var(--arc-sidebar)"
         />
       </svg>
 
@@ -194,11 +195,11 @@ export function MerchantShell({
       >
         <path
           d="M 860 -40 C 760 220, 960 430, 1480 470 L 1480 -40 Z"
-          fill="rgba(32, 36, 43, 0.55)"
+          fill="var(--arc-sculpt-primary)"
         />
         <path
           d="M 980 -40 C 920 160, 1110 300, 1480 320 L 1480 -40 Z"
-          fill="rgba(40, 47, 58, 0.24)"
+          fill="var(--arc-sculpt-secondary)"
         />
       </svg>
 
@@ -214,7 +215,7 @@ export function MerchantShell({
           aria-modal="true"
           aria-label="Menú lateral móvil"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/70 lg:hidden"
+          className="fixed inset-0 z-40 bg-[var(--scrim-overlay)] lg:hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -253,7 +254,9 @@ export function MerchantShell({
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <AtmosphericModeSwitcher variant="compact" />
+
             <a
               href="/auth/register"
               className="hidden md:inline-flex min-h-9 items-center gap-1.5 border border-[var(--frame-amber)] bg-obsidian-graphite/75 px-3.5 text-xs text-obsidian-amber hover:bg-obsidian-amber/10 transition-colors"

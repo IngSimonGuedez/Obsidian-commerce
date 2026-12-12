@@ -65,7 +65,7 @@ export function SplitConfirmDialog({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75"
+            className="absolute inset-0 bg-[var(--scrim-overlay)]"
           />
 
           <motion.div

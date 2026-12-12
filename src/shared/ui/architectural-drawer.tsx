@@ -57,7 +57,7 @@ export function ArchitecturalDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/68"
+            className="absolute inset-0 bg-[var(--scrim-overlay)]"
           />
 
           <motion.aside

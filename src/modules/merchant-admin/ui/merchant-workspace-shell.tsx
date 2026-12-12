@@ -30,6 +30,8 @@ import {
   buildStoreHref,
   resolveActiveSectionId,
 } from "@/modules/merchant-admin/navigation";
+import { useVisualAtmosphere } from "@/shared/theme/theme-provider";
+import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { cn } from "@/shared/lib/cn";
 
 const SECTION_ICONS: Record<
@@ -92,6 +94,7 @@ export function MerchantWorkspaceShell({
 }: MerchantWorkspaceShellProps) {
   const pathname = usePathname() ?? `/stores/${activeStore.slug}`;
   const router = useRouter();
+  const { setMode } = useVisualAtmosphere();
   const activeSectionId = resolveActiveSectionId(pathname, activeStore.slug);
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -130,7 +133,7 @@ export function MerchantWorkspaceShell({
           id: child.id,
           label: `${section.label} — ${child.label}`,
           meta: child.catalogRef,
-          href: buildStoreHref(activeStore.slug, child.relativePath),
+          onRun: () => router.push(buildStoreHref(activeStore.slug, child.relativePath)),
         })),
     );
 
@@ -139,13 +142,31 @@ export function MerchantWorkspaceShell({
         id: "switch-store",
         label: "Portafolio multi-tienda — Cambiar de comercio",
         meta: "#026",
-        href: "/stores",
+        onRun: () => router.push("/stores"),
       },
       {
         id: "new-store",
         label: "Onboarding — Aprovisionar nueva tienda",
         meta: "#027",
-        href: "/onboarding",
+        onRun: () => router.push("/onboarding"),
+      },
+      {
+        id: "mode-obsidian",
+        label: "Atmósfera — Activar Modo Oscuro OBSIDIAN",
+        meta: "TEMA",
+        onRun: () => setMode("obsidian"),
+      },
+      {
+        id: "mode-light",
+        label: "Atmósfera — Activar Modo Claro Arquitectónico",
+        meta: "TEMA",
+        onRun: () => setMode("light"),
+      },
+      {
+        id: "mode-eyecare",
+        label: "Atmósfera — Activar Modo Protector de Vista (Descanso Ocular)",
+        meta: "TEMA",
+        onRun: () => setMode("eyecare"),
       },
     ];
 
@@ -157,7 +178,7 @@ export function MerchantWorkspaceShell({
         item.label.toLowerCase().includes(q) ||
         item.meta.toLowerCase().includes(q),
     );
-  }, [activeStore.slug, commandQuery]);
+  }, [activeStore.slug, commandQuery, router, setMode]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -185,7 +206,7 @@ export function MerchantWorkspaceShell({
       >
         <path
           d="M -20 260 C 10 150, 120 110, 240 135 L 240 260 Z"
-          fill="#181C23"
+          fill="var(--arc-sidebar)"
         />
       </svg>
 
@@ -449,11 +470,11 @@ export function MerchantWorkspaceShell({
       >
         <path
           d="M 860 -40 C 760 220, 960 430, 1480 470 L 1480 -40 Z"
-          fill="rgba(32, 36, 43, 0.48)"
+          fill="var(--arc-sculpt-primary)"
         />
         <path
           d="M 980 -40 C 920 160, 1110 300, 1480 320 L 1480 -40 Z"
-          fill="rgba(40, 47, 58, 0.2)"
+          fill="var(--arc-sculpt-secondary)"
         />
       </svg>
 
@@ -469,7 +490,7 @@ export function MerchantWorkspaceShell({
           aria-modal="true"
           aria-label="Navegación móvil de la tienda"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/75 lg:hidden overscroll-contain"
+          className="fixed inset-0 z-40 bg-[var(--scrim-overlay)] lg:hidden overscroll-contain"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -508,7 +529,9 @@ export function MerchantWorkspaceShell({
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <AtmosphericModeSwitcher variant="compact" />
+
             <Link
               href={`/stores/${activeStore.slug}/notifications`}
               aria-label={`Notificaciones (${unreadNotificationsCount} sin leer)`}
@@ -543,7 +566,7 @@ export function MerchantWorkspaceShell({
           aria-modal="true"
           aria-label="Buscador rápido del comercio"
           onClick={() => setCommandOpen(false)}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-20 overscroll-contain"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[var(--scrim-overlay)] px-4 pt-20 overscroll-contain"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -570,7 +593,7 @@ export function MerchantWorkspaceShell({
                   onClick={() => {
                     setCommandOpen(false);
                     setCommandQuery("");
-                    router.push(cmd.href);
+                    cmd.onRun();
                   }}
                   className="flex min-h-10 items-center justify-between gap-3 px-3 text-left text-xs text-obsidian-secondary hover:bg-obsidian-slate/70 hover:text-obsidian-smoke transition-colors cursor-pointer"
                 >

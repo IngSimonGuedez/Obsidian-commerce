@@ -186,7 +186,7 @@ export function ArchitecturalToggle({
           )}
         />
       </span>
-      <span className="text-xs tracking-wide text-obsidian-smoke group-hover:text-white">
+      <span className="text-xs tracking-wide text-obsidian-smoke group-hover:text-obsidian-turquoise transition-colors">
         {label}
       </span>
     </button>

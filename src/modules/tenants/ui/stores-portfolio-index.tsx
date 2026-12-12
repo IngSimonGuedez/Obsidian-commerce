@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, LogOut, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { AuthenticatedStoreSummary } from "@/modules/identity/auth.service";
+import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { Button, buttonClassName } from "@/shared/ui/button";
 import { EditorialEmptyState } from "@/shared/ui/empty-and-loading";
 import { StatusBadge } from "@/shared/ui/status-badge";
@@ -74,6 +75,7 @@ export function StoresPortfolioIndex({
           </Link>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
+            <AtmosphericModeSwitcher variant="compact" />
             <span className="text-obsidian-secondary">
               {userFullName} · <span className="text-obsidian-muted">{userEmail}</span>
             </span>

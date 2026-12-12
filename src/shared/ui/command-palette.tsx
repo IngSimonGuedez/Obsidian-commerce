@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Search } from "lucide-react";
+import { useVisualAtmosphere } from "@/shared/theme/theme-provider";
 import { cn } from "@/shared/lib/cn";
 
 export type ObsidianSurfaceId = "overview" | "orders" | "studio" | "manifesto" | "components";
@@ -31,6 +32,7 @@ export function CommandPalette({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { setMode } = useVisualAtmosphere();
 
   const items: CommandItem[] = useMemo(
     () => [
@@ -84,8 +86,38 @@ export function CommandPalette({
           onClose();
         },
       },
+      {
+        id: "theme-obsidian",
+        coordinate: "TEMA",
+        label: "Activar Modo Oscuro OBSIDIAN",
+        subtitle: "Carbón mineral cinematográfico (#181B20)",
+        onSelect: () => {
+          setMode("obsidian");
+          onClose();
+        },
+      },
+      {
+        id: "theme-light",
+        coordinate: "TEMA",
+        label: "Activar Modo Claro Arquitectónico",
+        subtitle: "Galería de alabastro y bronce bruñido (#F3F5F7)",
+        onSelect: () => {
+          setMode("light");
+          onClose();
+        },
+      },
+      {
+        id: "theme-eyecare",
+        coordinate: "TEMA",
+        label: "Activar Modo Protector de Vista",
+        subtitle: "Pergamino travertino cálido sin luz azul (#EAE2D3)",
+        onSelect: () => {
+          setMode("eyecare");
+          onClose();
+        },
+      },
     ],
-    [onClose, onNavigateSurface],
+    [onClose, onNavigateSurface, setMode],
   );
 
   const filtered = useMemo(() => {
@@ -115,7 +147,7 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="Paleta rápida OBSIDIAN"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[14vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[var(--scrim-overlay)] px-4 pt-[14vh]"
     >
       <div
         onClick={(e) => e.stopPropagation()}

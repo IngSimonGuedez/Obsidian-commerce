@@ -353,7 +353,7 @@ export function MerchantDashboardView({
                   x2={chartW - padR}
                   y1={y}
                   y2={y}
-                  stroke="rgba(217, 222, 229, 0.06)"
+                  stroke="var(--hairline-subtle)"
                 />
               );
             })}

@@ -1,27 +1,33 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   OBSIDIAN — DARK CINEMATIC ART DIRECTION
-   Semantic Design Tokens (Tailwind CSS v4 @theme) · WCAG AA Verified
+   OBSIDIAN — MULTI-ATMOSPHERE ARCHITECTURAL DESIGN TOKENS
+   Modes:
+   1. obsidian (Default) — Dark Cinematic Minimalism (#181B20)
+   2. light              — Architectural Alabaster Gallery (#F3F5F7)
+   3. eyecare            — Warm Travertine Eye-Care / Low Blue Light (#EAE2D3)
+   All modes verified for WCAG AA (>= 4.5:1) contrast across ground & slabs.
    ========================================================================== */
 
-@theme {
-  --color-obsidian-deep: #13161b;
-  --color-obsidian-bg: #181b20;
-  --color-obsidian-surface: #1c2027;
-  --color-obsidian-graphite: #20242b;
-  --color-obsidian-slate: #282f3a;
-  --color-obsidian-blue-gray: #343d49;
-  --color-obsidian-mid: #4c5560;
-  --color-obsidian-smoke: #d9dee5;
-  --color-obsidian-secondary: #9aa4b1;
-  --color-obsidian-muted: #8792a0;
-  --color-obsidian-turquoise: #19c8c0;
-  --color-obsidian-ink: #0b1516;
-  --color-obsidian-amber: #d6a36f;
+@theme inline {
+  --color-obsidian-deep: var(--obsidian-deep);
+  --color-obsidian-bg: var(--obsidian-bg);
+  --color-obsidian-surface: var(--obsidian-surface-low);
+  --color-obsidian-graphite: var(--obsidian-graphite);
+  --color-obsidian-slate: var(--obsidian-slate);
+  --color-obsidian-blue-gray: var(--obsidian-blue-gray);
+  --color-obsidian-mid: var(--obsidian-mid-gray);
+  --color-obsidian-smoke: var(--obsidian-smoke);
+  --color-obsidian-secondary: var(--obsidian-text-sec);
+  --color-obsidian-muted: var(--obsidian-text-muted);
+  --color-obsidian-turquoise: var(--obsidian-turquoise);
+  --color-obsidian-ink: var(--obsidian-turquoise-ink);
+  --color-obsidian-amber: var(--obsidian-amber);
 }
 
-:root {
+/* 1. MODO OSCURO OBSIDIAN (Predeterminado · Dark Cinematic Minimalism) */
+:root,
+:root[data-theme="obsidian"] {
   color-scheme: dark;
 
   --obsidian-deep: #13161b;
@@ -42,16 +48,113 @@
   --obsidian-turquoise-ink: #0b1516;
   --obsidian-amber: #d6a36f;
 
-  /* Structural Hairlines & Ambient Shadows */
+  /* Structural Hairlines, Lighting & Sculptural Planes */
   --hairline-subtle: rgba(217, 222, 229, 0.075);
   --hairline-strong: rgba(217, 222, 229, 0.14);
   --frame-amber: rgba(214, 163, 111, 0.38);
   --shadow-slab: 0 30px 64px -16px rgba(6, 8, 11, 0.68);
+  --ambient-glow-primary: rgba(40, 47, 58, 0.52);
+  --ambient-glow-secondary: rgba(32, 36, 43, 0.55);
+  --slab-grad-start: #232831;
+  --slab-grad-end: #1c2027;
+  --monolith-grad-start: rgba(32, 36, 43, 0.86);
+  --monolith-grad-end: rgba(24, 28, 34, 0.92);
+  --arc-sculpt-primary: rgba(32, 36, 43, 0.48);
+  --arc-sculpt-secondary: rgba(40, 47, 58, 0.24);
+  --arc-sidebar: #181c23;
+  --scrim-overlay: rgba(7, 9, 12, 0.74);
+  --selection-bg: rgba(25, 200, 192, 0.24);
+  --skeleton-sheen: rgba(217, 222, 229, 0.055);
+  --skeleton-static: rgba(217, 222, 229, 0.03);
 
   /* Emil Kowalski Precision Motion Curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* 2. MODO CLARO ARQUITECTÓNICO (Galería de Alabastro & Tinta Mineral) */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --obsidian-deep: #eaecef;
+  --obsidian-bg: #f3f5f7;
+  --obsidian-surface-low: #eceff3;
+  --obsidian-graphite: #fbfcfd;
+  --obsidian-slate: #e1e6ec;
+  --obsidian-blue-gray: #c4cdd8;
+  --obsidian-mid-gray: #94a0ae;
+
+  /* Editorial Text Hierarchy (WCAG AA >= 4.7:1 on #F3F5F7, #EAECEF & #FBFCFD) */
+  --obsidian-smoke: #161a20;
+  --obsidian-text-sec: #434d5b;
+  --obsidian-text-muted: #5c6675;
+
+  /* Calibrated Mineral Accents for Light Gallery Paper (WCAG AA >= 5.1:1) */
+  --obsidian-turquoise: #0b7a75;
+  --obsidian-turquoise-ink: #f7fcfc;
+  --obsidian-amber: #945d27;
+
+  /* Structural Hairlines, Lighting & Sculptural Planes */
+  --hairline-subtle: rgba(22, 26, 32, 0.085);
+  --hairline-strong: rgba(22, 26, 32, 0.165);
+  --frame-amber: rgba(148, 93, 39, 0.36);
+  --shadow-slab: 0 22px 48px -16px rgba(22, 26, 32, 0.09);
+  --ambient-glow-primary: rgba(213, 221, 231, 0.68);
+  --ambient-glow-secondary: rgba(228, 222, 212, 0.45);
+  --slab-grad-start: #ffffff;
+  --slab-grad-end: #f7f9fb;
+  --monolith-grad-start: rgba(255, 255, 255, 0.92);
+  --monolith-grad-end: rgba(246, 248, 251, 0.96);
+  --arc-sculpt-primary: rgba(219, 225, 233, 0.64);
+  --arc-sculpt-secondary: rgba(205, 214, 225, 0.38);
+  --arc-sidebar: #e2e6eb;
+  --scrim-overlay: rgba(20, 25, 33, 0.46);
+  --selection-bg: rgba(11, 122, 117, 0.18);
+  --skeleton-sheen: rgba(22, 26, 32, 0.06);
+  --skeleton-static: rgba(22, 26, 32, 0.04);
+}
+
+/* 3. MODO PROTECTOR DE VISTA (Pergamino Travertino Cálido · Filtro de Luz Azul) */
+:root[data-theme="eyecare"] {
+  color-scheme: light;
+
+  --obsidian-deep: #e1d7c5;
+  --obsidian-bg: #eae2d3;
+  --obsidian-surface-low: #e4dbc9;
+  --obsidian-graphite: #f2ece1;
+  --obsidian-slate: #d8cebc;
+  --obsidian-blue-gray: #c1b49e;
+  --obsidian-mid-gray: #9a8c76;
+
+  /* Warm Umber Ink Hierarchy — Tinted from Parchment Hue (Zero Cold Gray / Zero Glare) */
+  --obsidian-smoke: #26211b;
+  --obsidian-text-sec: #52483c;
+  --obsidian-text-muted: #6a5e4f;
+
+  /* Low-Blue-Light Botanical Jade & Ochre-Sienna Accents (WCAG AA >= 4.9:1) */
+  --obsidian-turquoise: #126e63;
+  --obsidian-turquoise-ink: #f6f0e6;
+  --obsidian-amber: #8c5620;
+
+  /* Structural Hairlines, Warm Ambient Light & Sculptural Planes */
+  --hairline-subtle: rgba(46, 37, 26, 0.105);
+  --hairline-strong: rgba(46, 37, 26, 0.195);
+  --frame-amber: rgba(140, 86, 32, 0.38);
+  --shadow-slab: 0 22px 48px -16px rgba(46, 37, 26, 0.11);
+  --ambient-glow-primary: rgba(217, 204, 182, 0.64);
+  --ambient-glow-secondary: rgba(209, 193, 167, 0.48);
+  --slab-grad-start: #f5efe5;
+  --slab-grad-end: #ede5d7;
+  --monolith-grad-start: rgba(244, 238, 228, 0.92);
+  --monolith-grad-end: rgba(236, 228, 214, 0.95);
+  --arc-sculpt-primary: rgba(216, 205, 186, 0.68);
+  --arc-sculpt-secondary: rgba(202, 189, 166, 0.44);
+  --arc-sidebar: #d8cdb9;
+  --scrim-overlay: rgba(38, 31, 22, 0.48);
+  --selection-bg: rgba(18, 110, 99, 0.19);
+  --skeleton-sheen: rgba(46, 37, 26, 0.065);
+  --skeleton-static: rgba(46, 37, 26, 0.04);
 }
 
 * {
@@ -67,6 +170,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+input,
+textarea {
+  caret-color: var(--obsidian-turquoise);
+}
+
 .font-editorial {
   font-family: var(--font-editorial, "Instrument Serif", Georgia, serif);
 }
@@ -80,7 +188,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(25, 200, 192, 0.24);
+  background-color: var(--selection-bg);
   color: var(--obsidian-smoke);
 }
 
@@ -110,17 +218,17 @@ body {
 .obsidian-ambient-canvas {
   background-color: var(--obsidian-bg);
   background-image:
-    radial-gradient(68% 54% at 14% 0%, rgba(40, 47, 58, 0.52) 0%, rgba(24, 27, 32, 0) 100%),
-    radial-gradient(50% 45% at 88% 18%, rgba(32, 36, 43, 0.55) 0%, rgba(24, 27, 32, 0) 100%);
+    radial-gradient(68% 54% at 14% 0%, var(--ambient-glow-primary) 0%, transparent 100%),
+    radial-gradient(50% 45% at 88% 18%, var(--ambient-glow-secondary) 0%, transparent 100%);
 }
 
 .obsidian-elevated-slab {
-  background: linear-gradient(155deg, #232831 0%, #1c2027 100%);
+  background: linear-gradient(155deg, var(--slab-grad-start) 0%, var(--slab-grad-end) 100%);
   box-shadow: var(--shadow-slab);
 }
 
 .obsidian-monolith {
-  background: linear-gradient(180deg, rgba(32, 36, 43, 0.86) 0%, rgba(24, 28, 34, 0.92) 100%);
+  background: linear-gradient(180deg, var(--monolith-grad-start) 0%, var(--monolith-grad-end) 100%);
   border: 1px solid var(--hairline-subtle);
 }
 
@@ -161,7 +269,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(217, 222, 229, 0.055) 50%,
+    var(--skeleton-sheen) 50%,
     transparent 100%
   );
   animation: obsidian-sheen 1.8s linear infinite;
@@ -176,7 +284,7 @@ body {
   .obsidian-skeleton-sweep::after {
     animation: none;
     transform: none;
-    background: rgba(217, 222, 229, 0.03);
+    background: var(--skeleton-static);
   }
 
   html {

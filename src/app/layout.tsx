@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
-import { Toaster } from "sonner";
+import {
+  ObsidianToaster,
+  THEME_INIT_SCRIPT,
+  ThemeProvider,
+} from "@/shared/theme/theme-provider";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -28,7 +32,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "OBSIDIAN — Commerce Architecture & Art Direction",
   description:
-    "Ecommerce SaaS Multi-tenant · Dark Cinematic Minimalism & Contemporary Editorial Design",
+    "Ecommerce SaaS Multi-tenant · Dark Cinematic Minimalism, Architectural Alabaster & Warm Eye-Care",
 };
 
 export default function RootLayout({
@@ -39,21 +43,17 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={`${manrope.variable} ${instrumentSerif.variable} ${geistMono.variable}`}
     >
-      <body className="obsidian-ambient-canvas selection:bg-[#19C8C0]/20">
-        {children}
-        <Toaster
-          theme="dark"
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: "#20242B",
-              border: "1px solid rgba(217, 222, 229, 0.1)",
-              color: "#D9DEE5",
-            },
-          }}
-        />
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="obsidian-ambient-canvas">
+        <ThemeProvider>
+          {children}
+          <ObsidianToaster />
+        </ThemeProvider>
       </body>
     </html>
   );

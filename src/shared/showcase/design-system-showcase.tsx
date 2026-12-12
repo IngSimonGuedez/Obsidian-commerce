@@ -15,6 +15,8 @@ import {
 import { toast } from "sonner";
 import { MerchantShell } from "@/shared/layout/merchant-shell";
 import { OriginalComponentsWorkshop } from "@/shared/showcase/original-components-workshop";
+import { useVisualAtmosphere } from "@/shared/theme/theme-provider";
+import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { Button } from "@/shared/ui/button";
 import { InventoryRingModule, PerformanceHorizonChart } from "@/shared/ui/charts";
 import type { ObsidianSurfaceId } from "@/shared/ui/command-palette";
@@ -30,18 +32,6 @@ import { OrdersLedgerView } from "@/shared/ui/orders-table";
 import { TonalMetricMonolith } from "@/shared/ui/tonal-metric-monolith";
 import { cn } from "@/shared/lib/cn";
 
-const MINERAL_PALETTE = [
-  { name: "Carbón Profundo", hex: "#181B20", role: "Base ground · nunca negro puro" },
-  { name: "Grafito", hex: "#20242B", role: "Monolitos y losas elevadas" },
-  { name: "Azul Pizarra", hex: "#282F3A", role: "Luz ambiental direccional" },
-  { name: "Gris Azulado", hex: "#343D49", role: "Hairlines y trazos activos" },
-  { name: "Gris Medio", hex: "#4C5560", role: "Coordenadas y ejes discretos" },
-  { name: "Blanco Humo", hex: "#D9DEE5", role: "Titulares y cifras principales" },
-  { name: "Texto Secundario", hex: "#9AA4B1", role: "Lectura editorial WCAG AA" },
-  { name: "Turquesa Controlado", hex: "#19C8C0", role: "Señal precisa de foco (<5%)" },
-  { name: "Ámbar Suave", hex: "#D6A36F", role: "Contrapunto cálido y marcos 1px" },
-];
-
 export interface DesignSystemShowcaseProps {
   initialSurface?: ObsidianSurfaceId;
 }
@@ -54,6 +44,7 @@ export function DesignSystemShowcase({
 }: DesignSystemShowcaseProps) {
   const [surface, setSurface] = useState<ObsidianSurfaceId>(initialSurface);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const { definition: activeAtmosphere } = useVisualAtmosphere();
 
   // Scene .03 — Editorial Product Studio reactive state
   const [studioChapter, setStudioChapter] = useState<"identity" | "valuation" | "narrative">(
@@ -261,8 +252,8 @@ export function DesignSystemShowcase({
                 className="pointer-events-none absolute right-0 bottom-0 h-full w-44 opacity-85"
                 aria-hidden="true"
               >
-                <polygon points="88,28 180,8 180,180 48,180" fill="#14181E" />
-                <polygon points="88,28 118,44 118,180 48,180" fill="#252C37" />
+                <polygon points="88,28 180,8 180,180 48,180" fill="var(--obsidian-deep)" />
+                <polygon points="88,28 118,44 118,180 48,180" fill="var(--obsidian-slate)" />
                 <line x1="88" y1="28" x2="88" y2="180" stroke="var(--obsidian-blue-gray)" strokeWidth="1" />
                 <line x1="68" y1="74" x2="112" y2="82" stroke="var(--obsidian-bg)" strokeWidth="2" />
                 <line x1="62" y1="108" x2="112" y2="116" stroke="var(--obsidian-bg)" strokeWidth="2" />
@@ -604,17 +595,25 @@ export function DesignSystemShowcase({
           </section>
 
           <section className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-light tracking-[-0.02em] text-obsidian-smoke">
-                Identidad Cromática Mineral (Clic para copiar HEX)
-              </h2>
-              <span className="font-mono-tech text-xs text-obsidian-muted">
-                9 tonos normativos · Acentos bajo estricto control
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-light tracking-[-0.02em] text-obsidian-smoke">
+                  Identidad Cromática Mineral — {activeAtmosphere.fullLabel} (Clic para copiar HEX)
+                </h2>
+                <p className="text-xs text-obsidian-muted mt-0.5">
+                  {activeAtmosphere.description}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <AtmosphericModeSwitcher />
+                <span className="font-mono-tech text-xs text-obsidian-muted">
+                  9 tonos normativos · Acentos bajo estricto control
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-9 gap-2.5">
-              {MINERAL_PALETTE.map((sw) => {
+              {activeAtmosphere.swatches.map((sw) => {
                 const copied = copiedHex === sw.hex;
                 return (
                   <button
@@ -625,7 +624,7 @@ export function DesignSystemShowcase({
                   >
                     <div
                       style={{ backgroundColor: sw.hex }}
-                      className="h-16 w-full border border-white/10"
+                      className="h-16 w-full border border-[var(--hairline-strong)]"
                     />
                     <div className="mt-3 flex flex-col gap-1">
                       <span className="flex items-center justify-between font-mono-tech text-[11px] text-obsidian-smoke">
