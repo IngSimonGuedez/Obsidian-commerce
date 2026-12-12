@@ -302,6 +302,7 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
             <HairlineTextarea
               id="gen-address"
               value={fiscalAddress}
+              disabled={!canEdit}
               onChange={setFiscalAddress}
               maxLength={320}
               placeholder="Calle 85 # 12-44, Oficina 402…"

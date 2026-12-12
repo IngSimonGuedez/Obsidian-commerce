@@ -388,10 +388,16 @@ export function MerchantDashboardView({
                     fill={selected ? "var(--obsidian-turquoise)" : "var(--obsidian-bg)"}
                     stroke="var(--obsidian-turquoise)"
                     strokeWidth="1.5"
-                    className="cursor-pointer outline-none"
+                    className="cursor-pointer"
                     onMouseEnter={() => setFocusIdx(idx)}
                     onFocus={() => setFocusIdx(idx)}
                     onClick={() => setFocusIdx(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setFocusIdx(idx);
+                      }
+                    }}
                   />
                   {showTick ? (
                     <text

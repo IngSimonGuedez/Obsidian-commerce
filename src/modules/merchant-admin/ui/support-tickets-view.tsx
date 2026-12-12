@@ -330,13 +330,13 @@ export function SupportTicketsView({
             <div className="border border-[var(--frame-amber)] bg-obsidian-graphite/80 p-7 flex flex-col gap-6">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-4">
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono-tech text-xs text-obsidian-amber">
-                    {activeThread.ticket.ticketNumber} · Prioridad{" "}
-                    {activeThread.ticket.priority}
-                  </span>
                   <h2 className="text-xl font-light tracking-[-0.02em] text-obsidian-smoke">
                     {activeThread.ticket.subject}
                   </h2>
+                  <p className="font-mono-tech text-xs text-obsidian-amber">
+                    {activeThread.ticket.ticketNumber} · Prioridad{" "}
+                    {activeThread.ticket.priority}
+                  </p>
                 </div>
                 <span className="font-mono-tech text-xs text-obsidian-turquoise">
                   {STATUS_LABELS[activeThread.ticket.status]}

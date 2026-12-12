@@ -119,12 +119,14 @@ export function HairlineTextarea({
   onChange,
   maxLength = 600,
   placeholder,
+  disabled = false,
 }: {
   id: string;
   value: string;
   onChange: (next: string) => void;
   maxLength?: number;
   placeholder?: string;
+  disabled?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -133,9 +135,10 @@ export function HairlineTextarea({
         rows={3}
         maxLength={maxLength}
         value={value}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full resize-none border-0 border-b border-obsidian-blue-gray bg-transparent py-2 text-base sm:text-sm leading-relaxed text-obsidian-smoke placeholder:text-obsidian-muted transition-colors focus:border-obsidian-turquoise focus:outline-none"
+        className="w-full resize-none border-0 border-b border-obsidian-blue-gray bg-transparent py-2 text-base sm:text-sm leading-relaxed text-obsidian-smoke placeholder:text-obsidian-muted transition-colors focus:border-obsidian-turquoise focus:outline-none disabled:opacity-60"
       />
       <div className="flex justify-end">
         <span className="font-mono-tech text-xs text-obsidian-muted tabular-nums">

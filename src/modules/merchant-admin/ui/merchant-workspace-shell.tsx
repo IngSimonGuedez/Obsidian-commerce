@@ -549,7 +549,7 @@ export function MerchantWorkspaceShell({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg border border-obsidian-blue-gray bg-obsidian-graphite p-4"
           >
-            <div className="flex items-center gap-3 border-b border-obsidian-blue-gray pb-3">
+            <div className="flex items-center gap-3 border-b border-obsidian-blue-gray pb-3 transition-colors focus-within:border-obsidian-turquoise">
               <Search className="size-4 text-obsidian-turquoise shrink-0" aria-hidden="true" />
               <input
                 type="search"

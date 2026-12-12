@@ -1,6 +1,6 @@
 # Tareas: 004 — Panel del Comerciante: Core, Configuración, Seguridad y Soporte
 > **Plan de referencia:** [`specs/004-merchant-core-and-settings/plan.md`](plan.md)
-> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (4 / 5)
+> **Inicio:** 2026-12-11 | **Estado:** COMPLETADO (5 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 4
+Completadas: 5
 En curso:    0
-Pendientes:  1
+Pendientes:  0
 ```
 
 ---
@@ -53,5 +53,5 @@ Pendientes:  1
 
 ## Bloque 5: Auditoría `impeccable` + `obsidian-art-direction`, Typecheck y Cierre SDD-004
 
-- [ ] **T-05** — Auditar las 7 pantallas y el shell frente a `craft-floor.md` y `anti-generic-rules.md` (contraste WCAG AA, cero *kickers*, foco teclado, `tabular-nums`, `prefers-reduced-motion`), ejecutar `tsc --noEmit` (`0` errores) + suite completa Vitest + migración en PostgreSQL local y cerrar `004-merchant-core-and-settings`
+- [x] **T-05** — Auditar las 7 pantallas y el shell frente a `craft-floor.md` y `anti-generic-rules.md` (contraste WCAG AA, cero *kickers*, foco teclado, `tabular-nums`, `prefers-reduced-motion`), ejecutar `tsc --noEmit` (`0` errores) + suite completa Vitest + migración en PostgreSQL local y cerrar `004-merchant-core-and-settings`
   - **Dependencias:** T-04
