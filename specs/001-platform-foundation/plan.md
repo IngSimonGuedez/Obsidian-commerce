@@ -1,8 +1,8 @@
 # Plan Técnico: 001 — Fundación Multi-tenant y Arquitectura Base
-> **Estado:** REVISIÓN (Pendiente aprobación del Tech Lead)
+> **Estado:** APROBADO
 > **Versión:** 1.0.0 | **Fecha:** 2026-12-11
 > **Spec de referencia:** [`specs/001-platform-foundation/spec.md`](spec.md)
-> **Aprobado por:** —
+> **Aprobado por:** Saimon (Tech Lead)
 
 ---
 
