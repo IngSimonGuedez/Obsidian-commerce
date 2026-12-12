@@ -50,16 +50,42 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".02",
     label: "Catálogo",
     defaultRelativePath: "/products",
-    availableInEpic004: false,
-    roadmapTag: "Épica 005",
+    availableInEpic004: true,
     children: [
       {
         id: "products",
-        label: "Productos e inventario",
-        catalogRef: "#031–#037",
+        label: "Productos",
+        catalogRef: "#031",
         relativePath: "/products",
-        availableInEpic004: false,
-        roadmapTag: "Épica 005",
+        availableInEpic004: true,
+      },
+      {
+        id: "product-new",
+        label: "Nueva pieza",
+        catalogRef: "#032",
+        relativePath: "/products/new",
+        availableInEpic004: true,
+      },
+      {
+        id: "categories",
+        label: "Categorías",
+        catalogRef: "#034",
+        relativePath: "/categories",
+        availableInEpic004: true,
+      },
+      {
+        id: "variants",
+        label: "Variantes y SKUs",
+        catalogRef: "#036",
+        relativePath: "/variants",
+        availableInEpic004: true,
+      },
+      {
+        id: "inventory",
+        label: "Inventario y Kardex",
+        catalogRef: "#037",
+        relativePath: "/inventory",
+        availableInEpic004: true,
       },
     ],
   },
@@ -245,6 +271,15 @@ export function resolveActiveSectionId(
 ): string {
   const prefix = `/stores/${storeSlug}`;
   const sub = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
+
+  if (
+    sub.startsWith("/products") ||
+    sub.startsWith("/categories") ||
+    sub.startsWith("/variants") ||
+    sub.startsWith("/inventory")
+  ) {
+    return "catalog";
+  }
 
   if (
     sub.startsWith("/settings") ||

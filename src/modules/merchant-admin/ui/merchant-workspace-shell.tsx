@@ -99,6 +99,7 @@ export function MerchantWorkspaceShell({
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     general: true,
+    catalog: true,
     settings: true,
   });
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -192,6 +193,12 @@ export function MerchantWorkspaceShell({
       return (
         pathname === `/stores/${activeStore.slug}` ||
         pathname === `/stores/${activeStore.slug}/dashboard`
+      );
+    }
+    if (relativePath === "/products") {
+      return (
+        pathname === target ||
+        (pathname.startsWith(`${target}/`) && pathname !== `${target}/new`)
       );
     }
     return pathname === target || pathname.startsWith(`${target}/`);
