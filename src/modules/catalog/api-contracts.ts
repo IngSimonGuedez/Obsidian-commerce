@@ -31,6 +31,7 @@ export const productImagePayloadSchema = z.object({
     .refine(
       (val) =>
         val.startsWith("/uploads/") ||
+        val.startsWith("/demo-catalog/") ||
         /^https?:\/\/.+/i.test(val),
       "La imagen debe ser una carga local válida o una URL HTTP(S).",
     ),

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { canCreateAdditionalProduct } from "@/modules/billing/plan-entitlements";
 import { inspectAssetBinary } from "@/modules/catalog/asset-storage";
 import { CatalogService } from "@/modules/catalog/catalog.service";
+import { seedDemoCatalogForStore } from "@/modules/catalog/catalog-demo-seeder";
 import { CategoryService } from "@/modules/catalog/category.service";
 import { InventoryService } from "@/modules/catalog/inventory.service";
 import { buildVariantMatrixFromOptions } from "@/modules/catalog/variant-matrix";
@@ -428,5 +429,41 @@ describe("Epic 005 — Catalog, Category Tree, Variant Matrix, Plan Quota & Kard
         ],
       }),
     ).rejects.toThrow(PlanProductLimitReachedError);
+
+    // Verify 20-piece demo catalog seeder & idempotency on a clean tenant
+    const regC = await new AuthService(db).register({
+      email: "owner-c-demo@obsidian.test",
+      password: "PasswordSegura#2026",
+      fullName: "Owner C Demo",
+    });
+    const storeC = await new OnboardingService(db).completeOnboarding(regC.user.id, {
+      companyName: "Estudio Demo SAS",
+      storeName: "Estudio Demo",
+      countryCode: "US",
+      defaultCurrencyCode: "USD",
+      timezone: "America/New_York",
+      businessType: "Marca propia / D2C",
+      commercialCategory: "Diseño",
+      productFocus: "HYBRID",
+      themeTemplateId: "obsidian-monolith",
+      paymentMethods: ["stripe"],
+      shippingMethods: ["national-flat"],
+    });
+
+    const firstSeed = await seedDemoCatalogForStore({
+      db,
+      actorUserId: regC.user.id,
+      storeSlug: storeC.store.slug,
+    });
+    expect(firstSeed.categoriesCreated).toBe(6);
+    expect(firstSeed.productsCreated).toBe(20);
+
+    const secondSeed = await seedDemoCatalogForStore({
+      db,
+      actorUserId: regC.user.id,
+      storeSlug: storeC.store.slug,
+    });
+    expect(secondSeed.productsCreated).toBe(0);
+    expect(secondSeed.skippedExisting).toBe(20);
   });
 });

@@ -67,8 +67,38 @@ export function ProductsCatalogView({
   const [kindFilter, setKindFilter] = useState<ProductKind | "ALL">("ALL");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [query, setQuery] = useState("");
+  const [seedingDemo, setSeedingDemo] = useState(false);
   const [pendingRemoval, setPendingRemoval] =
     useState<CatalogProductSummary | null>(null);
+
+  const handleSeedDemoCatalog = async () => {
+    setSeedingDemo(true);
+    try {
+      const res = await fetch(`/api/stores/${storeSlug}/catalog/demo-seed`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error?.message ?? "No se pudieron cargar las piezas demo.");
+        return;
+      }
+
+      const refreshRes = await fetch(`/api/stores/${storeSlug}/catalog/products`);
+      if (refreshRes.ok) {
+        const refreshed = await refreshRes.json();
+        setProducts(refreshed.products);
+      }
+
+      toast.success(
+        `${data.productsCreated} piezas y ${data.categoriesCreated} categorías cargadas al catálogo.`,
+      );
+      router.refresh();
+    } catch {
+      toast.error("Error de red al poblar el catálogo demo.");
+    } finally {
+      setSeedingDemo(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -173,28 +203,42 @@ export function ProductsCatalogView({
             </div>
           </div>
 
-          {canEdit ? (
-            initialPlanUsage.canCreateMore ? (
-              <Link
-                href={`/stores/${storeSlug}/products/new`}
-                className={buttonClassName({ variant: "turquoise" })}
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                <span>Nueva pieza</span>
-              </Link>
-            ) : (
+          <div className="flex flex-wrap items-center gap-3">
+            {canEdit && products.length < 5 ? (
               <Button
-                variant="amber-line"
-                onClick={() =>
-                  toast.info(
-                    `Alcanzaste el límite de ${initialPlanUsage.maxProducts} piezas en plan ${initialPlanUsage.planTier}. La ampliación de plan llega en Épica 008.`,
-                  )
-                }
+                variant="architectural"
+                disabled={seedingDemo}
+                onClick={() => void handleSeedDemoCatalog()}
               >
-                <span>Límite del plan alcanzado</span>
+                <span>
+                  {seedingDemo ? "Cargando 20 piezas..." : "Poblar 20 piezas demo"}
+                </span>
               </Button>
-            )
-          ) : null}
+            ) : null}
+
+            {canEdit ? (
+              initialPlanUsage.canCreateMore ? (
+                <Link
+                  href={`/stores/${storeSlug}/products/new`}
+                  className={buttonClassName({ variant: "turquoise" })}
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  <span>Nueva pieza</span>
+                </Link>
+              ) : (
+                <Button
+                  variant="amber-line"
+                  onClick={() =>
+                    toast.info(
+                      `Alcanzaste el límite de ${initialPlanUsage.maxProducts} piezas en plan ${initialPlanUsage.planTier}. La ampliación de plan llega en Épica 008.`,
+                    )
+                  }
+                >
+                  <span>Límite del plan alcanzado</span>
+                </Button>
+              )
+            ) : null}
+          </div>
         </div>
       </div>
 
