@@ -8,6 +8,13 @@
       "when": 1797035962521,
       "tag": "0000_foundational_multitenant",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797036464762,
+      "tag": "0001_auth_and_onboarding",
+      "breakpoints": true
     }
   ]
 }

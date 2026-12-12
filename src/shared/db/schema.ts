@@ -14,6 +14,9 @@ import {
 export type PlatformRole = "USER" | "PLATFORM_SUPERADMIN";
 export type StoreStatus = "DRAFT" | "ACTIVE" | "SUSPENDED";
 export type StoreMemberRole = "OWNER" | "ADMIN" | "STAFF";
+export type SaasPlanTier = "FREE" | "STARTER" | "PROFESSIONAL" | "ENTERPRISE";
+export type AuthActionTokenPurpose = "EMAIL_VERIFICATION" | "PASSWORD_RESET";
+export type ProductFocusType = "PHYSICAL" | "DIGITAL" | "HYBRID";
 
 /**
  * ISO 4217 supported currencies table (LATAM + Global).
@@ -55,6 +58,10 @@ export const stores = pgTable("stores", {
     .$type<StoreStatus>()
     .notNull()
     .default("ACTIVE"),
+  planTier: varchar("plan_tier", { length: 24 })
+    .$type<SaasPlanTier>()
+    .notNull()
+    .default("FREE"),
   countryCode: varchar("country_code", { length: 2 }).notNull(),
   defaultCurrencyCode: varchar("default_currency_code", { length: 3 })
     .notNull()
@@ -88,6 +95,66 @@ export const storeMemberships = pgTable(
     index("store_memberships_store_idx").on(table.storeId),
   ],
 );
+
+/**
+ * Active opaque browser/API sessions storing ONLY SHA-256 digests of raw session cookies.
+ */
+export const authSessions = pgTable(
+  "auth_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    userAgent: varchar("user_agent", { length: 255 }),
+    ipAddress: varchar("ip_address", { length: 64 }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("auth_sessions_user_idx").on(table.userId)],
+);
+
+/**
+ * Single-use expiring verification and password-reset tokens (SHA-256 hashed).
+ */
+export const authActionTokens = pgTable(
+  "auth_action_tokens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: varchar("purpose", { length: 32 })
+      .$type<AuthActionTokenPurpose>()
+      .notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("auth_action_tokens_user_idx").on(table.userId)],
+);
+
+/**
+ * Rich initial business profile captured during the 4-chapter Store Onboarding flow (`#027`).
+ */
+export const storeOnboardingProfiles = pgTable("store_onboarding_profiles", {
+  storeId: uuid("store_id")
+    .primaryKey()
+    .references(() => stores.id, { onDelete: "cascade" }),
+  companyName: varchar("company_name", { length: 160 }).notNull(),
+  businessType: varchar("business_type", { length: 64 }).notNull(),
+  commercialCategory: varchar("commercial_category", { length: 80 }).notNull(),
+  productFocus: varchar("product_focus", { length: 24 })
+    .$type<ProductFocusType>()
+    .notNull(),
+  themeTemplateId: varchar("theme_template_id", { length: 48 }).notNull(),
+  paymentMethods: jsonb("payment_methods").$type<string[]>().notNull().default([]),
+  shippingMethods: jsonb("shipping_methods").$type<string[]>().notNull().default([]),
+  completedAt: timestamp("completed_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 /**
  * Immutable audit trail for critical tenant and superadmin mutations.

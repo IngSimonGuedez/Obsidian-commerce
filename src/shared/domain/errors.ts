@@ -13,18 +13,14 @@ export class DomainError extends Error {
   }
 }
 
-/**
- * Raised when an operation attempts to access merchant/storefront data without a valid storeId.
- */
 export class TenantIsolationError extends DomainError {
-  constructor(message = "Se requiere un contexto de tienda válido para operar sobre recursos multi-tenant.") {
+  constructor(
+    message = "Se requiere un contexto de tienda válido para operar sobre recursos multi-tenant.",
+  ) {
     super("TENANT_ISOLATION_VIOLATION", message, 403);
   }
 }
 
-/**
- * Raised when a store attempts to register a platform-reserved subdomain slug.
- */
 export class ReservedStoreSlugError extends DomainError {
   constructor(slug: string) {
     super(
@@ -35,9 +31,6 @@ export class ReservedStoreSlugError extends DomainError {
   }
 }
 
-/**
- * Raised when a store slug violates DNS-safe lowercase kebab-case rules.
- */
 export class InvalidStoreSlugError extends DomainError {
   constructor(slug: string) {
     super(
@@ -48,9 +41,6 @@ export class InvalidStoreSlugError extends DomainError {
   }
 }
 
-/**
- * Raised when resolving a storefront that does not exist or is suspended.
- */
 export class StoreUnavailableError extends DomainError {
   constructor(slug: string) {
     super(
@@ -61,9 +51,6 @@ export class StoreUnavailableError extends DomainError {
   }
 }
 
-/**
- * Raised when attempting arithmetic across two incompatible ISO 4217 currencies.
- */
 export class CurrencyMismatchError extends DomainError {
   constructor(leftCurrency: string, rightCurrency: string) {
     super(
@@ -74,11 +61,81 @@ export class CurrencyMismatchError extends DomainError {
   }
 }
 
-/**
- * Raised when constructing Money with non-integer minor units or malformed strings.
- */
 export class InvalidMoneyAmountError extends DomainError {
   constructor(detail: string) {
     super("INVALID_MONEY_AMOUNT", detail, 400);
+  }
+}
+
+export class EmailAlreadyRegisteredError extends DomainError {
+  constructor() {
+    super(
+      "EMAIL_ALREADY_REGISTERED",
+      "Ya existe una cuenta registrada con este correo electrónico.",
+      409,
+    );
+  }
+}
+
+export class InvalidCredentialsError extends DomainError {
+  constructor() {
+    super(
+      "INVALID_CREDENTIALS",
+      "El correo electrónico o la contraseña no son correctos.",
+      401,
+    );
+  }
+}
+
+export class UnauthorizedSessionError extends DomainError {
+  constructor() {
+    super(
+      "UNAUTHORIZED_SESSION",
+      "Tu sesión expiró o no es válida. Inicia sesión para continuar.",
+      401,
+    );
+  }
+}
+
+export class InvalidOrExpiredActionTokenError extends DomainError {
+  constructor() {
+    super(
+      "INVALID_OR_EXPIRED_TOKEN",
+      "El enlace o código ya fue utilizado o ha expirado. Solicita uno nuevo.",
+      400,
+    );
+  }
+}
+
+export class EmailVerificationRequiredError extends DomainError {
+  constructor() {
+    super(
+      "EMAIL_VERIFICATION_REQUIRED",
+      "Debes verificar tu correo electrónico antes de publicar la tienda al público.",
+      403,
+    );
+  }
+}
+
+export class FreeStoreLimitReachedError extends DomainError {
+  constructor(limit = 2) {
+    super(
+      "FREE_STORE_LIMIT_REACHED",
+      `Alcanzaste el límite de ${limit} tiendas gratuitas por cuenta. Actualiza a un plan comercial para abrir más tiendas.`,
+      403,
+    );
+  }
+}
+
+export class RateLimitExceededError extends DomainError {
+  public readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super(
+      "RATE_LIMIT_EXCEEDED",
+      `Demasiados intentos seguidos. Espera ${retryAfterSeconds} segundos antes de volver a intentar.`,
+      429,
+    );
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
