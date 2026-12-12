@@ -39,3 +39,6 @@ Thumbs.db
 logs/
 *.tmp
 *.bak
+
+# Base de datos PostgreSQL local embebida (PGlite fallback en desarrollo)
+.local-pgdata/
