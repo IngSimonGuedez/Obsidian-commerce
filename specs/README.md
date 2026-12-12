@@ -13,8 +13,8 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 
 | Épica | Estado `spec.md` | Estado `plan.md` | Progreso `tasks.md` | Alcance Resumido |
 |-------|------------------|------------------|---------------------|------------------|
-| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | **Frontend Universal:** Tokens *Obsidian Cobalt & Solar Gold*, App Shell, 4 KPI Glow Cards, tablas, tabs, formularios, animaciones y `/design-system` |
-| [`001-platform-foundation`](001-platform-foundation/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Monorepo/estructura base, PostgreSQL, aislamiento multi-tenant, RBAC base, utilidades de dinero/UTC y CI |
+| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | **Frontend Universal OBSIDIAN:** Dirección de arte Dark Cinematic, tokens `@theme`, 6 componentes originales y taller interactivo |
+| [`001-platform-foundation`](001-platform-foundation/spec.md) | 🟢 `APROBADO` | 🟡 `EN REVISIÓN` | `0 / 7` | Monolito modular Next.js, PostgreSQL 16 + Drizzle ORM, aislamiento multi-tenant, `Money` ISO 4217 LATAM/Global, `UTC` y `audit_logs` |
 | [`002-commercial-website`](002-commercial-website/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Sitio comercial del SaaS: inicio, funcionalidades, cómo funciona, precios, contacto, FAQ y páginas legales |
 | [`003-auth-and-onboarding`](003-auth-and-onboarding/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Registro, login, verificación de correo, recuperación de clave, selector de tienda y wizard de onboarding |
 | [`004-merchant-core-and-settings`](004-merchant-core-and-settings/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Shell del comerciante (menú de 10 bloques), dashboard KPI, notificaciones, ajustes generales/impuestos, seguridad y tickets |
