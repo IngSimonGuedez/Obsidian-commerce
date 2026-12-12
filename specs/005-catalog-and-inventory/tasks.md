@@ -1,6 +1,6 @@
 # Tareas: 005 — Catálogo, Productos, Categorías e Inventario
 > **Plan de referencia:** [`specs/005-catalog-and-inventory/plan.md`](plan.md)
-> **Inicio:** 2026-12-12 | **Estado:** APROBADO PARA EJECUCIÓN
+> **Inicio:** 2026-12-12 | **Estado:** EN EJECUCIÓN (1 / 5)
 
 ---
 
@@ -8,23 +8,23 @@
 
 ```text
 Total:       5 tareas
-Completadas: 0
+Completadas: 1
 En curso:    1
-Pendientes:  4
+Pendientes:  3
 ```
 
 ---
 
 ## Bloque 1: Esquema Relacional Multi-Tenant y Migración SQL `0003`
 
-- [~] **T-01** — Extender `src/shared/db/schema.ts` (`catalog_categories`, `catalog_products`, `catalog_product_images`, `catalog_product_variants`, `inventory_movements`), errores de dominio y migración `drizzle/0003_catalog_and_inventory.sql`
+- [x] **T-01** — Extender `src/shared/db/schema.ts` (`catalog_categories`, `catalog_products`, `catalog_product_images`, `catalog_product_variants`, `inventory_movements`), errores de dominio y migración `drizzle/0003_catalog_and_inventory.sql`
   - **Tests requeridos:** Aplicación limpia de migraciones `0000`–`0003` sobre PostgreSQL 16 (`PGlite`)
 
 ---
 
 ## Bloque 2: Servicios de Dominio, Cupos por Plan, Matriz Cartesiana y Kardex
 
-- [ ] **T-02** — Implementar `plan-entitlements.ts` (`25/250/2500/∞`), `variant-matrix.ts` (hasta 3 opciones y 60 variantes), `asset-storage.ts` (*magic bytes* + disco local/puerto S3), `category.service.ts`, `catalog.service.ts` e `inventory.service.ts` (con alertas automáticas en `merchant_notifications`)
+- [~] **T-02** — Implementar `plan-entitlements.ts` (`25/250/2500/∞`), `variant-matrix.ts` (hasta 3 opciones y 60 variantes), `asset-storage.ts` (*magic bytes* + disco local/puerto S3), `category.service.ts`, `catalog.service.ts` e `inventory.service.ts` (con alertas automáticas en `merchant_notifications`)
   - **Tests requeridos:** Suite de integración SQL validando aislamiento `store_id`, tope de plan `FREE`, colisión de SKU, validación `compareAtPriceMinor > priceMinor`, prevención de ciclos en categorías, archivado `CB-01`, bloqueo de sobreventa y Kardex
 
 ---

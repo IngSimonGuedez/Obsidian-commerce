@@ -10,6 +10,7 @@ import {
   uniqueIndex,
   uuid,
   varchar,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 export type PlatformRole = "USER" | "PLATFORM_SUPERADMIN";
@@ -24,6 +25,20 @@ export type SupportTicketCategory = "BILLING" | "TECHNICAL" | "TAXES_PAYMENTS" |
 export type SupportTicketPriority = "NORMAL" | "HIGH" | "URGENT";
 export type SupportTicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 export type SupportMessageAuthorRole = "MERCHANT" | "PLATFORM_SUPPORT";
+export type ProductKind = "PHYSICAL" | "DIGITAL";
+export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
+export type InventoryMovementReason =
+  | "INITIAL_SEED"
+  | "RESTOCK"
+  | "MANUAL_CORRECTION"
+  | "DAMAGE_LOSS"
+  | "RETURN"
+  | "ORDER_RESERVATION";
+
+export interface CatalogProductOptionAxis {
+  name: string;
+  values: string[];
+}
 
 /**
  * ISO 4217 supported currencies table (LATAM + Global).
@@ -300,6 +315,176 @@ export const supportTicketMessages = pgTable(
   (table) => [
     index("support_ticket_messages_ticket_created_idx").on(table.ticketId, table.createdAt),
     index("support_ticket_messages_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Hierarchical SEO-friendly product categories isolated per `store_id` (`#034`).
+ */
+export const catalogCategories = pgTable(
+  "catalog_categories",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references((): AnyPgColumn => catalogCategories.id, {
+      onDelete: "set null",
+    }),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    description: text("description"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("catalog_categories_store_slug_uidx").on(table.storeId, table.slug),
+    index("catalog_categories_store_sort_idx").on(table.storeId, table.sortOrder),
+  ],
+);
+
+/**
+ * Store catalog products supporting physical goods and digital deliverables (`#031`–`#033`).
+ */
+export const catalogProducts = pgTable(
+  "catalog_products",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    categoryId: uuid("category_id").references(() => catalogCategories.id, {
+      onDelete: "set null",
+    }),
+    title: varchar("title", { length: 180 }).notNull(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+    subtitle: varchar("subtitle", { length: 220 }),
+    description: text("description").notNull().default(""),
+    brandName: varchar("brand_name", { length: 120 }),
+    productKind: varchar("product_kind", { length: 16 })
+      .$type<ProductKind>()
+      .notNull()
+      .default("PHYSICAL"),
+    status: varchar("status", { length: 16 })
+      .$type<ProductStatus>()
+      .notNull()
+      .default("DRAFT"),
+    trackInventory: boolean("track_inventory").notNull().default(true),
+    allowBackorder: boolean("allow_backorder").notNull().default(false),
+    hasHistoricalOrders: boolean("has_historical_orders").notNull().default(false),
+    optionDefinitions: jsonb("option_definitions")
+      .$type<CatalogProductOptionAxis[]>()
+      .notNull()
+      .default([]),
+    digitalAssetKey: varchar("digital_asset_key", { length: 320 }),
+    digitalExternalUrl: text("digital_external_url"),
+    digitalDownloadLimit: integer("digital_download_limit"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("catalog_products_store_slug_uidx").on(table.storeId, table.slug),
+    index("catalog_products_store_status_idx").on(
+      table.storeId,
+      table.status,
+      table.updatedAt,
+    ),
+    index("catalog_products_store_category_idx").on(table.storeId, table.categoryId),
+  ],
+);
+
+/**
+ * Ordered product gallery images (max 8 per product) isolated by `store_id`.
+ */
+export const catalogProductImages = pgTable(
+  "catalog_product_images",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    storageKey: varchar("storage_key", { length: 320 }),
+    altText: varchar("alt_text", { length: 180 }).notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("catalog_product_images_product_sort_idx").on(table.productId, table.sortOrder),
+    index("catalog_product_images_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Concrete purchasable variants holding integer minor-unit pricing, store-unique SKU, and stock (`#036`).
+ */
+export const catalogProductVariants = pgTable(
+  "catalog_product_variants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 180 }).notNull(),
+    sku: varchar("sku", { length: 80 }).notNull(),
+    optionValues: jsonb("option_values")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    priceMinor: integer("price_minor").notNull(),
+    compareAtPriceMinor: integer("compare_at_price_minor"),
+    stockOnHand: integer("stock_on_hand").notNull().default(0),
+    lowStockThreshold: integer("low_stock_threshold").notNull().default(5),
+    weightGrams: integer("weight_grams"),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("catalog_product_variants_store_sku_uidx").on(table.storeId, table.sku),
+    index("catalog_product_variants_product_idx").on(table.productId),
+    index("catalog_product_variants_store_stock_idx").on(table.storeId, table.stockOnHand),
+  ],
+);
+
+/**
+ * Immutable Kardex ledger recording every inventory mutation per variant and store (`#037`).
+ */
+export const inventoryMovements = pgTable(
+  "inventory_movements",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => catalogProductVariants.id, { onDelete: "cascade" }),
+    actorUserId: uuid("actor_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reason: varchar("reason", { length: 32 })
+      .$type<InventoryMovementReason>()
+      .notNull(),
+    deltaQuantity: integer("delta_quantity").notNull(),
+    previousStock: integer("previous_stock").notNull(),
+    newStock: integer("new_stock").notNull(),
+    note: varchar("note", { length: 280 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("inventory_movements_variant_created_idx").on(table.variantId, table.createdAt),
+    index("inventory_movements_store_created_idx").on(table.storeId, table.createdAt),
   ],
 );
 

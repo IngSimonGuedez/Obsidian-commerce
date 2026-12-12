@@ -163,3 +163,79 @@ export class ResourceNotFoundError extends DomainError {
     super("RESOURCE_NOT_FOUND", `${resourceLabel} no existe o no pertenece a esta tienda.`, 404);
   }
 }
+
+export class PlanProductLimitReachedError extends DomainError {
+  constructor(planTier: string, limit: number) {
+    super(
+      "PLAN_PRODUCT_LIMIT_REACHED",
+      `Tu plan ${planTier} permite hasta ${limit} productos en catálogo. Actualiza a un plan superior para añadir más.`,
+      403,
+    );
+  }
+}
+
+export class DuplicateSkuError extends DomainError {
+  constructor(sku: string) {
+    super(
+      "DUPLICATE_SKU",
+      `El código SKU "${sku}" ya está asignado a otra variante dentro de esta tienda.`,
+      409,
+    );
+  }
+}
+
+export class InvalidCompareAtPriceError extends DomainError {
+  constructor() {
+    super(
+      "INVALID_COMPARE_AT_PRICE",
+      "El precio de comparación (antes) debe ser estrictamente mayor al precio de venta actual.",
+      400,
+    );
+  }
+}
+
+export class DigitalDeliverableRequiredError extends DomainError {
+  constructor() {
+    super(
+      "DIGITAL_DELIVERABLE_REQUIRED",
+      "Para publicar un producto digital en estado ACTIVE debes adjuntar un archivo o definir una URL segura de entrega.",
+      400,
+    );
+  }
+}
+
+export class CategoryHierarchyCycleError extends DomainError {
+  constructor() {
+    super(
+      "CATEGORY_HIERARCHY_CYCLE",
+      "Una categoría no puede depender de sí misma ni de una de sus subcategorías descendientes.",
+      400,
+    );
+  }
+}
+
+export class NegativeStockNotAllowedError extends DomainError {
+  constructor(sku: string, available: number) {
+    super(
+      "NEGATIVE_STOCK_NOT_ALLOWED",
+      `El stock disponible de "${sku}" es ${available} y el producto no permite existencias negativas.`,
+      409,
+    );
+  }
+}
+
+export class ProductArchivedForHistoryError extends DomainError {
+  constructor() {
+    super(
+      "PRODUCT_ARCHIVED_FOR_HISTORY",
+      "Este producto tiene pedidos históricos y fue archivado en lugar de eliminarse físicamente.",
+      200,
+    );
+  }
+}
+
+export class UnsafeAssetUploadError extends DomainError {
+  constructor(detail: string) {
+    super("UNSAFE_ASSET_UPLOAD", detail, 400);
+  }
+}
