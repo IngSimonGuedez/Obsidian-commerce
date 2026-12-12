@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, LogOut, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { AuthenticatedStoreSummary } from "@/modules/identity/auth.service";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonClassName } from "@/shared/ui/button";
 import { EditorialEmptyState } from "@/shared/ui/empty-and-loading";
 import { StatusBadge } from "@/shared/ui/status-badge";
 
@@ -130,11 +130,12 @@ export function StoresPortfolioIndex({
                 <span>Ampliar cupo con Plan Pro</span>
               </Button>
             ) : (
-              <Link href="/onboarding">
-                <Button variant="turquoise">
-                  <Plus className="size-4" aria-hidden="true" />
-                  <span>Nueva tienda</span>
-                </Button>
+              <Link
+                href="/onboarding"
+                className={buttonClassName({ variant: "turquoise" })}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>Nueva tienda</span>
               </Link>
             )}
           </div>
@@ -182,11 +183,12 @@ export function StoresPortfolioIndex({
                     }
                   />
 
-                  <Link href={`/stores/${store.slug}`}>
-                    <Button variant="turquoise" size="sm">
-                      <span>Abrir panel</span>
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Button>
+                  <Link
+                    href={`/stores/${store.slug}`}
+                    className={buttonClassName({ variant: "turquoise", size: "sm" })}
+                  >
+                    <span>Abrir panel</span>
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

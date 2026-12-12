@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Globe, Layers } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonClassName } from "@/shared/ui/button";
 import { StatusBadge } from "@/shared/ui/status-badge";
 
 /**
@@ -160,8 +160,11 @@ export function LiveStoreWorkspace({
               </div>
             )}
 
-            <Link href="/onboarding">
-              <Button variant="architectural">Abrir otra tienda</Button>
+            <Link
+              href="/onboarding"
+              className={buttonClassName({ variant: "architectural" })}
+            >
+              Abrir otra tienda
             </Link>
           </div>
         </div>

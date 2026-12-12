@@ -26,6 +26,23 @@ const sizeClasses: Record<ButtonSize, string> = {
   icon: "size-10 rounded-full p-0 justify-center",
 };
 
+export function buttonClassName({
+  variant = "architectural",
+  size = "md",
+  className,
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+} = {}): string {
+  return cn(
+    "obsidian-pressable inline-flex items-center justify-center whitespace-nowrap select-none cursor-pointer tracking-[-0.01em] disabled:opacity-40 disabled:pointer-events-none",
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  );
+}
+
 /**
  * Restrained architectural pill controls aligned with OBSIDIAN Art Direction
  * and WCAG touch-target minimums.
@@ -36,12 +53,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
-        className={cn(
-          "obsidian-pressable inline-flex items-center justify-center whitespace-nowrap select-none cursor-pointer tracking-[-0.01em] disabled:opacity-40 disabled:pointer-events-none",
-          variantClasses[variant],
-          sizeClasses[size],
-          className,
-        )}
+        className={buttonClassName({ variant, size, className })}
         {...props}
       >
         {children}

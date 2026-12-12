@@ -1,8 +1,22 @@
 import crypto from "node:crypto";
-import { promisify } from "node:util";
 import { DomainError } from "@/shared/domain/errors";
 
-const scryptAsync = promisify(crypto.scrypt);
+function deriveScryptKey(
+  password: string,
+  salt: Buffer,
+  keylen: number,
+  options: crypto.ScryptOptions,
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, keylen, options, (error, derivedKey) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve(derivedKey);
+    });
+  });
+}
 
 const SCRYPT_N = 16384;
 const SCRYPT_R = 8;
@@ -22,11 +36,11 @@ export async function hashPassword(plainPassword: string): Promise<string> {
   }
 
   const salt = crypto.randomBytes(16);
-  const derived = (await scryptAsync(plainPassword, salt, KEY_LEN, {
+  const derived = await deriveScryptKey(plainPassword, salt, KEY_LEN, {
     N: SCRYPT_N,
     r: SCRYPT_R,
     p: SCRYPT_P,
-  } as crypto.ScryptOptions)) as Buffer;
+  });
 
   return `scrypt$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt.toString("hex")}$${derived.toString("hex")}`;
 }
@@ -55,11 +69,11 @@ export async function verifyPassword(
   const salt = Buffer.from(saltHex, "hex");
   const expected = Buffer.from(expectedHex, "hex");
 
-  const derived = (await scryptAsync(plainPassword, salt, expected.length, {
+  const derived = await deriveScryptKey(plainPassword, salt, expected.length, {
     N,
     r,
     p,
-  } as crypto.ScryptOptions)) as Buffer;
+  });
 
   if (derived.length !== expected.length) return false;
   return crypto.timingSafeEqual(derived, expected);

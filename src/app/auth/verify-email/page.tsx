@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
 import { AuthDispatchFolio } from "@/modules/identity/ui/auth-monolith-stage";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonClassName } from "@/shared/ui/button";
 import { HairlineField, HairlineInput } from "@/shared/ui/form-controls";
 
 function VerifyEmailContent() {
@@ -66,14 +66,18 @@ function VerifyEmailContent() {
             La cuenta <strong className="text-obsidian-smoke">{verifiedEmail}</strong> ya cuenta con autorización para publicar tiendas a producción y recibir pagos reales.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link href="/stores">
-              <Button variant="turquoise">
-                <span>Ir a mis tiendas</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Button>
+            <Link
+              href="/stores"
+              className={buttonClassName({ variant: "turquoise" })}
+            >
+              <span>Ir a mis tiendas</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-            <Link href="/onboarding">
-              <Button variant="architectural">Crear nueva tienda</Button>
+            <Link
+              href="/onboarding"
+              className={buttonClassName({ variant: "architectural" })}
+            >
+              Crear nueva tienda
             </Link>
           </div>
         </div>
