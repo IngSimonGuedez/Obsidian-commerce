@@ -6,11 +6,13 @@ export interface CountryCommercePreset {
   readonly currencyCode: CurrencyCode;
   readonly timezone: string;
   readonly taxLabel: string;
+  readonly defaultTaxName: string;
+  readonly defaultTaxRateBasisPoints: number;
 }
 
 /**
- * Curated LATAM-first + Global country catalog auto-suggesting currency and IANA timezone
- * during the Store Onboarding flow (`#027`).
+ * Curated LATAM-first + Global country catalog auto-suggesting currency, IANA timezone,
+ * and regional indirect tax defaults (`#027`, `#063`, `#067`).
  */
 export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
   {
@@ -19,6 +21,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "MXN",
     timezone: "America/Mexico_City",
     taxLabel: "IVA (16%)",
+    defaultTaxName: "IVA",
+    defaultTaxRateBasisPoints: 1600,
   },
   {
     countryCode: "CO",
@@ -26,6 +30,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "COP",
     timezone: "America/Bogota",
     taxLabel: "IVA (19%)",
+    defaultTaxName: "IVA",
+    defaultTaxRateBasisPoints: 1900,
   },
   {
     countryCode: "PE",
@@ -33,6 +39,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "PEN",
     timezone: "America/Lima",
     taxLabel: "IGV (18%)",
+    defaultTaxName: "IGV",
+    defaultTaxRateBasisPoints: 1800,
   },
   {
     countryCode: "CL",
@@ -40,6 +48,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "CLP",
     timezone: "America/Santiago",
     taxLabel: "IVA (19%)",
+    defaultTaxName: "IVA",
+    defaultTaxRateBasisPoints: 1900,
   },
   {
     countryCode: "AR",
@@ -47,6 +57,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "ARS",
     timezone: "America/Argentina/Buenos_Aires",
     taxLabel: "IVA (21%)",
+    defaultTaxName: "IVA",
+    defaultTaxRateBasisPoints: 2100,
   },
   {
     countryCode: "BR",
@@ -54,6 +66,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "BRL",
     timezone: "America/Sao_Paulo",
     taxLabel: "ICMS / ISS",
+    defaultTaxName: "ICMS",
+    defaultTaxRateBasisPoints: 1700,
   },
   {
     countryCode: "DO",
@@ -61,6 +75,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "DOP",
     timezone: "America/Santo_Domingo",
     taxLabel: "ITBIS (18%)",
+    defaultTaxName: "ITBIS",
+    defaultTaxRateBasisPoints: 1800,
   },
   {
     countryCode: "VE",
@@ -68,6 +84,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "USD",
     timezone: "America/Caracas",
     taxLabel: "IVA (16%)",
+    defaultTaxName: "IVA",
+    defaultTaxRateBasisPoints: 1600,
   },
   {
     countryCode: "PA",
@@ -75,6 +93,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "USD",
     timezone: "America/Panama",
     taxLabel: "ITBMS (7%)",
+    defaultTaxName: "ITBMS",
+    defaultTaxRateBasisPoints: 700,
   },
   {
     countryCode: "ES",
@@ -82,6 +102,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "EUR",
     timezone: "Europe/Madrid",
     taxLabel: "IVA (21%)",
+    defaultTaxName: "IVA",
+    defaultTaxRateBasisPoints: 2100,
   },
   {
     countryCode: "US",
@@ -89,6 +111,8 @@ export const COUNTRY_COMMERCE_PRESETS: readonly CountryCommercePreset[] = [
     currencyCode: "USD",
     timezone: "America/New_York",
     taxLabel: "Sales Tax",
+    defaultTaxName: "Sales Tax",
+    defaultTaxRateBasisPoints: 0,
   },
 ] as const;
 

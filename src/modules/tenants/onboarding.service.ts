@@ -1,22 +1,30 @@
 import { and, eq } from "drizzle-orm";
 import { AuditService } from "@/modules/platform-ops/audit.service";
-import { slugifyStoreName } from "@/modules/tenants/country-presets";
+import {
+  findCountryPreset,
+  slugifyStoreName,
+} from "@/modules/tenants/country-presets";
 import {
   RESERVED_STORE_SLUGS,
   validateStoreSlug,
 } from "@/modules/tenants/tenant-context";
 import type { DatabaseClient } from "@/shared/db/client";
 import {
+  merchantNotifications,
   storeMemberships,
   storeOnboardingProfiles,
+  storeSettings,
   stores,
   users,
   type ProductFocusType,
+  type StoreMemberRole,
 } from "@/shared/db/schema";
 import {
   DomainError,
   EmailVerificationRequiredError,
   FreeStoreLimitReachedError,
+  InsufficientStoreRoleError,
+  ResourceNotFoundError,
   StoreUnavailableError,
   UnauthorizedSessionError,
 } from "@/shared/domain/errors";
@@ -40,10 +48,57 @@ export interface CompleteOnboardingInput {
   shippingMethods: string[];
 }
 
+export interface AuthorizedStoreMembership {
+  readonly store: typeof stores.$inferSelect;
+  readonly role: StoreMemberRole;
+}
+
+/**
+ * Verifies that `actorUserId` holds an active membership in `storeSlug`,
+ * throwing `ResourceNotFoundError` (`404`) otherwise so unauthorized callers
+ * cannot enumerate foreign tenants.
+ */
+export async function requireAuthorizedStoreMembership(
+  db: DatabaseClient,
+  params: { actorUserId: string; storeSlug: string },
+): Promise<AuthorizedStoreMembership> {
+  const normalizedSlug = params.storeSlug.trim().toLowerCase();
+  const [row] = await db
+    .select({
+      store: stores,
+      role: storeMemberships.role,
+    })
+    .from(stores)
+    .innerJoin(
+      storeMemberships,
+      and(
+        eq(storeMemberships.storeId, stores.id),
+        eq(storeMemberships.userId, params.actorUserId),
+      ),
+    )
+    .where(eq(stores.slug, normalizedSlug))
+    .limit(1);
+
+  if (!row) {
+    throw new ResourceNotFoundError("La tienda solicitada");
+  }
+
+  return row;
+}
+
+/**
+ * Ensures the caller holds administrative authority (`OWNER` or `ADMIN`) on the store (`CB-03`).
+ */
+export function assertStoreAdminRole(role: StoreMemberRole): void {
+  if (role !== "OWNER" && role !== "ADMIN") {
+    throw new InsufficientStoreRoleError();
+  }
+}
+
 /**
  * Store Onboarding & Lifecycle Provisioning Service (`#026` / `#027`).
  * Enforces the 2-free-stores per account limit, resolves slug collisions cleanly,
- * and gates public store publication on verified merchant email.
+ * initializes regional tax settings + welcome notifications, and gates publication on verified email.
  */
 export class OnboardingService {
   private readonly db: DatabaseClient;
@@ -73,7 +128,10 @@ export class OnboardingService {
       .limit(1);
 
     if (existingBase.length === 0) {
-      return { slug: validBase, wasAdjusted: validBase !== desiredRaw.trim().toLowerCase() };
+      return {
+        slug: validBase,
+        wasAdjusted: validBase !== desiredRaw.trim().toLowerCase(),
+      };
     }
 
     for (let suffix = 2; suffix <= 99; suffix += 1) {
@@ -97,7 +155,8 @@ export class OnboardingService {
   }
 
   /**
-   * Atomically creates a configured store, owner membership, and 9-field onboarding profile.
+   * Atomically creates a configured store, owner membership, 9-field onboarding profile,
+   * regional tax settings (`store_settings`), and initial operational notifications.
    */
   public async completeOnboarding(
     actorUserId: string,
@@ -124,6 +183,7 @@ export class OnboardingService {
 
     const seedForSlug = input.desiredSlug?.trim() || input.storeName;
     const { slug, wasAdjusted } = await this.resolveAvailableSlug(seedForSlug);
+    const countryPreset = findCountryPreset(input.countryCode);
 
     // Frictionless Shopify-style rule: verified owners launch ACTIVE; unverified start DRAFT
     const initialStatus = owner.emailVerifiedAt !== null ? "ACTIVE" : "DRAFT";
@@ -159,6 +219,33 @@ export class OnboardingService {
         paymentMethods: input.paymentMethods,
         shippingMethods: input.shippingMethods,
       });
+
+      await tx.insert(storeSettings).values({
+        storeId: storeRow.id,
+        legalName: input.companyName.trim(),
+        contactEmail: owner.email,
+        taxLabel: countryPreset.defaultTaxName,
+        taxRateBasisPoints: countryPreset.defaultTaxRateBasisPoints,
+        taxInclusive: countryPreset.countryCode !== "US",
+      });
+
+      await tx.insert(merchantNotifications).values({
+        storeId: storeRow.id,
+        category: "SYSTEM",
+        title: `Comercio "${storeRow.name}" aprovisionado en ${storeRow.defaultCurrencyCode}`,
+        body: `Revisa tu identificación fiscal y la regla de ${countryPreset.defaultTaxName} antes de cargar el catálogo inicial.`,
+        actionHref: `/stores/${storeRow.slug}/settings/general`,
+      });
+
+      if (owner.emailVerifiedAt === null) {
+        await tx.insert(merchantNotifications).values({
+          storeId: storeRow.id,
+          category: "ACCOUNT",
+          title: "Verificación de correo pendiente para abrir al público",
+          body: "Tu tienda opera en modo borrador privado. Confirma tu correo electrónico para habilitar el escaparate público.",
+          actionHref: `/stores/${storeRow.slug}/account/profile`,
+        });
+      }
 
       return storeRow;
     });

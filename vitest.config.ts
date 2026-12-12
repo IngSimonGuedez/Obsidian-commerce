@@ -8,6 +8,9 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./tests/setup.ts"],
+    // PGlite boots a full PostgreSQL WASM instance per suite; parallel cold starts exceed 10s
+    hookTimeout: 60_000,
+    testTimeout: 30_000,
   },
   resolve: {
     alias: {

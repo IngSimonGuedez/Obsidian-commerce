@@ -1,6 +1,6 @@
 # Tareas: 004 — Panel del Comerciante: Core, Configuración, Seguridad y Soporte
 > **Plan de referencia:** [`specs/004-merchant-core-and-settings/plan.md`](plan.md)
-> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (1 / 5)
+> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (2 / 5)
 
 ---
 
@@ -8,9 +8,9 @@
 
 ```text
 Total:       5 tareas
-Completadas: 1
+Completadas: 2
 En curso:    0
-Pendientes:  4
+Pendientes:  3
 ```
 
 ---
@@ -26,7 +26,7 @@ Pendientes:  4
 
 ## Bloque 2: Servicios de Dominio del Comerciante, Seguridad y Aislamiento
 
-- [ ] **T-02** — Implementar `store-settings.service.ts` (`#063` + `#067` + candado `CB-01` + RBAC `CB-03`), `merchant-dashboard.service.ts` (`#028` KPIs comparativos sin `NaN%` + checklist de activación), `notifications.service.ts` (`#029`), `support-tickets.service.ts` (`#090` con hilo aislado por `store_id`), `account.service.ts` (`#091` + `#092` revocación remota `CB-02`) e inicializar ajustes/notificación base en `onboarding.service.ts`
+- [x] **T-02** — Implementar `store-settings.service.ts` (`#063` + `#067` + candado `CB-01` + RBAC `CB-03`), `merchant-dashboard.service.ts` (`#028` KPIs comparativos sin `NaN%` + checklist de activación), `notifications.service.ts` (`#029`), `support-tickets.service.ts` (`#090` con hilo aislado por `store_id`), `account.service.ts` (`#091` + `#092` revocación remota `CB-02`) e inicializar ajustes/notificación base en `onboarding.service.ts`
   - **Archivos:** `src/modules/tenants/store-settings.service.ts`, `src/modules/analytics/merchant-dashboard.service.ts`, `src/modules/platform-ops/notifications.service.ts`, `src/modules/platform-ops/support-tickets.service.ts`, `src/modules/identity/account.service.ts`, `src/modules/tenants/onboarding.service.ts`
   - **Tests requeridos:** `tests/integration/merchant-core-and-settings.test.ts` verificando camino feliz, `CB-01`, `CB-02`, `CB-03` y pruebas negativas cruzadas *Tenant A vs Tenant B*
   - **Dependencias:** T-01

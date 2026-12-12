@@ -22,6 +22,21 @@ export function toUtcIsoString(date: Date): string {
 }
 
 /**
+ * Validates that `timeZone` is a real IANA identifier supported by the runtime `Intl` engine.
+ */
+export function assertValidIanaTimezone(timeZone: string): void {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone }).format(new Date(0));
+  } catch {
+    throw new DomainError(
+      "INVALID_TIMEZONE",
+      `La zona horaria "${timeZone}" no es un identificador IANA válido.`,
+      400,
+    );
+  }
+}
+
+/**
  * Formats a UTC Date in the target store's IANA timezone (e.g. `America/Mexico_City`).
  */
 export function formatInStoreTimezone(
