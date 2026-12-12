@@ -1,6 +1,7 @@
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   smallint,
@@ -17,6 +18,12 @@ export type StoreMemberRole = "OWNER" | "ADMIN" | "STAFF";
 export type SaasPlanTier = "FREE" | "STARTER" | "PROFESSIONAL" | "ENTERPRISE";
 export type AuthActionTokenPurpose = "EMAIL_VERIFICATION" | "PASSWORD_RESET";
 export type ProductFocusType = "PHYSICAL" | "DIGITAL" | "HYBRID";
+export type SupportedPanelLocale = "es-419" | "es-ES" | "pt-BR" | "en-US";
+export type MerchantNotificationCategory = "ORDERS" | "INVENTORY" | "ACCOUNT" | "SYSTEM";
+export type SupportTicketCategory = "BILLING" | "TECHNICAL" | "TAXES_PAYMENTS" | "STOREFRONT";
+export type SupportTicketPriority = "NORMAL" | "HIGH" | "URGENT";
+export type SupportTicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+export type SupportMessageAuthorRole = "MERCHANT" | "PLATFORM_SUPPORT";
 
 /**
  * ISO 4217 supported currencies table (LATAM + Global).
@@ -38,6 +45,11 @@ export const users = pgTable("users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   fullName: varchar("full_name", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 40 }),
+  preferredLocale: varchar("preferred_locale", { length: 16 })
+    .$type<SupportedPanelLocale>()
+    .notNull()
+    .default("es-419"),
   platformRole: varchar("platform_role", { length: 32 })
     .$type<PlatformRole>()
     .notNull()
@@ -67,6 +79,7 @@ export const stores = pgTable("stores", {
     .notNull()
     .references(() => currencies.code),
   timezone: varchar("timezone", { length: 64 }).notNull(),
+  paidOrdersCount: integer("paid_orders_count").notNull().default(0),
   ownerUserId: uuid("owner_user_id")
     .notNull()
     .references(() => users.id, { onDelete: "restrict" }),
@@ -155,6 +168,140 @@ export const storeOnboardingProfiles = pgTable("store_onboarding_profiles", {
   shippingMethods: jsonb("shipping_methods").$type<string[]>().notNull().default([]),
   completedAt: timestamp("completed_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/**
+ * Per-store commercial, fiscal, and jurisdictional tax configuration (`#063`, `#067`).
+ * `taxRateBasisPoints` uses integer basis points (`1900` = `19.00%`) to avoid float drift.
+ */
+export const storeSettings = pgTable("store_settings", {
+  storeId: uuid("store_id")
+    .primaryKey()
+    .references(() => stores.id, { onDelete: "cascade" }),
+  legalName: varchar("legal_name", { length: 160 }),
+  taxId: varchar("tax_id", { length: 64 }),
+  contactEmail: varchar("contact_email", { length: 255 }),
+  contactPhone: varchar("contact_phone", { length: 48 }),
+  fiscalAddress: text("fiscal_address"),
+  city: varchar("city", { length: 96 }),
+  region: varchar("region", { length: 96 }),
+  taxLabel: varchar("tax_label", { length: 32 }).notNull().default("IVA"),
+  taxRateBasisPoints: integer("tax_rate_basis_points").notNull().default(0),
+  taxInclusive: boolean("tax_inclusive").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * Pre-aggregated daily operational metrics per store (`#028` Dashboard) in integer minor units.
+ */
+export const storeDailyMetrics = pgTable(
+  "store_daily_metrics",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    metricDate: varchar("metric_date", { length: 10 }).notNull(),
+    grossSalesMinor: integer("gross_sales_minor").notNull().default(0),
+    netRevenueMinor: integer("net_revenue_minor").notNull().default(0),
+    ordersCount: integer("orders_count").notNull().default(0),
+    pendingOrdersCount: integer("pending_orders_count").notNull().default(0),
+    newCustomersCount: integer("new_customers_count").notNull().default(0),
+    visitsCount: integer("visits_count").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_daily_metrics_store_date_uidx").on(table.storeId, table.metricDate),
+    index("store_daily_metrics_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Operational notification feed scoped strictly by `store_id` (`#029`).
+ */
+export const merchantNotifications = pgTable(
+  "merchant_notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    category: varchar("category", { length: 24 })
+      .$type<MerchantNotificationCategory>()
+      .notNull(),
+    title: varchar("title", { length: 180 }).notNull(),
+    body: text("body").notNull(),
+    actionHref: varchar("action_href", { length: 255 }),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("merchant_notifications_store_created_idx").on(table.storeId, table.createdAt),
+  ],
+);
+
+/**
+ * Merchant-to-SaaS support tickets scoped strictly by `store_id` (`#090` -> `#130`).
+ */
+export const supportTickets = pgTable(
+  "support_tickets",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketNumber: varchar("ticket_number", { length: 24 }).notNull().unique(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    createdByUserId: uuid("created_by_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    category: varchar("category", { length: 32 })
+      .$type<SupportTicketCategory>()
+      .notNull(),
+    priority: varchar("priority", { length: 16 })
+      .$type<SupportTicketPriority>()
+      .notNull()
+      .default("NORMAL"),
+    subject: varchar("subject", { length: 180 }).notNull(),
+    status: varchar("status", { length: 24 })
+      .$type<SupportTicketStatus>()
+      .notNull()
+      .default("OPEN"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("support_tickets_store_created_idx").on(table.storeId, table.createdAt),
+    index("support_tickets_status_idx").on(table.status),
+  ],
+);
+
+/**
+ * Chronological conversation thread messages inside a support ticket (`#090`).
+ * Includes `store_id` directly to enforce strict tenant isolation at row level.
+ */
+export const supportTicketMessages = pgTable(
+  "support_ticket_messages",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => supportTickets.id, { onDelete: "cascade" }),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    authorUserId: uuid("author_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    authorRole: varchar("author_role", { length: 24 })
+      .$type<SupportMessageAuthorRole>()
+      .notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("support_ticket_messages_ticket_created_idx").on(table.ticketId, table.createdAt),
+    index("support_ticket_messages_store_idx").on(table.storeId),
+  ],
+);
 
 /**
  * Immutable audit trail for critical tenant and superadmin mutations.

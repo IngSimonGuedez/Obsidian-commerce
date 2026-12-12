@@ -139,3 +139,27 @@ export class RateLimitExceededError extends DomainError {
     this.retryAfterSeconds = retryAfterSeconds;
   }
 }
+
+export class StoreCurrencyLockedError extends DomainError {
+  constructor(currentCurrency: string) {
+    super(
+      "STORE_CURRENCY_LOCKED",
+      `La moneda base (${currentCurrency}) está bloqueada porque la tienda ya registra pedidos reales pagados. La operación multimoneda se habilita en Fase 2.`,
+      409,
+    );
+  }
+}
+
+export class InsufficientStoreRoleError extends DomainError {
+  constructor(
+    message = "No tienes permisos suficientes en esta tienda para modificar esta configuración.",
+  ) {
+    super("INSUFFICIENT_STORE_ROLE", message, 403);
+  }
+}
+
+export class ResourceNotFoundError extends DomainError {
+  constructor(resourceLabel = "El recurso solicitado") {
+    super("RESOURCE_NOT_FOUND", `${resourceLabel} no existe o no pertenece a esta tienda.`, 404);
+  }
+}

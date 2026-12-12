@@ -1,6 +1,6 @@
 # Tareas: 004 — Panel del Comerciante: Core, Configuración, Seguridad y Soporte
 > **Plan de referencia:** [`specs/004-merchant-core-and-settings/plan.md`](plan.md)
-> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (0 / 5)
+> **Inicio:** 2026-12-11 | **Estado:** EN EJECUCIÓN (1 / 5)
 
 ---
 
@@ -8,16 +8,16 @@
 
 ```text
 Total:       5 tareas
-Completadas: 0
+Completadas: 1
 En curso:    0
-Pendientes:  5
+Pendientes:  4
 ```
 
 ---
 
 ## Bloque 1: Esquema Relacional Multi-tenant y Migración SQL `0002`
 
-- [ ] **T-01** — Extender esquema Drizzle (`store_settings`, `store_daily_metrics`, `merchant_notifications`, `support_tickets`, `support_ticket_messages`, `stores.paid_orders_count`, `users.phone`, `users.preferred_locale`), añadir errores de dominio de `004` y generar/aplicar migración SQL `0002_merchant_core_and_settings.sql`
+- [x] **T-01** — Extender esquema Drizzle (`store_settings`, `store_daily_metrics`, `merchant_notifications`, `support_tickets`, `support_ticket_messages`, `stores.paid_orders_count`, `users.phone`, `users.preferred_locale`), añadir errores de dominio de `004` y generar/aplicar migración SQL `0002_merchant_core_and_settings.sql`
   - **Archivos:** `src/shared/db/schema.ts`, `src/shared/domain/errors.ts`, `drizzle/0002_merchant_core_and_settings.sql`, `drizzle/meta/_journal.json`
   - **Tests requeridos:** Aplicación limpia de migraciones `0000` + `0001` + `0002` sobre PostgreSQL real (`PGlite` y servidor local)
   - **Dependencias:** ninguna
