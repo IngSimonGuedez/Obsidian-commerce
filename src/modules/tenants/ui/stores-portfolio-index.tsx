@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Globe,
+  ExternalLink,
   LogOut,
   Plus,
   ShieldCheck,
@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import type { AuthenticatedStoreSummary } from "@/modules/identity/auth.service";
 import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { Button, buttonClassName } from "@/shared/ui/button";
-import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 /**
@@ -125,8 +125,11 @@ export function StoresPortfolioIndex({
                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
                   Portafolio Multi-Tienda (#026)
                 </span>
-                <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
-                  Tus Comercios Activos
+                <h1 className="text-[28px] sm:text-[38px] font-bold leading-tight tracking-[-0.03em] text-white">
+                  Tus Comercios{" "}
+                  <span className="font-editorial italic font-normal text-[#D8E2E6]">
+                    Activos
+                  </span>
                 </h1>
                 <p className="text-[13px] text-[#98A2A6] max-w-xl">
                   Cada tienda opera como un tenant independiente con su propia moneda, catálogo, impuestos y escaparate.
@@ -157,38 +160,48 @@ export function StoresPortfolioIndex({
               </div>
             </div>
           }
-          kpiCards={
-            <>
-              <SplitKpiCard
-                label="Comercios Totales"
-                value={String(stores.length)}
-                deltaText={`${activeStoresCount} publicados en vivo`}
-                icon={<Store className="size-5 stroke-[1.75]" />}
-                iconTone="teal"
-              />
-              <SplitKpiCard
-                label="Cupo Plan Free"
-                value={`${freeStoresOwnedCount} / ${maxFreeStores} tiendas`}
-                deltaText={quotaReached ? "Límite Free alcanzado" : "Espacio disponible"}
-                trend={quotaReached ? "negative" : "positive"}
-                icon={<ShoppingBag className="size-5 stroke-[1.75]" />}
-                iconTone="coral"
-              />
-              <SplitKpiCard
-                label="Divisas Configuradas"
-                value={String(distinctCurrencies)}
-                deltaText="ISO 4217 nativas"
-                icon={<Globe className="size-5 stroke-[1.75]" />}
-                iconTone="peach"
-              />
-              <SplitKpiCard
-                label="Aislamiento"
-                value="100%"
-                deltaText="Estricto por store_id"
-                icon={<ShieldCheck className="size-5 stroke-[1.75]" />}
-                iconTone="teal"
-              />
-            </>
+          overlapContent={
+            <div className="split-card-floating p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+              <div className="flex flex-col gap-2 flex-1 max-w-md">
+                <div className="flex items-center justify-between text-[11px] font-semibold">
+                  <span className="uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+                    Cupo Plan Free
+                  </span>
+                  <span className="font-mono-tech font-bold text-[var(--text-primary)] tabular-nums">
+                    {freeStoresOwnedCount} / {maxFreeStores} tiendas
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] p-0.5">
+                  <div
+                    style={{
+                      width: `${Math.min(100, Math.round((freeStoresOwnedCount / Math.max(1, maxFreeStores)) * 100))}%`,
+                    }}
+                    className={cn(
+                      "h-full rounded-full transition-all duration-300",
+                      quotaReached
+                        ? "bg-[var(--accent-coral)]"
+                        : "bg-[var(--accent-teal)]",
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 text-[12px] text-[var(--text-secondary)] tabular-nums">
+                <div>
+                  <strong className="font-mono-tech text-[17px] text-[var(--text-primary)]">
+                    {stores.length}
+                  </strong>{" "}
+                  comercios ({activeStoresCount} en público)
+                </div>
+                <div className="hidden sm:block h-5 w-px bg-[var(--border-color)]" />
+                <div>
+                  <strong className="font-mono-tech text-[17px] text-[var(--accent-teal-text)]">
+                    {distinctCurrencies}
+                  </strong>{" "}
+                  {distinctCurrencies === 1 ? "divisa ISO 4217" : "divisas ISO 4217"}
+                </div>
+              </div>
+            </div>
           }
         >
           {stores.length === 0 ? (
@@ -213,38 +226,17 @@ export function StoresPortfolioIndex({
               </Link>
             </div>
           ) : (
-            <div className="split-card overflow-hidden">
-              <div className="border-b border-[var(--border-color)] bg-[var(--bg-subtle)] px-6 py-4 flex items-center justify-between">
-                <span className="text-[13px] font-bold text-[var(--text-primary)]">
-                  Selector de comercios ({stores.length})
-                </span>
-                <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Acceso directo al panel de administración
-                </span>
-              </div>
-
-              <div className="divide-y divide-[var(--border-color)]">
-                {stores.map((store, idx) => (
-                  <div
-                    key={store.id}
-                    className="flex flex-col md:flex-row md:items-center justify-between gap-5 px-6 py-5 hover:bg-[var(--bg-subtle)]/65 transition-colors"
-                  >
-                    <div className="flex items-center gap-4 min-w-0">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-teal-soft)] font-mono-tech text-[13px] font-bold text-[var(--accent-teal-text)] tabular-nums">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {stores.map((store, idx) => (
+                <article
+                  key={store.id}
+                  className="split-card overflow-hidden flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+                >
+                  <div className="p-6 flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-editorial italic text-[32px] leading-none text-[var(--text-muted)] select-none">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <div className="min-w-0">
-                        <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
-                          {store.name}
-                        </h2>
-                        <p className="mt-0.5 font-mono-tech text-[12px] text-[var(--text-secondary)] truncate">
-                          {store.slug}.localhost:3000 · {store.countryCode} ·{" "}
-                          {store.defaultCurrencyCode} · Rol {store.role}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3.5 shrink-0">
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold",
@@ -266,18 +258,48 @@ export function StoresPortfolioIndex({
                           ? "Activa en público"
                           : "Borrador privado"}
                       </span>
+                    </div>
 
-                      <Link
-                        href={`/stores/${store.slug}`}
-                        className={buttonClassName({ variant: "teal", size: "sm" })}
-                      >
-                        <span>Abrir panel</span>
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </Link>
+                    <div>
+                      <h2 className="text-[21px] font-bold tracking-[-0.025em] text-[var(--text-primary)] truncate">
+                        {store.name}
+                      </h2>
+                      <p className="mt-1 font-mono-tech text-[12px] text-[var(--text-secondary)] truncate">
+                        {store.slug}.localhost:3000
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className="rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono-tech text-[11px] font-semibold text-[var(--text-primary)]">
+                        {store.countryCode} · {store.defaultCurrencyCode}
+                      </span>
+                      <span className="rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--text-secondary)]">
+                        Rol {store.role}
+                      </span>
                     </div>
                   </div>
-                ))}
-              </div>
+
+                  <div className="border-t border-[var(--border-color)] bg-[var(--bg-subtle)]/70 px-6 py-3.5 flex items-center justify-between gap-3">
+                    <Link
+                      href={`/s/${store.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-teal-text)] transition-colors"
+                    >
+                      <span>Escaparate público</span>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                    </Link>
+
+                    <Link
+                      href={`/stores/${store.slug}`}
+                      className={buttonClassName({ variant: "teal", size: "sm" })}
+                    >
+                      <span>Abrir panel</span>
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </SplitPageFrame>

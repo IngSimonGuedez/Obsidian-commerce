@@ -9,18 +9,18 @@ import {
   Bell,
   Box,
   ChevronDown,
-  ChevronRight,
   Compass,
   CreditCard,
+  ExternalLink,
   LayoutGrid,
   LogOut,
   Megaphone,
   Menu,
+  Plus,
   Puzzle,
   Search,
   Settings,
   Shield,
-  ShoppingBag,
   ShoppingCart,
   Store,
   User,
@@ -33,6 +33,7 @@ import {
   MERCHANT_TEN_SECTIONS,
   buildStoreHref,
   resolveActiveSectionId,
+  type MerchantNavSection,
 } from "@/modules/merchant-admin/navigation";
 import { useVisualAtmosphere } from "@/shared/theme/theme-provider";
 import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
@@ -53,6 +54,24 @@ const SECTION_ICONS: Record<
   settings: Settings,
   billing: CreditCard,
 };
+
+const SIDEBAR_CHAPTERS: readonly {
+  title: string;
+  sectionIds: readonly string[];
+}[] = [
+  {
+    title: "Operación",
+    sectionIds: ["general", "catalog", "sales", "customers"],
+  },
+  {
+    title: "Escaparate & Marca",
+    sectionIds: ["storefront", "marketing", "analytics"],
+  },
+  {
+    title: "Gobierno",
+    sectionIds: ["integrations", "settings", "billing"],
+  },
+];
 
 export interface MerchantWorkspaceShellProps {
   activeStore: {
@@ -82,11 +101,30 @@ function computeInitials(fullName: string): string {
 }
 
 /**
- * Modern Enterprise Split Dashboard Shell (`/stores/[storeSlug]/*`):
- * - Permanent lateral `#161A1C` Sidebar (`248px`) housing the canonical 10 SaaS modules
- * - Sticky top `#161A1C` Header (`76px`) with store switcher, `Ctrl + K` search, 3-atmosphere switcher,
- *   notifications bell, and user profile menu
- * - Full-bleed `SplitPageFrame` content stage (`#161A1C` hero + overlapping KPIs + `#FFFFFF` workspace)
+ * Custom architectural prism emblem replacing generic shopping-bag clip-art.
+ */
+function ObsidianPrismMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      className={cn("size-7 shrink-0", className)}
+      aria-hidden="true"
+    >
+      <rect width="32" height="32" rx="8" fill="#1E2428" />
+      <path d="M16 5.5L25.5 11V21L16 26.5L6.5 21V11L16 5.5Z" stroke="white" strokeOpacity="0.22" strokeWidth="1.2" />
+      <path d="M16 5.5L25.5 11L16 16.5L6.5 11L16 5.5Z" fill="#0787A4" />
+      <path d="M16 16.5L25.5 11V21L16 26.5V16.5Z" fill="white" fillOpacity="0.9" />
+      <path d="M16 16.5V26.5L6.5 21V11L16 16.5Z" fill="white" fillOpacity="0.35" />
+    </svg>
+  );
+}
+
+/**
+ * Art-Directed Lateral Sidebar (`264px`) + Dark Command Header (`76px`):
+ * - Scrollbar moved to the far LEFT outer edge (`.sidebar-scroll-left`) with transparent track
+ *   so zero white line ever appears between the sidebar and `<main>`.
+ * - Chaptered architectural hierarchy, tactile active store tile, and quick creation dock.
  */
 export function MerchantWorkspaceShell({
   activeStore,
@@ -102,8 +140,9 @@ export function MerchantWorkspaceShell({
   const activeSectionId = resolveActiveSectionId(pathname, activeStore.slug);
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    general: true,
-    catalog: true,
+    general: activeSectionId === "general",
+    catalog: activeSectionId === "catalog" || activeSectionId === "general",
+    storefront: activeSectionId === "storefront",
     settings: activeSectionId === "settings",
   });
   const [storeMenuOpen, setStoreMenuOpen] = useState(false);
@@ -154,6 +193,14 @@ export function MerchantWorkspaceShell({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const sectionById = useMemo(() => {
+    const map = new Map<string, MerchantNavSection>();
+    for (const sec of MERCHANT_TEN_SECTIONS) {
+      map.set(sec.id, sec);
+    }
+    return map;
+  }, []);
+
   const commandCommands = useMemo(() => {
     const liveItems = MERCHANT_TEN_SECTIONS.flatMap((section) =>
       section.children
@@ -163,11 +210,17 @@ export function MerchantWorkspaceShell({
           label: `${section.label} — ${child.label}`,
           meta: child.catalogRef,
           onRun: () =>
-            router.push(buildStoreHref(activeStore.slug, child.relativePath)),
+            router.push(buildStoreHref(activeStore.slug, child.relativePath.split("?")[0] ?? "")),
         })),
     );
 
     const globalItems = [
+      {
+        id: "public-storefront",
+        label: "Escaparate público — Abrir tienda del comprador",
+        meta: "#094",
+        onRun: () => router.push(`/s/${activeStore.slug}`),
+      },
       {
         id: "switch-store",
         label: "Portafolio multi-tienda — Cambiar de comercio",
@@ -182,7 +235,7 @@ export function MerchantWorkspaceShell({
       },
       {
         id: "mode-light",
-        label: "Atmósfera — Activar Split Estándar (#161A1C + #FFFFFF)",
+        label: "Atmósfera — Activar Split Estándar (#161A1C + #F3F5F7)",
         meta: "TEMA",
         onRun: () => setMode("light"),
       },
@@ -228,117 +281,193 @@ export function MerchantWorkspaceShell({
   };
 
   const isChildActive = (relativePath: string) => {
-    const full = buildStoreHref(activeStore.slug, relativePath);
-    if (relativePath === "") {
+    const cleanRel = relativePath.split("?")[0] ?? "";
+    const full = buildStoreHref(activeStore.slug, cleanRel);
+    if (cleanRel === "") {
       return (
         pathname === full ||
         pathname === `${full}/` ||
         pathname === `${full}/dashboard`
       );
     }
+    if (cleanRel === "/products" && pathname.endsWith("/products/new")) {
+      return false;
+    }
     return pathname === full || pathname.startsWith(`${full}/`);
   };
 
   const renderSidebarNavigation = (onNavigate?: () => void) => (
-    <nav
-      aria-label="Menú del comerciante de 10 secciones"
-      className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1"
-    >
-      {MERCHANT_TEN_SECTIONS.map((section) => {
-        const Icon = SECTION_ICONS[section.id] ?? LayoutGrid;
-        const sectionActive = activeSectionId === section.id;
-        const isExpanded = Boolean(expandedSections[section.id]);
-
-        if (!section.availableInEpic004) {
-          return (
-            <button
-              key={section.id}
-              type="button"
-              onClick={() => {
-                onNavigate?.();
-                toast.message(`${section.label} (${section.code})`, {
-                  description: `Programado en hoja de ruta SDD: ${section.roadmapTag}.`,
-                });
-              }}
-              className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] text-[#7D888C] hover:bg-[var(--bg-header-secondary)]/60 hover:text-[#C8D0D3] transition-colors cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon className="size-4 shrink-0 stroke-[1.7]" aria-hidden="true" />
-                <span className="truncate font-medium">{section.label}</span>
+    <div className="sidebar-scroll-left flex-1 overflow-y-auto py-4">
+      <nav
+        aria-label="Menú del comerciante de 10 secciones"
+        className="px-3.5 flex flex-col gap-5"
+      >
+        {/* Active Store Studio Tile */}
+        <div className="rounded-2xl bg-[#181D20] ring-1 ring-inset ring-white/[0.07] p-3 flex flex-col gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#0787A4]/20 font-mono-tech text-[11px] font-bold text-[#67D5EE]">
+                {computeInitials(activeStore.name)}
               </span>
-              <span className="shrink-0 rounded-md bg-[var(--bg-header-secondary)] px-1.5 py-0.5 font-mono-tech text-[9px] text-[#858E91]">
-                {section.roadmapTag?.replace("Épica ", "E").replace("Fase 2 · ", "F2·")}
-              </span>
-            </button>
-          );
-        }
-
-        return (
-          <div key={section.id} className="flex flex-col gap-0.5">
-            <button
-              type="button"
-              aria-expanded={isExpanded}
-              onClick={() => toggleSection(section.id)}
-              className={cn(
-                "relative flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors cursor-pointer",
-                sectionActive
-                  ? "bg-[var(--bg-header-secondary)] text-white font-semibold"
-                  : "text-[#A7B1B5] hover:bg-[var(--bg-header-secondary)]/60 hover:text-white font-medium",
-              )}
-            >
-              {sectionActive ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[var(--accent-teal)]"
-                />
-              ) : null}
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon
-                  className={cn(
-                    "size-4 shrink-0 stroke-[1.8]",
-                    sectionActive ? "text-[#5BD2EC]" : "text-[#858E91]",
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{section.label}</span>
-              </span>
-              {isExpanded ? (
-                <ChevronDown className="size-3.5 shrink-0 text-[#858E91]" aria-hidden="true" />
-              ) : (
-                <ChevronRight className="size-3.5 shrink-0 text-[#858E91]" aria-hidden="true" />
-              )}
-            </button>
-
-            {isExpanded ? (
-              <div className="ml-4 pl-3 border-l border-[var(--border-dark)] flex flex-col gap-0.5 py-1">
-                {section.children.map((child) => {
-                  const childActive = isChildActive(child.relativePath);
-                  return (
-                    <Link
-                      key={child.id}
-                      href={buildStoreHref(activeStore.slug, child.relativePath)}
-                      aria-current={childActive ? "page" : undefined}
-                      onClick={() => onNavigate?.()}
-                      className={cn(
-                        "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] transition-colors",
-                        childActive
-                          ? "bg-[#0787A4]/20 text-[#5BD2EC] font-semibold"
-                          : "text-[#98A2A6] hover:bg-[var(--bg-header-secondary)]/70 hover:text-white",
-                      )}
-                    >
-                      <span className="truncate">{child.label}</span>
-                      <span className="font-mono-tech text-[10px] opacity-60">
-                        {child.catalogRef}
-                      </span>
-                    </Link>
-                  );
-                })}
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-white truncate leading-tight">
+                  {activeStore.name}
+                </p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[#859095]">
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      activeStore.status === "ACTIVE"
+                        ? "bg-[#28C780]"
+                        : "bg-[#E9A15B]",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {activeStore.status === "ACTIVE" ? "En línea" : "Borrador"}
+                  </span>
+                  <span>·</span>
+                  <span className="font-mono-tech">
+                    {activeStore.defaultCurrencyCode}
+                  </span>
+                </p>
               </div>
-            ) : null}
+            </div>
+
+            <Link
+              href={`/s/${activeStore.slug}`}
+              target="_blank"
+              title="Abrir tienda pública"
+              aria-label="Abrir tienda pública en pestaña nueva"
+              onClick={() => onNavigate?.()}
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-[#A2AEB3] hover:bg-[#0787A4] hover:text-white transition-colors"
+            >
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
-        );
-      })}
-    </nav>
+        </div>
+
+        {/* 3 Curated Architectural Chapters */}
+        {SIDEBAR_CHAPTERS.map((chapter) => (
+          <div key={chapter.title} className="flex flex-col gap-1">
+            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#636E73]">
+              {chapter.title}
+            </p>
+
+            {chapter.sectionIds.map((secId) => {
+              const section = sectionById.get(secId);
+              if (!section) return null;
+              const Icon = SECTION_ICONS[section.id] ?? LayoutGrid;
+              const sectionActive = activeSectionId === section.id;
+              const isExpanded = Boolean(expandedSections[section.id]);
+
+              if (!section.availableInEpic004) {
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => {
+                      onNavigate?.();
+                      toast.message(section.label, {
+                        description: `Disponible próximamente (${section.roadmapTag}).`,
+                      });
+                    }}
+                    className="group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] text-[#737F84] hover:bg-white/[0.035] hover:text-[#BAC4C8] transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className="size-4 shrink-0 stroke-[1.65] text-[#5D676C] group-hover:text-[#929EA3] transition-colors"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{section.label}</span>
+                    </span>
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-white/[0.06] px-2 py-0.5 text-[9.5px] font-medium text-[#98A3A8]">
+                      Próx.
+                    </span>
+                  </button>
+                );
+              }
+
+              return (
+                <div key={section.id} className="flex flex-col gap-0.5">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => toggleSection(section.id)}
+                    className={cn(
+                      "obsidian-pressable flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors cursor-pointer",
+                      sectionActive
+                        ? "bg-[#1E2428] text-white font-semibold ring-1 ring-inset ring-white/[0.09]"
+                        : "text-[#B4BEC2] hover:bg-white/[0.04] hover:text-white font-medium",
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={cn(
+                          "flex size-6 shrink-0 items-center justify-center rounded-lg transition-colors",
+                          sectionActive
+                            ? "bg-[#0787A4]/25 text-[#67D5EE]"
+                            : "text-[#7D898E]",
+                        )}
+                      >
+                        <Icon className="size-3.5 stroke-[1.9]" aria-hidden="true" />
+                      </span>
+                      <span className="truncate">{section.label}</span>
+                    </span>
+
+                    <ChevronDown
+                      className={cn(
+                        "size-3.5 shrink-0 text-[#727E83] transition-transform duration-150",
+                        isExpanded ? "rotate-0" : "-rotate-90",
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isExpanded ? (
+                    <div className="ml-[18px] pl-3.5 border-l border-white/[0.08] flex flex-col gap-0.5 py-1">
+                      {section.children.map((child) => {
+                        const childActive = isChildActive(child.relativePath);
+                        return (
+                          <Link
+                            key={child.id}
+                            href={buildStoreHref(
+                              activeStore.slug,
+                              child.relativePath,
+                            )}
+                            aria-current={childActive ? "page" : undefined}
+                            onClick={() => onNavigate?.()}
+                            className={cn(
+                              "relative flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] transition-colors",
+                              childActive
+                                ? "bg-white/[0.06] text-white font-semibold"
+                                : "text-[#8C989D] hover:text-white hover:bg-white/[0.03]",
+                            )}
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <span
+                                aria-hidden="true"
+                                className={cn(
+                                  "size-1.5 rounded-full shrink-0 transition-colors",
+                                  childActive
+                                    ? "bg-[#30C5E5]"
+                                    : "bg-white/[0.18]",
+                                )}
+                              />
+                              <span className="truncate">{child.label}</span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+    </div>
   );
 
   return (
@@ -350,72 +479,68 @@ export function MerchantWorkspaceShell({
         Saltar al contenido principal
       </a>
 
-      {/* Permanent Lateral Dark Carbon Sidebar (Desktop: 248px) */}
-      <aside className="hidden lg:flex w-[248px] shrink-0 flex-col bg-[var(--bg-header)] text-white border-r border-[var(--border-dark)] sticky top-0 h-screen">
+      {/* Permanent Lateral Architectural Sidebar (Desktop: 264px, zero right-edge white scrollbar) */}
+      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col bg-[var(--bg-sidebar)] text-white border-r border-[#22282C] sticky top-0 h-screen select-none">
         {/* Brand Anchor aligned 1:1 with Top Header height (76px) */}
-        <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-[var(--border-dark)]">
+        <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-[#20262A]">
           <Link
             href={`/stores/${activeStore.slug}`}
-            className="flex items-center gap-2.5 group min-w-0"
+            className="flex items-center gap-3 group min-w-0"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#161A1C] shadow-xs">
-              <ShoppingBag className="size-4 stroke-[2.2]" aria-hidden="true" />
-            </span>
+            <ObsidianPrismMark />
             <div className="min-w-0">
               <p
-                className="text-[16px] font-bold leading-none tracking-[-0.03em] text-white"
+                className="text-[15px] font-bold leading-none tracking-[0.04em] text-white"
                 translate="no"
               >
                 OBSIDIAN
               </p>
-              <p className="mt-1 text-[10px] font-medium text-[#858E91] truncate">
-                Panel del Comerciante
+              <p className="mt-1 text-[10.5px] font-medium text-[#7B878C] truncate">
+                Commerce Studio
               </p>
             </div>
           </Link>
+
+          <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono-tech text-[9.5px] font-semibold text-[#9CA8AD]">
+            {activeStore.planTier}
+          </span>
         </div>
 
-        {/* 10 Canonical Modules Hierarchy */}
+        {/* Left-Scrolled Chaptered Navigation */}
         {renderSidebarNavigation()}
 
-        {/* Sidebar Plan & Portfolio Footer */}
-        <div className="p-3 border-t border-[var(--border-dark)]">
-          <div className="rounded-xl border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] p-3 flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-white">
-                Plan {activeStore.planTier}
-              </span>
-              <span className="rounded-full bg-[#0787A4]/25 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#5BD2EC]">
-                {activeStore.defaultCurrencyCode}
-              </span>
-            </div>
-            <p className="text-[11px] text-[#858E91] truncate">
-              {activeStore.name} · {activeStore.countryCode}
-            </p>
-            <div className="mt-0.5 flex flex-col gap-1">
-              <Link
-                href={`/s/${activeStore.slug}`}
-                target="_blank"
-                className="inline-flex items-center justify-between rounded-lg bg-[#0787A4]/20 px-2.5 py-1.5 text-[11px] font-semibold text-[#5BD2EC] hover:bg-[#0787A4]/30 transition-colors"
-              >
-                <span>Ver tienda pública</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/stores"
-                className="inline-flex items-center justify-between rounded-lg bg-[var(--bg-header)] px-2.5 py-1.5 text-[11px] font-semibold text-[#C8D0D3] hover:text-white transition-colors"
-              >
-                <span>Portafolio de tiendas</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
+        {/* Bottom Quick-Action & Multi-Store Studio Dock */}
+        <div className="p-3.5 border-t border-[#20262A] flex flex-col gap-2">
+          <Link
+            href={`/stores/${activeStore.slug}/products/new`}
+            className="obsidian-pressable flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-white text-[12px] font-bold text-[#161A1C] hover:bg-[#EDF1F3] transition-colors"
+          >
+            <Plus className="size-3.5 stroke-[2.4]" aria-hidden="true" />
+            <span>Nueva pieza de catálogo</span>
+          </Link>
+
+          <div className="flex items-center justify-between px-1 pt-0.5 text-[11px] text-[#7D898E]">
+            <Link
+              href="/stores"
+              className="inline-flex items-center gap-1 hover:text-white transition-colors"
+            >
+              <Store className="size-3" aria-hidden="true" />
+              <span>Mis tiendas ({allStores.length})</span>
+            </Link>
+            <Link
+              href={`/s/${activeStore.slug}`}
+              target="_blank"
+              className="inline-flex items-center gap-0.5 text-[#5BD2EC] hover:underline"
+            >
+              <span>Tienda</span>
+              <ArrowUpRight className="size-3" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </aside>
 
-      {/* Right Column: Sticky Top Header + Full-Bleed Split Workspace */}
+      {/* Right Column: Sticky Top Dark Header + Full-Bleed Split Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Top Dark Carbon Command Header (#161A1C · 76px) */}
         <header
           ref={headerRef}
           className="sticky top-0 z-30 h-[76px] bg-[var(--bg-header)] text-white border-b border-[var(--border-dark)]"
@@ -436,10 +561,11 @@ export function MerchantWorkspaceShell({
                 href={`/stores/${activeStore.slug}`}
                 className="lg:hidden flex items-center gap-2 shrink-0"
               >
-                <span className="flex size-7 items-center justify-center rounded-lg bg-white text-[#161A1C]">
-                  <ShoppingBag className="size-3.5 stroke-[2.2]" aria-hidden="true" />
-                </span>
-                <span className="text-[15px] font-bold tracking-[-0.03em] text-white" translate="no">
+                <ObsidianPrismMark className="size-6" />
+                <span
+                  className="text-[15px] font-bold tracking-[0.02em] text-white"
+                  translate="no"
+                >
                   OBSIDIAN
                 </span>
               </Link>
@@ -449,11 +575,11 @@ export function MerchantWorkspaceShell({
                 type="button"
                 aria-label="Buscador rápido Ctrl + K"
                 onClick={() => setCommandOpen(true)}
-                className="hidden sm:inline-flex h-10 w-[260px] xl:w-[320px] items-center justify-between gap-3 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-4 text-[12px] text-[#98A2A6] hover:border-[#495256] hover:text-white transition-colors cursor-pointer"
+                className="hidden sm:inline-flex h-10 w-[260px] xl:w-[330px] items-center justify-between gap-3 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-4 text-[12px] text-[#98A2A6] hover:border-[#495256] hover:text-white transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2 truncate">
                   <Search className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">Buscar en tu tienda…</span>
+                  <span className="truncate">Ir a módulo, pieza o ajuste…</span>
                 </span>
                 <kbd className="rounded-md bg-[var(--bg-header)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[#C8D0D3] shrink-0">
                   Ctrl K
@@ -470,7 +596,7 @@ export function MerchantWorkspaceShell({
                     setStoreMenuOpen((p) => !p);
                     setProfileMenuOpen(false);
                   }}
-                  className="inline-flex h-10 max-w-[200px] items-center gap-2 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-3.5 text-[12px] text-white hover:border-[#495256] transition-colors cursor-pointer"
+                  className="inline-flex h-10 max-w-[210px] items-center gap-2 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-3.5 text-[12px] text-white hover:border-[#495256] transition-colors cursor-pointer"
                 >
                   <Store className="size-3.5 shrink-0 text-[#5BD2EC]" aria-hidden="true" />
                   <span className="truncate font-medium">{activeStore.name}</span>
@@ -559,7 +685,7 @@ export function MerchantWorkspaceShell({
                   }}
                   className="inline-flex items-center gap-2 rounded-full p-0.5 pr-1.5 hover:bg-[var(--bg-header-secondary)] transition-colors cursor-pointer"
                 >
-                  <span className="flex size-8 items-center justify-center rounded-full bg-[#32393C] text-xs font-semibold text-white">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-[#2B3337] text-xs font-semibold text-white ring-1 ring-inset ring-white/10">
                     {computeInitials(user.fullName)}
                   </span>
                   <span className="hidden xl:block text-left leading-tight">
@@ -633,12 +759,15 @@ export function MerchantWorkspaceShell({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-[280px] flex-col bg-[var(--bg-header)] text-white border-r border-[var(--border-dark)]"
+            className="flex h-full w-[280px] flex-col bg-[var(--bg-sidebar)] text-white border-r border-[#22282C]"
           >
-            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[var(--border-dark)] px-5">
-              <span className="text-[15px] font-bold tracking-[-0.02em] truncate">
-                OBSIDIAN · {activeStore.name}
-              </span>
+            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#20262A] px-5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ObsidianPrismMark className="size-6" />
+                <span className="text-[14px] font-bold tracking-[0.02em] truncate">
+                  {activeStore.name}
+                </span>
+              </div>
               <button
                 type="button"
                 aria-label="Cerrar menú lateral"
@@ -678,7 +807,7 @@ export function MerchantWorkspaceShell({
                 aria-label="Filtrar comandos de la tienda"
                 value={commandQuery}
                 onChange={(e) => setCommandQuery(e.target.value)}
-                placeholder="Ir a Dashboard, Productos, Categorías, Impuestos, Temas…"
+                placeholder="Ir a Dashboard, Productos, Editor visual, Impuestos…"
                 className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                 autoFocus
               />

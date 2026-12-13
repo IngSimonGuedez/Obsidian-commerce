@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADA — SPLIT ENTERPRISE + SIDEBAR LATERAL (8/8)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (9/9)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       8 tareas
-Completadas: 8
+Total:       9 tareas
+Completadas: 9
 En curso:    0
 Pendientes:  0
 ```
@@ -60,3 +60,6 @@ Pendientes:  0
 
 - [x] **T-08** — Convertir navegación del comerciante a **Sidebar Lateral Permanente (`248px`, `#161A1C`)** con los 10 módulos desplegables y acento teal lateral, conservando el **Header Superior Oscuro (`76px`, `#161A1C`)** con búsqueda `Ctrl + K`, selector de tienda, switcher de 3 atmósferas, notificaciones y menú de perfil
   - **Archivos afectados:** `src/modules/merchant-admin/ui/merchant-workspace-shell.tsx`, `DESIGN.md`
+
+- [x] **T-09** — Elevar dirección artística anti-plantilla en todo el sistema (`impeccable` + `emil-design-eng`): rediseñar Sidebar lateral por capítulos con scroll oscuro al borde izquierdo (eliminando la línea blanca de Windows entre sidebar y `<main>`), dar materialidad tonal al lienzo (`#F3F5F7` vs `#FFFFFF`) y dotar a cada pantalla (`#026`, `#028`, `#029`, `#031`–`#037`, `#063`, `#067`, `#090`–`#092`, `/s/[storeSlug]`) de composición visual propia (cinta de vitrina, vista rápida, barra diagnóstica de almacén, comprobante fiscal perforado, simulador tributario proporcional, pase de operador y hero asimétrico con collage real)
+  - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`17/17` archivos · `62/62` tests) y `next build` limpio (`55` rutas)

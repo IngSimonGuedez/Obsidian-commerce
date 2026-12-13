@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Laptop, ShieldAlert, ShieldCheck } from "lucide-react";
+import { KeyRound, Laptop, ShieldAlert, ShieldCheck, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import type { ActiveSessionView } from "@/modules/identity/account.service";
 import { Button } from "@/shared/ui/button";
 import { HairlineField, HairlineInput } from "@/shared/ui/form-controls";
 import { SplitConfirmDialog } from "@/shared/ui/split-confirm-dialog";
-import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { cn } from "@/shared/lib/cn";
 
 export interface AccountSecurityViewProps {
   storeTimezone: string;
@@ -140,8 +141,11 @@ export function AccountSecurityView({
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
               Cuenta · Seguridad y Sesiones (#092)
             </span>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Seguridad y Sesiones Activas
+            <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Seguridad y{" "}
+              <span className="font-editorial italic font-normal text-[#D8E2E6]">
+                Sesiones Activas
+              </span>
             </h1>
             <p className="text-[13px] text-[#98A2A6] max-w-2xl">
               Rota tu llave de acceso (`scrypt`) o revoca dispositivos remotos autenticados en tu cuenta ({userEmail}).
@@ -160,40 +164,67 @@ export function AccountSecurityView({
           </Button>
         </div>
       }
-      kpiCards={
-        <>
-          <SplitKpiCard
-            label="Sesiones Vigentes"
-            value={String(sessions.length)}
-            deltaText="Tokens SHA-256 activos"
-            icon={<Laptop className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-          />
-          <SplitKpiCard
-            label="Sesiones Remotas"
-            value={String(remoteSessionsCount)}
-            deltaText={
-              remoteSessionsCount > 0 ? "Otros navegadores activos" : "Solo este equipo"
-            }
-            trend={remoteSessionsCount > 0 ? "negative" : "positive"}
-            icon={<ShieldAlert className="size-5 stroke-[1.75]" />}
-            iconTone="coral"
-          />
-          <SplitKpiCard
-            label="Cifrado Clave"
-            value="scrypt"
-            deltaText="Sal aleatoria por cuenta"
-            icon={<KeyRound className="size-5 stroke-[1.75]" />}
-            iconTone="peach"
-          />
-          <SplitKpiCard
-            label="Sesión Actual"
-            value="Activa"
-            deltaText="Cookie HttpOnly segura"
-            icon={<ShieldCheck className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-          />
-        </>
+      overlapContent={
+        <div className="split-card-floating p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            <div
+              className={cn(
+                "flex size-12 shrink-0 items-center justify-center rounded-2xl",
+                remoteSessionsCount > 0
+                  ? "bg-[var(--accent-peach-soft)] text-[var(--accent-peach-text)]"
+                  : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]",
+              )}
+            >
+              {remoteSessionsCount > 0 ? (
+                <ShieldAlert className="size-6 stroke-[1.75]" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="size-6 stroke-[1.75]" aria-hidden="true" />
+              )}
+            </div>
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[15px] font-bold text-[var(--text-primary)]">
+                  {remoteSessionsCount > 0
+                    ? `${remoteSessionsCount} dispositivo(s) remoto(s) autenticado(s)`
+                    : "Postura criptográfica óptima · Solo este equipo"}
+                </h2>
+                <span className="rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[var(--text-secondary)]">
+                  scrypt + SHA-256 HttpOnly
+                </span>
+              </div>
+              <p className="text-[12px] text-[var(--text-secondary)]">
+                Cada token de sesión se almacena resumido con SHA-256. Ningún token crudo reside en base de datos.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-6 border-t border-[var(--border-color)] pt-3 lg:border-t-0 lg:pt-0 shrink-0">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+                Vigentes
+              </span>
+              <span className="font-mono-tech text-[22px] font-bold text-[var(--text-primary)] tabular-nums">
+                {sessions.length}
+              </span>
+            </div>
+            <div className="h-8 w-px bg-[var(--border-color)]" />
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+                Remotas
+              </span>
+              <span
+                className={cn(
+                  "font-mono-tech text-[22px] font-bold tabular-nums",
+                  remoteSessionsCount > 0
+                    ? "text-[var(--accent-coral-text)]"
+                    : "text-[var(--accent-teal-text)]",
+                )}
+              >
+                {remoteSessionsCount}
+              </span>
+            </div>
+          </div>
+        </div>
       }
     >
       <div className="flex flex-col gap-7">
@@ -284,46 +315,69 @@ export function AccountSecurityView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-color)]">
-                {sessions.map((sess) => (
-                  <tr key={sess.id} className="hover:bg-[var(--bg-subtle)]/50">
-                    <td className="py-4 px-6">
-                      <p className="font-semibold text-[var(--text-primary)]">
-                        {sess.deviceLabel}
-                      </p>
-                      {sess.userAgent ? (
-                        <p className="mt-0.5 max-w-xs truncate font-mono-tech text-[11px] text-[var(--text-muted)]">
-                          {sess.userAgent}
-                        </p>
-                      ) : null}
-                    </td>
-                    <td className="py-4 px-4 font-mono-tech text-[12px] text-[var(--text-secondary)] tabular-nums">
-                      {sess.ipAddress ?? "Local"}
-                    </td>
-                    <td className="py-4 px-4 font-mono-tech text-[12px] text-[var(--text-secondary)] tabular-nums">
-                      {formatTimestamp(sess.createdAt)}
-                    </td>
-                    <td className="py-4 px-6 text-right">
-                      {sess.isCurrent ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-teal-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--accent-teal-text)]">
-                          <span
-                            className="size-1.5 rounded-full bg-[var(--accent-teal)]"
-                            aria-hidden="true"
-                          />
-                          Sesión actual
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={revokingId === sess.id}
-                          onClick={() => void handleRevokeSingle(sess.id)}
-                          className="rounded-full bg-[var(--accent-coral-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-coral-text)] hover:opacity-85 transition-opacity cursor-pointer"
-                        >
-                          {revokingId === sess.id ? "Revocando…" : "Revocar acceso"}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {sessions.map((sess) => {
+                  const isMobileDevice = /mobile|iphone|android|ipad/i.test(
+                    `${sess.deviceLabel} ${sess.userAgent ?? ""}`,
+                  );
+                  return (
+                    <tr key={sess.id} className="hover:bg-[var(--bg-subtle)]/50">
+                      <td className="py-4 px-6">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={cn(
+                              "flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-color)]",
+                              sess.isCurrent
+                                ? "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]"
+                                : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
+                            )}
+                          >
+                            {isMobileDevice ? (
+                              <Smartphone className="size-4" aria-hidden="true" />
+                            ) : (
+                              <Laptop className="size-4" aria-hidden="true" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[var(--text-primary)]">
+                              {sess.deviceLabel}
+                            </p>
+                            {sess.userAgent ? (
+                              <p className="mt-0.5 max-w-xs truncate font-mono-tech text-[11px] text-[var(--text-muted)]">
+                                {sess.userAgent}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 font-mono-tech text-[12px] text-[var(--text-secondary)] tabular-nums">
+                        {sess.ipAddress ?? "Local"}
+                      </td>
+                      <td className="py-4 px-4 font-mono-tech text-[12px] text-[var(--text-secondary)] tabular-nums">
+                        {formatTimestamp(sess.createdAt)}
+                      </td>
+                      <td className="py-4 px-6 text-right">
+                        {sess.isCurrent ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-teal-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--accent-teal-text)]">
+                            <span
+                              className="size-1.5 rounded-full bg-[var(--accent-teal)]"
+                              aria-hidden="true"
+                            />
+                            Sesión actual
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={revokingId === sess.id}
+                            onClick={() => void handleRevokeSingle(sess.id)}
+                            className="rounded-full bg-[var(--accent-coral-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-coral-text)] hover:opacity-85 transition-opacity cursor-pointer"
+                          >
+                            {revokingId === sess.id ? "Revocando…" : "Revocar acceso"}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

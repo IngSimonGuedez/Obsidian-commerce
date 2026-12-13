@@ -53,11 +53,12 @@
   color-scheme: light;
 
   --bg-page: #d8dadd;
-  --bg-main: #ffffff;
+  --bg-main: #f3f5f7;
+  --bg-sidebar: #111416;
   --bg-header: #161a1c;
-  --bg-header-secondary: #202526;
+  --bg-header-secondary: #202528;
   --bg-card: #ffffff;
-  --bg-subtle: #f8f9f9;
+  --bg-subtle: #f7f9fa;
 
   --text-primary: #171b1d;
   --text-secondary: #5c6569;
@@ -124,10 +125,11 @@
   color-scheme: dark;
 
   --bg-page: #0e1113;
-  --bg-main: #161a1c;
+  --bg-main: #14181a;
+  --bg-sidebar: #0d1012;
   --bg-header: #101315;
-  --bg-header-secondary: #1e2427;
-  --bg-card: #1c2124;
+  --bg-header-secondary: #1b2124;
+  --bg-card: #1b2023;
   --bg-subtle: #22282c;
 
   --text-primary: #f1f4f5;
@@ -189,11 +191,12 @@
   color-scheme: light;
 
   --bg-page: #ddd5c5;
-  --bg-main: #f4efe4;
+  --bg-main: #efe9dc;
+  --bg-sidebar: #1c1915;
   --bg-header: #23201c;
   --bg-header-secondary: #312d27;
-  --bg-card: #faf7f0;
-  --bg-subtle: #ece5d8;
+  --bg-card: #fbf8f2;
+  --bg-subtle: #e9e1d2;
 
   --text-primary: #24201a;
   --text-secondary: #595044;
@@ -295,7 +298,7 @@ textarea {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-subtle);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -307,27 +310,66 @@ textarea {
   background: var(--text-muted);
 }
 
-.obsidian-ambient-canvas {
-  background-color: var(--bg-main);
+/* Left-hand dark architectural scrollbar for the lateral sidebar (zero white gutter between sidebar & main) */
+.sidebar-scroll-left {
+  direction: rtl;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
 
-.obsidian-elevated-slab {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-card);
+.sidebar-scroll-left > * {
+  direction: ltr;
 }
 
-.obsidian-monolith {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-card);
+.sidebar-scroll-left::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll-left::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll-left::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll-left:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Subtle architectural drafting grid for dark hero bands (3% luminance, zero blur/slop) */
+.split-hero-surface {
+  background-color: var(--bg-header);
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(7, 135, 164, 0.12), transparent 42%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
 }
 
 .split-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: var(--shadow-card);
+}
+
+.split-card-floating {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.obsidian-ambient-canvas {
+  background-color: var(--bg-main);
+}
+
+.obsidian-elevated-slab,
+.obsidian-monolith {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
 }
 
 .obsidian-pressable {

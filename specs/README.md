@@ -13,7 +13,7 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 
 | Épica | Estado `spec.md` | Estado `plan.md` | Progreso `tasks.md` | Alcance Resumido |
 |-------|------------------|------------------|---------------------|------------------|
-| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `8 / 8` | **Frontend Universal Split Enterprise:** Sidebar lateral + `#161A1C` header + `#FFFFFF` workspace, 3 atmósferas (`Split`, `Oscuro`, `Protector`) |
+| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `9 / 9` | **Frontend Universal Split Enterprise:** Sidebar lateral con scroll izquierdo oscuro + `#161A1C` header + `#F3F5F7`/`#FFFFFF` workspace, 3 atmósferas |
 | [`001-platform-foundation`](001-platform-foundation/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `7 / 7` | Monolito modular Next.js, PostgreSQL 16 + Drizzle ORM, aislamiento multi-tenant, `Money` ISO 4217 LATAM/Global, `UTC` y `audit_logs` |
 | [`002-commercial-website`](002-commercial-website/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Sitio comercial del SaaS: inicio, funcionalidades, cómo funciona, precios, contacto, FAQ y páginas legales |
 | [`003-auth-and-onboarding`](003-auth-and-onboarding/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Registro, login `HttpOnly`, verificación sin fricción, recuperación de clave, selector `/stores` (máx. 2 Free) y estudio `/onboarding` |

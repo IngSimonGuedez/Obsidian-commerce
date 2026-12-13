@@ -113,13 +113,16 @@ export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
         <div className="flex flex-col gap-2">
           <Link
             href={`/stores/${initialData.store.slug}/settings/general`}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors w-fit"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             <span>Volver a Configuración General</span>
           </Link>
-          <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-            Impuestos Jurisdiccionales
+          <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+            Impuestos{" "}
+            <span className="font-editorial italic font-normal text-[#D8E2E6]">
+              Jurisdiccionales
+            </span>
           </h1>
           <p className="text-[13px] text-[#98A2A6] max-w-2xl">
             Configura el impuesto indirecto aplicable a nuevas órdenes con exactitud en puntos básicos (`bps`). Los pedidos históricos conservan la tasa original.
@@ -268,6 +271,45 @@ export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
               />
             </HairlineField>
 
+            {/* Visual Proportional Net vs Tax Split Bar */}
+            {(() => {
+              const gross = Math.max(1, simulation.grossMinor);
+              const netPct =
+                simulation.grossMinor > 0
+                  ? Math.round((simulation.netMinor / gross) * 1000) / 10
+                  : 100;
+              const taxPct =
+                simulation.grossMinor > 0
+                  ? Math.max(0, Math.round((100 - netPct) * 10) / 10)
+                  : 0;
+              return (
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-[var(--accent-teal-text)]">
+                      <span className="size-2 rounded-full bg-[var(--accent-teal)]" />
+                      Ingreso neto comercio ({netPct}%)
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-[var(--accent-peach-text)]">
+                      <span className="size-2 rounded-full bg-[#D99B52]" />
+                      {taxLabel || "Impuesto"} ({taxPct}%)
+                    </span>
+                  </div>
+                  <div className="flex h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)] p-0.5 border border-[var(--border-color)]">
+                    <div
+                      style={{ width: `${netPct}%` }}
+                      className="h-full rounded-l-full bg-[var(--accent-teal)] transition-all duration-300"
+                    />
+                    {taxPct > 0 ? (
+                      <div
+                        style={{ width: `${taxPct}%` }}
+                        className="h-full rounded-r-full bg-[#D99B52] transition-all duration-300"
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })()}
+
             <dl className="flex flex-col gap-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-5 text-[14px]">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[var(--text-secondary)]">Base imponible neta</dt>
@@ -295,12 +337,21 @@ export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
                 </dt>
                 <dd
                   data-testid="tax-sim-gross"
-                  className="font-mono-tech text-[20px] font-bold text-[var(--accent-teal-text)] tabular-nums"
+                  className="font-mono-tech text-[22px] font-bold text-[var(--accent-teal-text)] tabular-nums"
                 >
                   {simulation.grossFormatted}
                 </dd>
               </div>
             </dl>
+
+            <p className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
+              Modo activo:{" "}
+              <strong className="text-[var(--text-primary)]">
+                {taxInclusive
+                  ? "Precio catálogo ya contiene el impuesto"
+                  : "Impuesto sumado sobre el precio en checkout"}
+              </strong>
+            </p>
           </section>
         </div>
       </div>

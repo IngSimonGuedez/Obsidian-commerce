@@ -182,6 +182,10 @@ export function SupportTicketsView({
     }
   };
 
+  const openTicketsCount = tickets.filter(
+    (t) => t.status === "OPEN" || t.status === "IN_PROGRESS",
+  ).length;
+
   return (
     <SplitPageFrame
       headerContent={
@@ -190,8 +194,11 @@ export function SupportTicketsView({
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
               Soporte · Mesa Directa (#090)
             </span>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Solicitudes de Soporte
+            <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Solicitudes de{" "}
+              <span className="font-editorial italic font-normal text-[#D8E2E6]">
+                Soporte
+              </span>
             </h1>
             <p className="text-[13px] text-[#98A2A6] max-w-xl">
               Canal privado vinculado a tu comercio hacia el equipo central de operaciones de la plataforma.
@@ -205,6 +212,36 @@ export function SupportTicketsView({
             <Plus className="size-4" aria-hidden="true" />
             <span>{composerOpen ? "Volver al hilo activo" : "Nueva solicitud"}</span>
           </Button>
+        </div>
+      }
+      overlapContent={
+        <div className="split-card-floating px-5 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-2.5">
+              <span className="size-2 rounded-full bg-[var(--accent-teal)]" />
+              <span className="text-[12px] font-semibold text-[var(--text-primary)]">
+                Mesa operativa activa
+              </span>
+              <span className="rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] px-2.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                Tenant {storeSlug}
+              </span>
+            </div>
+            <div className="hidden sm:block h-4 w-px bg-[var(--border-color)]" />
+            <span className="text-[12px] text-[var(--text-secondary)] tabular-nums">
+              <strong className="font-mono-tech text-[var(--text-primary)]">
+                {openTicketsCount}
+              </strong>{" "}
+              abiertos ·{" "}
+              <strong className="font-mono-tech text-[var(--text-primary)]">
+                {tickets.length}
+              </strong>{" "}
+              totales
+            </span>
+          </div>
+
+          <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
+            Reloj expediente: {storeTimezone}
+          </span>
         </div>
       }
     >
@@ -238,7 +275,7 @@ export function SupportTicketsView({
                     className={cn(
                       "flex w-full flex-col gap-1.5 px-5 py-4 text-left transition-colors cursor-pointer",
                       selected
-                        ? "bg-[var(--accent-teal-soft)]/50 border-l-3 border-[var(--accent-teal)]"
+                        ? "bg-[var(--accent-teal-soft)]/55 ring-1 ring-inset ring-[var(--accent-teal)]/35"
                         : "hover:bg-[var(--bg-subtle)]/70",
                     )}
                   >

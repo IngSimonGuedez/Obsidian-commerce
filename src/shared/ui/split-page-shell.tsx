@@ -84,7 +84,7 @@ export function MiniSparkline({
 }
 
 /**
- * Signature white KPI card overlapping the dark `#161A1C` header transition.
+ * Floating KPI card straddling the dark-to-stone transition seam.
  */
 export function SplitKpiCard({
   label,
@@ -103,7 +103,7 @@ export function SplitKpiCard({
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "split-card flex items-center justify-between gap-3 px-5 py-4 text-left",
+        "split-card-floating flex items-center justify-between gap-3 px-5 py-4 text-left",
         onClick
           ? "obsidian-pressable cursor-pointer hover:border-[var(--border-strong)]"
           : "",
@@ -113,7 +113,7 @@ export function SplitKpiCard({
         {icon ? (
           <div
             className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-full",
+              "flex size-11 shrink-0 items-center justify-center rounded-2xl",
               ICON_TONE_CLASSES[iconTone],
             )}
             aria-hidden="true"
@@ -154,39 +154,46 @@ export function SplitKpiCard({
 }
 
 /**
- * Full-bleed Split Page Layout:
- * - Upper `#161A1C` Dark Carbon Hero Band (`headerContent`)
- * - 4 Overlapping White KPI Cards straddling the dark-to-white seam (`kpiCards`)
- * - Clean `#FFFFFF` Main Workspace Body (`children`)
+ * Full-bleed Architectural Split Page Layout:
+ * - Upper `#161A1C` Dark Carbon Hero Band with subtle drafting geometry (`headerContent`)
+ * - Optional 4-card KPI grid (`kpiCards`) OR bespoke custom overlap slab (`overlapContent`)
+ *   so each page can own a distinct architectural silhouette instead of repeating 4 boxes!
+ * - Stone-tinted `#F3F5F7` Workspace (`--bg-main`) giving pure `#FFFFFF` surfaces crisp depth
  */
 export function SplitPageFrame({
   headerContent,
   kpiCards,
+  overlapContent,
   children,
 }: {
   headerContent: React.ReactNode;
   kpiCards?: React.ReactNode;
+  overlapContent?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const hasOverlap = Boolean(kpiCards || overlapContent);
+
   return (
-    <div className="flex flex-col">
-      {/* Dark Carbon Upper Hero Band */}
+    <div className="flex flex-col min-h-[calc(100vh-76px)]">
+      {/* Dark Carbon Upper Hero Band with subtle architectural drafting lines */}
       <section
         className={cn(
-          "bg-[var(--bg-header)] text-[var(--text-inverse)] px-5 sm:px-8 lg:px-10 pt-7",
-          kpiCards ? "pb-20" : "pb-10",
+          "split-hero-surface text-[var(--text-inverse)] px-5 sm:px-8 lg:px-10 pt-8 border-b border-[var(--border-dark)]",
+          hasOverlap ? "pb-20" : "pb-11",
         )}
       >
         <div className="mx-auto w-full max-w-[1320px]">{headerContent}</div>
       </section>
 
-      {/* Main Clean White Workspace with Overlapping KPI Transition */}
-      <div className="flex-1 bg-[var(--bg-main)] px-5 sm:px-8 lg:px-10 pb-14">
+      {/* Main Architectural Stone Workspace */}
+      <div className="flex-1 bg-[var(--bg-main)] px-5 sm:px-8 lg:px-10 pb-16">
         <div className="mx-auto w-full max-w-[1320px]">
           {kpiCards ? (
             <div className="-mt-12 mb-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 relative z-10">
               {kpiCards}
             </div>
+          ) : overlapContent ? (
+            <div className="-mt-12 mb-8 relative z-10">{overlapContent}</div>
           ) : (
             <div className="pt-8" />
           )}

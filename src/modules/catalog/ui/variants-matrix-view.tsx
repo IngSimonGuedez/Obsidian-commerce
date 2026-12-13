@@ -52,6 +52,7 @@ export function VariantsMatrixView({
   const router = useRouter();
   const [rows, setRows] = useState<StoreVariantRow[]>([...initialVariants]);
   const [query, setQuery] = useState("");
+  const [quickFilter, setQuickFilter] = useState<"ALL" | "DISCOUNT" | "LOW_STOCK">("ALL");
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [draftSku, setDraftSku] = useState("");
   const [draftPrice, setDraftPrice] = useState("");
@@ -60,16 +61,45 @@ export function VariantsMatrixView({
   const [draftWeight, setDraftWeight] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const telemetry = useMemo(() => {
+    const prices = rows.map((r) => r.priceMinor);
+    const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
+    const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
+    const discountedCount = rows.filter(
+      (r) => r.compareAtPriceMinor !== null && r.compareAtPriceMinor > r.priceMinor,
+    ).length;
+    const lowStockCount = rows.filter(
+      (r) => r.stockOnHand <= r.lowStockThreshold,
+    ).length;
+    return {
+      minFormatted: formatMinorForPreview(minPrice, currencyCode),
+      maxFormatted: formatMinorForPreview(maxPrice, currencyCode),
+      hasSpread: maxPrice > minPrice,
+      discountedCount,
+      lowStockCount,
+    };
+  }, [currencyCode, rows]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(
-      (r) =>
+    return rows.filter((r) => {
+      if (
+        quickFilter === "DISCOUNT" &&
+        !(r.compareAtPriceMinor !== null && r.compareAtPriceMinor > r.priceMinor)
+      ) {
+        return false;
+      }
+      if (quickFilter === "LOW_STOCK" && r.stockOnHand > r.lowStockThreshold) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         r.sku.toLowerCase().includes(q) ||
         r.productTitle.toLowerCase().includes(q) ||
-        r.variantTitle.toLowerCase().includes(q),
-    );
-  }, [rows, query]);
+        r.variantTitle.toLowerCase().includes(q)
+      );
+    });
+  }, [quickFilter, rows, query]);
 
   const startEdit = (row: StoreVariantRow) => {
     setEditingRowId(row.id);
@@ -149,13 +179,16 @@ export function VariantsMatrixView({
           <div className="flex flex-col gap-1.5">
             <Link
               href={`/stores/${storeSlug}/products`}
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors w-fit"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>Volver a Productos</span>
             </Link>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Matriz de Variantes y SKUs
+            <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Matriz de{" "}
+              <span className="font-editorial italic font-normal text-[#D8E2E6]">
+                Variantes y SKUs
+              </span>
             </h1>
             <p className="text-[13px] text-[#98A2A6] max-w-xl">
               Edición rápida de precios en {currencyCode}, códigos SKU únicos por tienda y umbrales de alerta sin abandonar la tabla.
@@ -171,6 +204,88 @@ export function VariantsMatrixView({
               <span>Nueva pieza</span>
             </Link>
           ) : null}
+        </div>
+      }
+      overlapContent={
+        <div className="split-card-floating p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 flex-1">
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+                Banda de precios ({currencyCode})
+              </span>
+              <span className="font-mono-tech text-[19px] font-bold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
+                {telemetry.hasSpread
+                  ? `${telemetry.minFormatted} — ${telemetry.maxFormatted}`
+                  : telemetry.minFormatted}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1 sm:border-l sm:border-[var(--border-color)] sm:pl-5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+                SKUs con oferta activa
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono-tech text-[19px] font-bold text-[var(--accent-teal-text)] tabular-nums">
+                  {telemetry.discountedCount}
+                </span>
+                <span className="text-[11px] text-[var(--text-secondary)]">
+                  de {rows.length} variantes
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1 sm:border-l sm:border-[var(--border-color)] sm:pl-5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+                Alerta de reposición
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span
+                  className={cn(
+                    "font-mono-tech text-[19px] font-bold tabular-nums",
+                    telemetry.lowStockCount > 0
+                      ? "text-[var(--accent-coral-text)]"
+                      : "text-[var(--text-primary)]",
+                  )}
+                >
+                  {telemetry.lowStockCount}
+                </span>
+                <span className="text-[11px] text-[var(--text-secondary)]">
+                  bajo umbral mínimo
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filtro rápido de variantes"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] p-1 w-fit shrink-0"
+          >
+            {(
+              [
+                { id: "ALL", label: `Todas (${rows.length})` },
+                { id: "DISCOUNT", label: `Con oferta (${telemetry.discountedCount})` },
+                { id: "LOW_STOCK", label: `Stock bajo (${telemetry.lowStockCount})` },
+              ] as const
+            ).map((pill) => {
+              const active = quickFilter === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setQuickFilter(pill.id)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer tabular-nums",
+                    active
+                      ? "bg-[var(--bg-header)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                  )}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       }
     >
@@ -215,13 +330,13 @@ export function VariantsMatrixView({
         ) : (
           <div className="split-card overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
+              <table className="w-full min-w-[780px] border-collapse text-left text-[13px]">
                 <thead>
                   <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
                     <th className="py-3.5 px-4">SKU</th>
                     <th className="py-3.5 px-4">Pieza / Combinación</th>
                     <th className="py-3.5 px-4">Precio ({currencyCode})</th>
-                    <th className="py-3.5 px-4">Antes</th>
+                    <th className="py-3.5 px-4">Antes / Dto.</th>
                     <th className="py-3.5 px-4">Umbral alerta</th>
                     <th className="py-3.5 px-4">Stock</th>
                     <th className="py-3.5 px-4 text-right">Ajuste</th>
@@ -230,6 +345,19 @@ export function VariantsMatrixView({
                 <tbody className="divide-y divide-[var(--border-color)]">
                   {filtered.map((row) => {
                     const isEditing = editingRowId === row.id;
+                    const optionEntries = Object.entries(row.optionValues);
+                    const discountPct =
+                      row.compareAtPriceMinor !== null &&
+                      row.compareAtPriceMinor > row.priceMinor
+                        ? Math.round(
+                            ((row.compareAtPriceMinor - row.priceMinor) /
+                              row.compareAtPriceMinor) *
+                              100,
+                          )
+                        : null;
+                    const isOut = row.stockOnHand <= 0;
+                    const isLow = !isOut && row.stockOnHand <= row.lowStockThreshold;
+
                     return (
                       <tr
                         key={row.id}
@@ -249,7 +377,7 @@ export function VariantsMatrixView({
                               className="w-36 border-b border-[var(--accent-teal)] bg-transparent py-1 text-[12px] uppercase text-[var(--text-primary)] focus:outline-none"
                             />
                           ) : (
-                            <span className="font-semibold text-[var(--text-primary)]">
+                            <span className="inline-flex items-center rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-semibold text-[var(--text-primary)]">
                               {row.sku}
                             </span>
                           )}
@@ -262,12 +390,28 @@ export function VariantsMatrixView({
                           >
                             {row.productTitle}
                           </Link>
-                          <p className="text-[11px] text-[var(--text-secondary)]">
-                            {row.variantTitle}
-                          </p>
+                          {optionEntries.length > 0 ? (
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              {optionEntries.map(([axis, val]) => (
+                                <span
+                                  key={`${axis}-${val}`}
+                                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                                >
+                                  <span className="opacity-70">{axis}:</span>
+                                  <strong className="font-semibold text-[var(--text-primary)]">
+                                    {val}
+                                  </strong>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-[11px] text-[var(--text-secondary)]">
+                              {row.variantTitle}
+                            </p>
+                          )}
                         </td>
 
-                        <td className="py-3.5 px-4 font-bold tabular-nums">
+                        <td className="py-3.5 px-4 font-mono-tech font-bold tabular-nums">
                           {isEditing ? (
                             <input
                               aria-label="Editar precio"
@@ -292,13 +436,25 @@ export function VariantsMatrixView({
                               className="w-24 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
                             />
                           ) : row.compareAtPriceMinor !== null ? (
-                            formatMinorForPreview(row.compareAtPriceMinor, currencyCode)
+                            <div className="inline-flex items-center gap-2">
+                              <span className="font-mono-tech line-through opacity-75">
+                                {formatMinorForPreview(
+                                  row.compareAtPriceMinor,
+                                  currencyCode,
+                                )}
+                              </span>
+                              {discountPct && discountPct > 0 ? (
+                                <span className="rounded-full bg-[var(--accent-teal-soft)] px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[var(--accent-teal-text)]">
+                                  -{discountPct}%
+                                </span>
+                              ) : null}
+                            </div>
                           ) : (
                             "—"
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 tabular-nums text-[var(--text-secondary)]">
+                        <td className="py-3.5 px-4 font-mono-tech tabular-nums text-[var(--text-secondary)]">
                           {isEditing ? (
                             <input
                               aria-label="Editar umbral de stock bajo"
@@ -313,8 +469,19 @@ export function VariantsMatrixView({
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 font-bold tabular-nums text-[var(--accent-teal-text)]">
-                          {row.stockOnHand}
+                        <td className="py-3.5 px-4 font-mono-tech font-bold tabular-nums">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]",
+                              isOut
+                                ? "bg-[var(--accent-coral-soft)] text-[var(--accent-coral-text)]"
+                                : isLow
+                                  ? "bg-[var(--accent-peach-soft)] text-[var(--accent-peach-text)]"
+                                  : "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]",
+                            )}
+                          >
+                            {row.stockOnHand} uds.
+                          </span>
                         </td>
 
                         <td className="py-3.5 px-4 text-right">

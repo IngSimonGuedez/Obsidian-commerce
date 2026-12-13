@@ -112,41 +112,84 @@ export function AccountProfileView({
       }
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* Left 4-Col Identity & Verification Status Card */}
-        <aside className="split-card lg:col-span-4 p-6 flex flex-col gap-5">
-          <div className="border-b border-[var(--border-color)] pb-4">
-            <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
-              Estado de verificación
-            </h2>
-            <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
-              Tu correo maestro respalda la propiedad y publicación pública de tus tiendas.
-            </p>
+        {/* Left 4-Col Two-Tone Operator Studio Pass */}
+        <aside className="split-card lg:col-span-4 overflow-hidden flex flex-col">
+          {/* Dark Architectural Pass Masthead */}
+          <div className="split-hero-surface relative bg-[#161A1C] p-6 text-white flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#858E91]">
+                PASE DE OPERADOR · SDD
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7FE0F5]">
+                {memberRole}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-[#202629] text-[19px] font-bold tracking-[-0.03em] text-white shadow-inner">
+                {getMonogram(fullName)}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-[16px] font-bold tracking-[-0.02em] text-white">
+                  {fullName || "Operador"}
+                </p>
+                <p className="truncate font-mono-tech text-[11px] text-[#98A2A6]">
+                  {initialProfile.email}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-white/10 pt-3 text-[11px]">
+              <span className="text-[#858E91]">Comercio activo</span>
+              <span className="font-semibold text-white truncate max-w-[170px]">
+                {activeStoreName}
+              </span>
+            </div>
           </div>
 
-          {initialProfile.emailVerified ? (
-            <div className="flex items-center gap-2.5 rounded-xl bg-[var(--accent-teal-soft)] px-4 py-3 text-[13px] font-semibold text-[var(--accent-teal-text)]">
-              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-              <span>Correo electrónico verificado</span>
-            </div>
-          ) : (
-            <div className="flex flex-col items-start gap-3 rounded-xl bg-[var(--accent-peach-soft)] p-4">
-              <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--accent-peach-text)]">
-                <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
-                <span>Verificación pendiente</span>
-              </div>
-              <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
-                Tu correo electrónico aún no ha sido confirmado. Verifícalo para publicar tiendas en modo público.
+          {/* Lower Verification & Locale Slab */}
+          <div className="p-6 flex flex-col gap-4">
+            <div>
+              <h2 className="text-[14px] font-bold text-[var(--text-primary)]">
+                Estado de verificación
+              </h2>
+              <p className="mt-1 text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                Tu correo maestro respalda la propiedad jurídica y la publicación de escaparates.
               </p>
-              <Button
-                variant="teal"
-                size="sm"
-                onClick={() => void handleVerifyEmail()}
-              >
-                <span>Confirmar correo ahora</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Button>
             </div>
-          )}
+
+            {initialProfile.emailVerified ? (
+              <div className="flex items-center gap-2.5 rounded-xl bg-[var(--accent-teal-soft)] px-4 py-3 text-[12px] font-semibold text-[var(--accent-teal-text)]">
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                <span>Correo electrónico verificado</span>
+              </div>
+            ) : (
+              <div className="flex flex-col items-start gap-3 rounded-xl bg-[var(--accent-peach-soft)] p-4">
+                <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--accent-peach-text)]">
+                  <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
+                  <span>Verificación pendiente</span>
+                </div>
+                <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                  Tu correo electrónico aún no ha sido confirmado. Verifícalo para publicar tiendas en modo público.
+                </p>
+                <Button
+                  variant="teal"
+                  size="sm"
+                  onClick={() => void handleVerifyEmail()}
+                >
+                  <span>Confirmar correo ahora</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-3.5 text-[12px]">
+              <span className="text-[var(--text-secondary)]">Formato regional</span>
+              <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
+                {preferredLocale}
+              </span>
+            </div>
+          </div>
         </aside>
 
         {/* Right 8-Col Profile Form Card */}

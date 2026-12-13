@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Building2, Lock, Receipt, Save } from "lucide-react";
+import { Building2, Clock, Lock, Receipt, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { formatMinorForPreview } from "@/modules/catalog/ui/price-input-utils";
 import {
   COUNTRY_COMMERCE_PRESETS,
   findCountryPreset,
@@ -123,8 +124,11 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
               Configuración · Ajustes Generales (#063)
             </span>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Identidad Comercial y Fiscal
+            <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Identidad Comercial{" "}
+              <span className="font-editorial italic font-normal text-[#D8E2E6]">
+                y Fiscal
+              </span>
             </h1>
             <p className="text-[13px] text-[#98A2A6] max-w-2xl">
               Define los datos legales que encabezan tus comprobantes, la zona horaria operativa y la moneda base del comercio.
@@ -354,59 +358,97 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
           ) : null}
         </form>
 
-        {/* Right 5-Col Live Commercial Receipt Dossier Card */}
-        <aside className="split-card xl:col-span-5 p-6 sm:p-7 flex flex-col gap-5 xl:sticky xl:top-24">
-          <div className="border-b border-[var(--border-color)] pb-4">
-            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--accent-teal-text)]">
-              Vista Previa en Vivo
-            </span>
-            <h2 className="mt-1 text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-              Encabezado de comprobante
-            </h2>
-            <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
-              Metadatos legales que aparecerán en facturas y recibos enviados a tus compradores.
-            </p>
+        {/* Right 5-Col Tactile Commercial Invoice Sheet */}
+        <aside className="split-card xl:col-span-5 overflow-hidden flex flex-col xl:sticky xl:top-24">
+          {/* Dark Charcoal Ink Masthead */}
+          <div className="split-hero-surface relative bg-[#161A1C] p-6 text-white flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-[#858E91]">
+                VISTA PREVIA FISCAL · SERIE A-0001
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#7FE0F5]">
+                <ShieldCheck className="size-3" aria-hidden="true" />
+                {countryCode} · {defaultCurrencyCode}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <h2 className="text-[21px] font-bold tracking-[-0.025em] text-white">
+                {storeName || "Marca comercial"}
+              </h2>
+              <p className="text-[12px] text-[#B0B8BC]">
+                {legalName || "Razón social pendiente de registro"}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono-tech text-[11px]">
+              <span className="text-[#858E91]">ID Tributario</span>
+              <span className="rounded-md bg-white/10 px-2 py-0.5 font-semibold text-white">
+                {taxId || "PENDIENTE"}
+              </span>
+            </div>
           </div>
 
-          <dl className="flex flex-col gap-3.5 text-[13px]">
-            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
-              <dt className="text-[var(--text-secondary)]">Marca pública</dt>
-              <dd className="text-right font-semibold text-[var(--text-primary)]">
-                {storeName || "—"}
-              </dd>
+          {/* Perforated Tear Seam */}
+          <div className="relative flex items-center bg-[var(--bg-card)] px-3">
+            <span
+              aria-hidden="true"
+              className="-ml-5 size-4 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)]"
+            />
+            <div className="flex-1 border-t border-dashed border-[var(--border-strong)] mx-1" />
+            <span
+              aria-hidden="true"
+              className="-mr-5 size-4 rounded-full bg-[var(--bg-main)] border border-[var(--border-color)]"
+            />
+          </div>
+
+          {/* Paper Proof Body */}
+          <div className="p-6 pt-4 flex flex-col gap-4">
+            <dl className="flex flex-col gap-3 text-[12.5px]">
+              <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-2.5">
+                <dt className="text-[var(--text-secondary)]">Atención al comprador</dt>
+                <dd className="text-right font-medium text-[var(--text-primary)] truncate max-w-[200px]">
+                  {contactEmail || "—"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-2.5">
+                <dt className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <Clock className="size-3.5" aria-hidden="true" />
+                  <span>Reloj operativo IANA</span>
+                </dt>
+                <dd className="text-right font-mono-tech text-[12px] text-[var(--text-primary)]">
+                  {timezone}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1 border-b border-[var(--border-color)] pb-3">
+                <dt className="text-[var(--text-secondary)]">Domicilio fiscal impreso</dt>
+                <dd className="text-[var(--text-primary)] leading-relaxed">
+                  {[fiscalAddress, city, region].filter(Boolean).join(", ") ||
+                    "Dirección fiscal aún no especificada."}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Sample Line Item Preview in Active ISO Currency */}
+            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5 flex items-center justify-between gap-3">
+              <div className="flex flex-col">
+                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+                  Muestra de importe ({defaultCurrencyCode})
+                </span>
+                <span className="text-[12px] font-medium text-[var(--text-primary)]">
+                  1 × Pieza de catálogo
+                </span>
+              </div>
+              <span className="font-mono-tech text-[15px] font-bold text-[var(--accent-teal-text)] tabular-nums">
+                {formatMinorForPreview(
+                  CURRENCY_CATALOG[defaultCurrencyCode].minorUnits === 0
+                    ? 45900
+                    : 12500,
+                  defaultCurrencyCode,
+                )}
+              </span>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
-              <dt className="text-[var(--text-secondary)]">Razón social</dt>
-              <dd className="text-right font-medium text-[var(--text-primary)]">
-                {legalName || "Sin registrar"}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
-              <dt className="text-[var(--text-secondary)]">Identificación fiscal</dt>
-              <dd className="text-right font-mono-tech font-medium text-[var(--text-primary)]">
-                {taxId || "Pendiente"}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
-              <dt className="text-[var(--text-secondary)]">Jurisdicción &amp; Moneda</dt>
-              <dd className="text-right font-mono-tech font-bold text-[var(--accent-teal-text)]">
-                {countryCode} · {defaultCurrencyCode}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
-              <dt className="text-[var(--text-secondary)]">Reloj operativo</dt>
-              <dd className="text-right font-mono-tech text-[var(--text-secondary)]">
-                {timezone}
-              </dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-[var(--text-secondary)]">Domicilio fiscal</dt>
-              <dd className="text-[var(--text-primary)] leading-relaxed">
-                {[fiscalAddress, city, region].filter(Boolean).join(", ") ||
-                  "Dirección fiscal aún no especificada."}
-              </dd>
-            </div>
-          </dl>
+          </div>
         </aside>
       </div>
     </SplitPageFrame>

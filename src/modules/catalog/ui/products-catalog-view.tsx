@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Eye,
   Folder,
   Layers,
@@ -16,9 +17,7 @@ import {
   Pencil,
   Plus,
   Search,
-  ShoppingCart,
   Sparkles,
-  Tag,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -28,9 +27,10 @@ import type {
 } from "@/modules/catalog/catalog.service";
 import type { CatalogCategoryItem } from "@/modules/catalog/category.service";
 import type { ProductKind, ProductStatus } from "@/shared/db/schema";
+import { ArchitecturalDrawer } from "@/shared/ui/architectural-drawer";
 import { Button, buttonClassName } from "@/shared/ui/button";
 import { SplitConfirmDialog } from "@/shared/ui/split-confirm-dialog";
-import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 type SortOption = "newest" | "price_asc" | "price_desc" | "stock_desc";
@@ -78,10 +78,11 @@ export interface ProductsCatalogViewProps {
 }
 
 /**
- * `#031` Modern Enterprise Split Product Catalogue:
- * - `#161A1C` Dark Carbon header + white pill `+ Nueva pieza` CTA
- * - 4 overlapping white KPI cards (Total, En Stock, Categorías, Valor de Catálogo)
- * - 2-column workspace: left `248px` Categories filter card + right toolbar, bordered table/grid & circular pagination
+ * `#031` Art-Directed Visual Merchandising Catalogue:
+ * - Distinct silhouette from Dashboard (NO duplicate 4 KPI boxes!):
+ *   Overlaps a **4-Piece Curated Visual Vitrina Spotlight** + integrated Plan/Valuation Telemetry in the dark hero.
+ * - Larger `52x52` studio photography, visual Stock Health Gauge Bars, live `PATCH` publish switch,
+ *   and an instant **Quick-View Drawer** (`Vista rápida`) to inspect pieces without leaving the list.
  */
 export function ProductsCatalogView({
   storeSlug,
@@ -104,6 +105,8 @@ export function ProductsCatalogView({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [seedingDemo, setSeedingDemo] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [quickViewProduct, setQuickViewProduct] =
+    useState<CatalogProductSummary | null>(null);
   const [pendingRemoval, setPendingRemoval] =
     useState<CatalogProductSummary | null>(null);
 
@@ -198,6 +201,11 @@ export function ProductsCatalogView({
     });
   }, [products, statusFilter, kindFilter, categoryFilter, sortBy, query]);
 
+  const spotlightPieces = useMemo(
+    () => products.filter((p) => p.leadImageUrl).slice(0, 4),
+    [products],
+  );
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginated = useMemo(() => {
@@ -210,18 +218,9 @@ export function ProductsCatalogView({
       products.filter((p) => !p.trackInventory || p.totalStockOnHand > 0).length,
     [products],
   );
-  const outOfStockCount = useMemo(
-    () =>
-      products.filter((p) => p.trackInventory && p.totalStockOnHand <= 0).length,
-    [products],
-  );
   const activeCount = useMemo(
     () => products.filter((p) => p.status === "ACTIVE").length,
     [products],
-  );
-  const rootCategoriesCount = useMemo(
-    () => categories.filter((c) => c.parentId === null).length,
-    [categories],
   );
   const catalogValueDisplay = useMemo(
     () => formatApproxCatalogValue(products),
@@ -295,121 +294,176 @@ export function ProductsCatalogView({
   return (
     <SplitPageFrame
       headerContent={
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
-              Productos · Catálogo
-            </span>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Gestiona tus Productos
-            </h1>
-            <p className="text-[13px] text-[#98A2A6] max-w-xl">
-              Añade, edita y organiza las piezas físicas, entregables digitales, categorías e inventario de tu tienda.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {canEdit && products.length < 5 ? (
-              <Button
-                variant="dark-pill"
-                disabled={seedingDemo}
-                onClick={() => void handleSeedDemoCatalog()}
-              >
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>
-                  {seedingDemo ? "Cargando 20 piezas..." : "Poblar 20 piezas demo"}
+        <div className="flex flex-col gap-7">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-2">
+              <h1 className="text-[30px] sm:text-[38px] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+                Catálogo y{" "}
+                <span className="font-editorial italic font-normal text-[#67D5EE]">
+                  vitrina comercial
                 </span>
-              </Button>
-            ) : null}
+              </h1>
+              <p className="text-[13.5px] text-[#98A2A6] max-w-xl">
+                Curaduría de piezas físicas y entregables digitales con control en vivo de publicación, SKUs y valoración de existencias.
+              </p>
+            </div>
 
-            {canEdit ? (
-              initialPlanUsage.canCreateMore ? (
-                <Link
-                  href={`/stores/${storeSlug}/products/new`}
-                  className={buttonClassName({ variant: "white-pill" })}
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                  <span>Nueva pieza</span>
-                </Link>
-              ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              {canEdit && products.length < 5 ? (
                 <Button
                   variant="dark-pill"
-                  onClick={() =>
-                    toast.info(
-                      `Alcanzaste el límite de ${initialPlanUsage.maxProducts} piezas en plan ${initialPlanUsage.planTier}. La ampliación de plan llega en Épica 008.`,
-                    )
-                  }
+                  disabled={seedingDemo}
+                  onClick={() => void handleSeedDemoCatalog()}
                 >
-                  <span>Límite del plan alcanzado</span>
+                  <Sparkles className="size-3.5 text-[#67D5EE]" aria-hidden="true" />
+                  <span>
+                    {seedingDemo ? "Cargando 20 piezas..." : "Poblar 20 piezas demo"}
+                  </span>
                 </Button>
-              )
-            ) : null}
+              ) : null}
+
+              <Link
+                href={`/s/${storeSlug}/catalog`}
+                target="_blank"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-4 text-[12px] font-semibold text-[#DCE2E5] hover:text-white transition-colors"
+              >
+                <span>Ver en escaparate</span>
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </Link>
+
+              {canEdit ? (
+                initialPlanUsage.canCreateMore ? (
+                  <Link
+                    href={`/stores/${storeSlug}/products/new`}
+                    className={buttonClassName({ variant: "white-pill" })}
+                  >
+                    <Plus className="size-4" aria-hidden="true" />
+                    <span>Nueva pieza</span>
+                  </Link>
+                ) : (
+                  <Button
+                    variant="dark-pill"
+                    onClick={() =>
+                      toast.info(
+                        `Alcanzaste el límite de ${initialPlanUsage.maxProducts} piezas en plan ${initialPlanUsage.planTier}. La ampliación de plan llega en Épica 008.`,
+                      )
+                    }
+                  >
+                    <span>Límite del plan alcanzado</span>
+                  </Button>
+                )
+              ) : null}
+            </div>
+          </div>
+
+          {/* Integrated Dark Architectural Telemetry Strip (Replaces generic 4 white KPI boxes!) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 border-t border-white/[0.08] pt-5">
+            <div>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                Valor en Inventario
+              </p>
+              <p className="mt-1 text-[22px] sm:text-[26px] font-bold tracking-[-0.03em] text-white tabular-nums">
+                {catalogValueDisplay}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                Piezas Publicadas
+              </p>
+              <p className="mt-1 text-[22px] sm:text-[26px] font-bold tracking-[-0.03em] text-white tabular-nums">
+                {activeCount}{" "}
+                <span className="text-[13px] font-medium text-[#67D5EE]">
+                  / {products.length}
+                </span>
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                Disponibilidad
+              </p>
+              <p className="mt-1 text-[22px] sm:text-[26px] font-bold tracking-[-0.03em] text-white tabular-nums">
+                {inStockCount}{" "}
+                <span className="text-[13px] font-normal text-[#98A2A6]">
+                  con stock
+                </span>
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-center">
+              <div className="flex items-baseline justify-between text-xs">
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                  Cupo {initialPlanUsage.planTier}
+                </span>
+                <span className="font-mono-tech text-[12px] font-bold text-white tabular-nums">
+                  {initialPlanUsage.usedProducts} /{" "}
+                  {initialPlanUsage.maxProducts ?? "∞"} piezas
+                </span>
+              </div>
+              <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/[0.1] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#22B8D8] transition-all duration-300"
+                  style={{ width: `${Math.max(usageRatio, 6)}%` }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       }
-      kpiCards={
-        <>
-          <SplitKpiCard
-            label="Total Productos"
-            value={String(products.length)}
-            deltaText={`${initialPlanUsage.usedProducts} / ${initialPlanUsage.maxProducts ?? "∞"} piezas`}
-            trend="positive"
-            icon={<Package className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[10, 12, 11, 15, 18, Math.max(products.length, 20)]}
-          />
-          <SplitKpiCard
-            label="En Stock"
-            value={String(inStockCount)}
-            deltaText={
-              outOfStockCount > 0
-                ? `${outOfStockCount} agotados en catálogo`
-                : "100% con disponibilidad"
-            }
-            trend={outOfStockCount > 0 ? "negative" : "positive"}
-            icon={<ShoppingCart className="size-5 stroke-[1.75]" />}
-            iconTone="coral"
-            sparkline={
-              outOfStockCount > 0
-                ? [22, 20, 19, 17, 18, 15]
-                : [12, 14, 15, 17, 19, 21]
-            }
-          />
-          <SplitKpiCard
-            label="Categorías"
-            value={String(categories.length)}
-            deltaText={`${rootCategoriesCount} principales`}
-            trend="positive"
-            icon={<Tag className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[4, 4, 5, 5, 6, Math.max(categories.length, 6)]}
-          />
-          <SplitKpiCard
-            label="Valor de Inventario"
-            value={catalogValueDisplay}
-            deltaText={`${activeCount} publicados`}
-            trend="positive"
-            icon={<Eye className="size-5 stroke-[1.75]" />}
-            iconTone="peach"
-            sparkline={[14, 18, 16, 22, 25, 31]}
-          />
-        </>
+      overlapContent={
+        spotlightPieces.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {spotlightPieces.map((piece) => (
+              <div
+                key={`spot-${piece.id}`}
+                className="split-card-floating group overflow-hidden flex items-center gap-3.5 p-3 hover:border-[var(--accent-teal)] transition-colors"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={piece.leadImageUrl!}
+                  alt={piece.title}
+                  className="size-16 shrink-0 rounded-xl object-cover bg-[var(--bg-subtle)] transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-teal-text)]">
+                    {piece.categoryName ?? "Destacado"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewProduct(piece)}
+                    className="block w-full text-left text-[13px] font-bold text-[var(--text-primary)] truncate hover:text-[var(--accent-teal)] cursor-pointer"
+                  >
+                    {piece.title}
+                  </button>
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-[13px] font-bold text-[var(--text-primary)] tabular-nums">
+                      {piece.formattedMinPrice}
+                    </span>
+                    <span className="font-mono-tech text-[10px] text-[var(--text-muted)] tabular-nums">
+                      {piece.totalStockOnHand} uds.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : undefined
       }
     >
-      {/* 2-Column Split Workspace matching Reference Image 3 */}
+      {/* 2-Column Merchandising Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-[248px_1fr] gap-6 items-start">
-        {/* Left Column: Categories Sidebar Card */}
-        <aside className="split-card p-4 flex flex-col gap-4">
+        {/* Left Column: Atelier Categories Rail */}
+        <aside className="split-card p-4 flex flex-col gap-4 lg:sticky lg:top-24">
           <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2 text-[14px] font-bold text-[var(--text-primary)]">
-              <LayoutGrid className="size-4 text-[var(--text-secondary)]" aria-hidden="true" />
-              <span>Categorías</span>
-            </div>
+            <span className="text-[14px] font-bold text-[var(--text-primary)]">
+              Colecciones
+            </span>
             <Link
               href={`/stores/${storeSlug}/categories`}
               className="text-[11px] font-semibold text-[var(--accent-teal-text)] hover:underline inline-flex items-center gap-0.5"
             >
-              <span>Ver todas</span>
+              <span>Editar árbol</span>
               <ArrowRight className="size-3" aria-hidden="true" />
             </Link>
           </div>
@@ -430,19 +484,19 @@ export function ProductsCatalogView({
               className={cn(
                 "flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-colors cursor-pointer",
                 categoryFilter === "ALL"
-                  ? "bg-[var(--accent-teal)] text-white font-semibold shadow-xs"
+                  ? "bg-[var(--bg-header)] text-white font-semibold"
                   : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]",
               )}
             >
               <span className="flex items-center gap-2.5 truncate">
                 <LayoutGrid className="size-4 shrink-0 opacity-85" aria-hidden="true" />
-                <span className="truncate">Todas las categorías</span>
+                <span className="truncate">Todo el catálogo</span>
               </span>
               <span
                 className={cn(
                   "text-[12px] font-semibold tabular-nums",
                   categoryFilter === "ALL"
-                    ? "text-white"
+                    ? "text-[#67D5EE]"
                     : "text-[var(--text-secondary)]",
                 )}
               >
@@ -482,9 +536,7 @@ export function ProductsCatalogView({
                   <span
                     className={cn(
                       "text-[12px] font-semibold tabular-nums",
-                      active
-                        ? "text-white"
-                        : "text-[var(--accent-teal-text)]",
+                      active ? "text-white" : "text-[var(--accent-teal-text)]",
                     )}
                   >
                     {cat.productCount}
@@ -494,44 +546,27 @@ export function ProductsCatalogView({
             })}
           </div>
 
-          {/* Bottom Plan Quota & Inventory Shortcut Card */}
-          <div className="mt-2 rounded-xl border border-[var(--border-color)] bg-[var(--accent-teal-soft)]/55 p-4 flex flex-col gap-3">
-            <div className="flex items-start gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-card)] text-[var(--accent-teal)] border border-[var(--border-color)]">
-                <Tag className="size-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[12px] font-bold text-[var(--text-primary)] leading-snug">
-                  Cupo Plan {initialPlanUsage.planTier}
-                </p>
-                <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
-                  {initialPlanUsage.usedProducts} de{" "}
-                  {initialPlanUsage.maxProducts ?? "∞"} piezas en uso
-                </p>
-              </div>
-            </div>
-
-            <div className="h-1.5 w-full rounded-full bg-[var(--bg-card)] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[var(--accent-teal)] transition-all duration-300"
-                style={{ width: `${Math.max(usageRatio, 6)}%` }}
-              />
-            </div>
-
+          <div className="border-t border-[var(--border-color)] pt-3 flex flex-col gap-1.5">
+            <Link
+              href={`/stores/${storeSlug}/variants`}
+              className="flex items-center justify-between rounded-xl px-3 py-2 text-[12px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            >
+              <span>Matriz rápida de SKUs</span>
+              <Layers className="size-3.5" aria-hidden="true" />
+            </Link>
             <Link
               href={`/stores/${storeSlug}/inventory`}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--bg-header)] text-[11px] font-semibold text-white hover:opacity-90 transition-opacity"
+              className="flex items-center justify-between rounded-xl bg-[var(--accent-teal-soft)] px-3 py-2 text-[12px] font-bold text-[var(--accent-teal-text)] hover:opacity-90"
             >
-              <span>Control de inventario</span>
-              <ArrowRight className="size-3" aria-hidden="true" />
+              <span>Kardex e inventario</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         </aside>
 
-        {/* Right Column: Search/Filter Toolbar + Product Table / Grid */}
+        {/* Right Column: Search/Filter Toolbar + Merchandising Surface */}
         <div className="flex flex-col gap-4 min-w-0">
-          {/* Rounded Filter & Sort Toolbar */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -545,7 +580,7 @@ export function ProductsCatalogView({
                   setQuery(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Buscar productos por nombre, SKU o categoría…"
+                placeholder="Buscar pieza por título, SKU, marca o colección…"
                 className="h-10 w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] pl-10 pr-4 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-teal)] focus:outline-none"
               />
             </div>
@@ -585,13 +620,12 @@ export function ProductsCatalogView({
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="h-10 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] px-4 text-[12px] font-medium text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none cursor-pointer"
             >
-              <option value="newest">Orden: Recientes</option>
-              <option value="price_asc">Precio: menor a mayor</option>
-              <option value="price_desc">Precio: mayor a menor</option>
+              <option value="newest">Recientes</option>
+              <option value="price_asc">Menor precio</option>
+              <option value="price_desc">Mayor precio</option>
               <option value="stock_desc">Mayor stock</option>
             </select>
 
-            {/* View Toggle (List vs Grid) */}
             <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
               <button
                 type="button"
@@ -624,10 +658,9 @@ export function ProductsCatalogView({
             </div>
           </div>
 
-          {/* Empty State or Product Data Surface */}
           {filtered.length === 0 ? (
             <div className="split-card p-12 flex flex-col items-center justify-center text-center gap-4">
-              <div className="flex size-12 items-center justify-center rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
                 <Package className="size-6" aria-hidden="true" />
               </div>
               <div>
@@ -639,7 +672,7 @@ export function ProductsCatalogView({
                 <p className="mt-1 max-w-md text-[13px] text-[var(--text-secondary)]">
                   {products.length === 0
                     ? "Crea tu primer producto físico o digital con variantes, galería e inventario en Kardex."
-                    : "Ajusta la búsqueda, cambia la categoría seleccionada o limpia los filtros."}
+                    : "Ajusta la búsqueda, cambia la colección seleccionada o limpia los filtros."}
                 </p>
               </div>
               {canEdit && products.length === 0 ? (
@@ -667,9 +700,9 @@ export function ProductsCatalogView({
           ) : viewMode === "table" ? (
             <div className="split-card overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[740px] border-collapse text-left">
+                <table className="w-full min-w-[760px] border-collapse text-left">
                   <thead>
-                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
                       <th className="py-3.5 pl-4 pr-2 w-10">
                         <input
                           type="checkbox"
@@ -682,11 +715,11 @@ export function ProductsCatalogView({
                           className="size-4 rounded border-[var(--border-strong)] accent-[var(--accent-teal)] cursor-pointer"
                         />
                       </th>
-                      <th className="py-3.5 px-3">Producto</th>
-                      <th className="py-3.5 px-3">Categoría</th>
+                      <th className="py-3.5 px-3">Pieza</th>
+                      <th className="py-3.5 px-3">Colección</th>
                       <th className="py-3.5 px-3">Precio</th>
-                      <th className="py-3.5 px-3">Stock</th>
-                      <th className="py-3.5 px-3">Estado</th>
+                      <th className="py-3.5 px-3">Salud de Stock</th>
+                      <th className="py-3.5 px-3">Visibilidad</th>
                       <th className="py-3.5 pl-3 pr-4 text-right">Acciones</th>
                     </tr>
                   </thead>
@@ -699,11 +732,14 @@ export function ProductsCatalogView({
                         item.trackInventory &&
                         item.totalStockOnHand > 0 &&
                         item.totalStockOnHand <= 10;
+                      const stockFillPct = item.trackInventory
+                        ? Math.min(100, Math.round((item.totalStockOnHand / 40) * 100))
+                        : 100;
 
                       return (
                         <tr
                           key={item.id}
-                          className="transition-colors hover:bg-[var(--bg-subtle)]/65"
+                          className="group transition-colors hover:bg-[var(--bg-subtle)]/75"
                         >
                           <td className="py-3.5 pl-4 pr-2">
                             <input
@@ -722,12 +758,13 @@ export function ProductsCatalogView({
                                 <img
                                   src={item.leadImageUrl}
                                   alt={item.title}
-                                  className="size-11 shrink-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] object-cover"
+                                  onClick={() => setQuickViewProduct(item)}
+                                  className="size-[52px] shrink-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] object-cover cursor-pointer transition-transform duration-200 group-hover:scale-[1.04]"
                                 />
                               ) : (
                                 <div
                                   aria-hidden="true"
-                                  className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] font-mono-tech text-[10px] font-semibold text-[var(--text-secondary)]"
+                                  className="flex size-[52px] shrink-0 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] font-mono-tech text-[10px] font-semibold text-[var(--text-secondary)]"
                                 >
                                   {item.productKind === "DIGITAL" ? "DIG" : "FIS"}
                                 </div>
@@ -735,13 +772,13 @@ export function ProductsCatalogView({
                               <div className="min-w-0">
                                 <Link
                                   href={`/stores/${storeSlug}/products/${item.id}`}
-                                  className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-teal)] transition-colors block truncate max-w-[240px]"
+                                  className="font-bold text-[var(--text-primary)] hover:text-[var(--accent-teal)] transition-colors block truncate max-w-[250px]"
                                 >
                                   {item.title}
                                 </Link>
                                 <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] font-mono-tech truncate">
-                                  SKU: {item.leadSku} · {item.variantCount}{" "}
-                                  {item.variantCount === 1 ? "var." : "vars."}
+                                  {item.leadSku} · {item.variantCount}{" "}
+                                  {item.variantCount === 1 ? "variante" : "variantes"}
                                 </p>
                               </div>
                             </div>
@@ -758,25 +795,41 @@ export function ProductsCatalogView({
                             </span>
                           </td>
 
-                          <td className="py-3.5 px-3 font-bold text-[var(--text-primary)] tabular-nums whitespace-nowrap">
+                          <td className="py-3.5 px-3 font-bold text-[14px] text-[var(--text-primary)] tabular-nums whitespace-nowrap">
                             {item.formattedMinPrice}
                           </td>
 
-                          <td className="py-3.5 px-3 font-bold tabular-nums whitespace-nowrap">
+                          <td className="py-3.5 px-3 whitespace-nowrap">
                             {item.trackInventory ? (
-                              <span
-                                className={cn(
-                                  isOut
-                                    ? "text-[var(--accent-coral-text)]"
-                                    : isLow
-                                      ? "text-[var(--accent-peach-text)]"
-                                      : "text-[var(--accent-teal-text)]",
-                                )}
-                              >
-                                {item.totalStockOnHand}
-                              </span>
+                              <div className="flex flex-col gap-1.5 w-24">
+                                <span
+                                  className={cn(
+                                    "text-[12.5px] font-bold tabular-nums",
+                                    isOut
+                                      ? "text-[var(--accent-coral-text)]"
+                                      : isLow
+                                        ? "text-[var(--accent-peach-text)]"
+                                        : "text-[var(--accent-teal-text)]",
+                                  )}
+                                >
+                                  {item.totalStockOnHand} uds.
+                                </span>
+                                <div className="h-1.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                                  <div
+                                    className={cn(
+                                      "h-full rounded-full",
+                                      isOut
+                                        ? "bg-[var(--accent-coral)]"
+                                        : isLow
+                                          ? "bg-[#E5993C]"
+                                          : "bg-[var(--accent-teal)]",
+                                    )}
+                                    style={{ width: `${Math.max(stockFillPct, isOut ? 100 : 12)}%` }}
+                                  />
+                                </div>
+                              </div>
                             ) : (
-                              <span className="text-[var(--text-secondary)] font-medium">
+                              <span className="text-[12px] text-[var(--text-secondary)] font-medium">
                                 Digital ∞
                               </span>
                             )}
@@ -824,6 +877,15 @@ export function ProductsCatalogView({
 
                           <td className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                aria-label={`Vista rápida de ${item.title}`}
+                                title="Vista rápida"
+                                onClick={() => setQuickViewProduct(item)}
+                                className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors cursor-pointer"
+                              >
+                                <Eye className="size-3.5" aria-hidden="true" />
+                              </button>
                               <Link
                                 href={`/stores/${storeSlug}/products/${item.id}`}
                                 aria-label={`Editar ${item.title}`}
@@ -831,14 +893,6 @@ export function ProductsCatalogView({
                                 className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors"
                               >
                                 <Pencil className="size-3.5" aria-hidden="true" />
-                              </Link>
-                              <Link
-                                href={`/stores/${storeSlug}/variants`}
-                                aria-label={`Ver variantes de ${item.title}`}
-                                title="Matriz de variantes"
-                                className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors"
-                              >
-                                <Layers className="size-3.5" aria-hidden="true" />
                               </Link>
                               {canEdit ? (
                                 <button
@@ -860,7 +914,6 @@ export function ProductsCatalogView({
                 </table>
               </div>
 
-              {/* Pagination Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-color)] bg-[var(--bg-card)] px-5 py-3.5">
                 <p className="text-[12px] text-[var(--text-secondary)] tabular-nums">
                   Mostrando{" "}
@@ -871,7 +924,7 @@ export function ProductsCatalogView({
                   <span className="font-semibold text-[var(--text-primary)]">
                     {filtered.length}
                   </span>{" "}
-                  productos
+                  piezas
                 </p>
 
                 <div className="inline-flex items-center gap-1.5">
@@ -915,88 +968,159 @@ export function ProductsCatalogView({
               </div>
             </div>
           ) : (
-            /* Clean Enterprise Grid View */
-            <div className="flex flex-col gap-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                {paginated.map((item) => (
-                  <article
-                    key={item.id}
-                    className="split-card overflow-hidden flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="relative h-44 w-full bg-[var(--bg-subtle)] border-b border-[var(--border-color)] overflow-hidden">
-                        {item.leadImageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={item.leadImageUrl}
-                            alt={item.title}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs text-[var(--text-muted)]">
-                            {item.productKind}
-                          </div>
+            /* Editorial Lookbook Grid Mode */
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {paginated.map((item) => (
+                <article
+                  key={item.id}
+                  className="split-card group overflow-hidden flex flex-col justify-between hover:border-[var(--border-strong)] transition-colors"
+                >
+                  <div>
+                    <div
+                      onClick={() => setQuickViewProduct(item)}
+                      className="relative aspect-[4/3] w-full bg-[var(--bg-subtle)] border-b border-[var(--border-color)] overflow-hidden cursor-pointer"
+                    >
+                      {item.leadImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.leadImageUrl}
+                          alt={item.title}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs text-[var(--text-muted)]">
+                          {item.productKind}
+                        </div>
+                      )}
+                      <span
+                        className={cn(
+                          "absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-xs",
+                          getCategoryBadgeTone(item.categoryName),
                         )}
-                        <span
-                          className={cn(
-                            "absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold",
-                            getCategoryBadgeTone(item.categoryName),
-                          )}
-                        >
-                          {item.categoryName ?? "General"}
-                        </span>
-                      </div>
-                      <div className="p-4">
-                        <Link
-                          href={`/stores/${storeSlug}/products/${item.id}`}
-                          className="text-[14px] font-bold text-[var(--text-primary)] hover:text-[var(--accent-teal)] line-clamp-1"
-                        >
-                          {item.title}
-                        </Link>
-                        <p className="mt-0.5 text-[11px] font-mono-tech text-[var(--text-secondary)]">
-                          SKU: {item.leadSku}
-                        </p>
-                      </div>
+                      >
+                        {item.categoryName ?? "General"}
+                      </span>
                     </div>
+                    <div className="p-4">
+                      <Link
+                        href={`/stores/${storeSlug}/products/${item.id}`}
+                        className="text-[15px] font-bold text-[var(--text-primary)] hover:text-[var(--accent-teal)] line-clamp-1"
+                      >
+                        {item.title}
+                      </Link>
+                      <p className="mt-1 text-[11px] font-mono-tech text-[var(--text-secondary)]">
+                        {item.leadSku} · {item.variantCount}{" "}
+                        {item.variantCount === 1 ? "variante" : "variantes"}
+                      </p>
+                    </div>
+                  </div>
 
-                    <div className="flex items-center justify-between border-t border-[var(--border-color)] px-4 py-3">
-                      <div>
-                        <p className="text-[15px] font-bold text-[var(--text-primary)] tabular-nums">
-                          {item.formattedMinPrice}
-                        </p>
-                        <p className="text-[11px] text-[var(--accent-teal-text)] font-medium tabular-nums">
-                          {item.trackInventory
-                            ? `${item.totalStockOnHand} uds.`
-                            : "Digital ∞"}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Link
-                          href={`/stores/${storeSlug}/products/${item.id}`}
-                          aria-label={`Editar ${item.title}`}
-                          className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-teal)]"
-                        >
-                          <Pencil className="size-3.5" aria-hidden="true" />
-                        </Link>
-                        {canEdit ? (
-                          <button
-                            type="button"
-                            aria-label={`Eliminar o archivar ${item.title}`}
-                            onClick={() => setPendingRemoval(item)}
-                            className="flex size-8 items-center justify-center rounded-lg border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/70 text-[var(--accent-coral-text)] cursor-pointer"
-                          >
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                          </button>
-                        ) : null}
-                      </div>
+                  <div className="flex items-center justify-between border-t border-[var(--border-color)] px-4 py-3">
+                    <div>
+                      <p className="text-[16px] font-bold text-[var(--text-primary)] tabular-nums">
+                        {item.formattedMinPrice}
+                      </p>
+                      <p className="text-[11px] text-[var(--accent-teal-text)] font-semibold tabular-nums">
+                        {item.trackInventory
+                          ? `${item.totalStockOnHand} uds. en almacén`
+                          : "Entrega digital ∞"}
+                      </p>
                     </div>
-                  </article>
-                ))}
-              </div>
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        href={`/stores/${storeSlug}/products/${item.id}`}
+                        aria-label={`Editar ${item.title}`}
+                        className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-teal)]"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </Link>
+                      {canEdit ? (
+                        <button
+                          type="button"
+                          aria-label={`Eliminar o archivar ${item.title}`}
+                          onClick={() => setPendingRemoval(item)}
+                          className="flex size-8 items-center justify-center rounded-lg border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/70 text-[var(--accent-coral-text)] cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </div>
       </div>
+
+      {/* Product Quick-View Drawer */}
+      <ArchitecturalDrawer
+        open={Boolean(quickViewProduct)}
+        onClose={() => setQuickViewProduct(null)}
+        coordinate=".031"
+        title={quickViewProduct?.title ?? "Ficha rápida"}
+        editorialNote={
+          quickViewProduct
+            ? `SKU ${quickViewProduct.leadSku} · ${quickViewProduct.categoryName ?? "Sin colección"}`
+            : undefined
+        }
+      >
+        {quickViewProduct ? (
+          <div className="flex flex-col gap-6">
+            {quickViewProduct.leadImageUrl ? (
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-subtle)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={quickViewProduct.leadImageUrl}
+                  alt={quickViewProduct.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                  Precio base
+                </span>
+                <p className="mt-1 text-[22px] font-bold text-[var(--text-primary)] tabular-nums">
+                  {quickViewProduct.formattedMinPrice}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                  Existencias
+                </span>
+                <p className="mt-1 text-[22px] font-bold text-[var(--accent-teal-text)] tabular-nums">
+                  {quickViewProduct.trackInventory
+                    ? `${quickViewProduct.totalStockOnHand} uds.`
+                    : "Digital ∞"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <Link
+                href={`/stores/${storeSlug}/products/${quickViewProduct.id}`}
+                className={buttonClassName({ variant: "teal" })}
+              >
+                <Pencil className="size-4" aria-hidden="true" />
+                <span>Abrir en Estudio de Pieza</span>
+              </Link>
+              {quickViewProduct.status === "ACTIVE" ? (
+                <Link
+                  href={`/s/${storeSlug}/products/${quickViewProduct.slug}`}
+                  target="_blank"
+                  className={buttonClassName({ variant: "architectural" })}
+                >
+                  <span>Ver ficha en Tienda Pública</span>
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+      </ArchitecturalDrawer>
 
       <SplitConfirmDialog
         open={Boolean(pendingRemoval)}

@@ -6,10 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
-  BellDot,
   CheckCheck,
-  Inbox,
-  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -17,7 +14,7 @@ import type {
   NotificationFilter,
 } from "@/modules/platform-ops/notifications.service";
 import { Button } from "@/shared/ui/button";
-import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 const FILTERS: readonly { id: NotificationFilter; label: string }[] = [
@@ -146,11 +143,14 @@ export function MerchantNotificationsView({
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
               General · Notificaciones (#029)
             </span>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Centro de Notificaciones
+            <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Centro de{" "}
+              <span className="font-editorial italic font-normal text-[#D8E2E6]">
+                Señales Operativas
+              </span>
             </h1>
             <p className="text-[13px] text-[#98A2A6] max-w-xl">
-              Señales operativas de pedidos, inventario, seguridad y estado de cuenta para este comercio.
+              Bitácora accionable de pedidos, umbrales de inventario, seguridad y estado de cuenta para este comercio.
             </p>
           </div>
 
@@ -164,72 +164,71 @@ export function MerchantNotificationsView({
           </Button>
         </div>
       }
-      kpiCards={
-        <>
-          <SplitKpiCard
-            label="Total Registros"
-            value={String(items.length)}
-            deltaText="Historial reciente"
-            icon={<Inbox className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[4, 6, 5, 7, 8, Math.max(items.length, 4)]}
-          />
-          <SplitKpiCard
-            label="Sin Leer"
-            value={String(unreadCount)}
-            deltaText={unreadCount > 0 ? "Pendientes de revisión" : "Bandeja al día"}
-            trend={unreadCount > 0 ? "negative" : "positive"}
-            icon={<BellDot className="size-5 stroke-[1.75]" />}
-            iconTone="coral"
-            sparkline={unreadCount > 0 ? [5, 4, 6, 4, 3, unreadCount] : [2, 1, 1, 0, 0]}
-          />
-          <SplitKpiCard
-            label="Alertas Inventario"
-            value={String(inventoryAlertsCount)}
-            deltaText="Eventos de stock"
-            icon={<Bell className="size-5 stroke-[1.75]" />}
-            iconTone="peach"
-            sparkline={[1, 2, 1, 2, Math.max(1, inventoryAlertsCount)]}
-          />
-          <SplitKpiCard
-            label="Atendidas"
-            value={String(readCount)}
-            deltaText="Confirmadas por el equipo"
-            icon={<ShieldCheck className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[2, 3, 4, 5, Math.max(readCount, 2)]}
-          />
-        </>
+      overlapContent={
+        <div className="split-card-floating p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filtro de notificaciones"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] p-1 w-fit"
+          >
+            {FILTERS.map((f) => {
+              const active = filter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setFilter(f.id)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-[12px] transition-colors cursor-pointer",
+                    active
+                      ? "bg-[var(--bg-header)] text-white font-semibold"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                  )}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 text-[12px] text-[var(--text-secondary)] tabular-nums">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={cn(
+                  "size-2 rounded-full",
+                  unreadCount > 0 ? "bg-[var(--accent-coral)]" : "bg-[var(--accent-teal)]",
+                )}
+              />
+              <strong className="font-mono-tech text-[var(--text-primary)]">
+                {unreadCount}
+              </strong>{" "}
+              sin leer
+            </span>
+            <span aria-hidden="true" className="text-[var(--border-strong)]">
+              ·
+            </span>
+            <span>
+              <strong className="font-mono-tech text-[var(--text-primary)]">
+                {inventoryAlertsCount}
+              </strong>{" "}
+              alertas stock
+            </span>
+            <span aria-hidden="true" className="text-[var(--border-strong)]">
+              ·
+            </span>
+            <span>
+              <strong className="font-mono-tech text-[var(--text-primary)]">
+                {readCount}
+              </strong>{" "}
+              atendidas
+            </span>
+          </div>
+        </div>
       }
     >
       <div className="flex flex-col gap-5">
-        {/* Filter Pill Strip */}
-        <div
-          role="tablist"
-          aria-label="Filtro de notificaciones"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-1.5 w-fit"
-        >
-          {FILTERS.map((f) => {
-            const active = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setFilter(f.id)}
-                className={cn(
-                  "rounded-full px-3.5 py-1.5 text-[12px] transition-colors cursor-pointer",
-                  active
-                    ? "bg-[var(--bg-header)] text-white font-semibold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-                )}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
 
         {/* Notifications Card List */}
         <section className="split-card overflow-hidden">

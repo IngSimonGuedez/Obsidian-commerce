@@ -4,13 +4,9 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  Boxes,
   History,
-  PackageCheck,
-  PackageX,
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -27,11 +23,11 @@ import {
   HairlineInput,
   HairlineSelect,
 } from "@/shared/ui/form-controls";
-import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 const FILTER_OPTIONS: readonly { id: InventoryStockFilter; label: string }[] = [
-  { id: "ALL", label: "Todo el inventario" },
+  { id: "ALL", label: "Todo el almacén" },
   { id: "LOW_STOCK", label: "Bajo stock" },
   { id: "OUT_OF_STOCK", label: "Agotados" },
 ];
@@ -59,7 +55,9 @@ export interface InventoryKardexViewProps {
 }
 
 /**
- * `#037` Split Enterprise Transactional Inventory & Immutable Kardex Workbench
+ * `#037` Warehouse Health Diagnostic Console & Immutable Kardex Tape:
+ * - Distinct silhouette: Full-width Interactive Warehouse Diagnostic Slab overlapping the dark seam
+ *   with a 3-segment proportional Stock Health Bar (Healthy Teal / Low Stock Amber / Depleted Coral).
  */
 export function InventoryKardexView({
   storeSlug,
@@ -105,6 +103,15 @@ export function InventoryKardexView({
       );
     });
   }, [items, filter, query]);
+
+  const healthyCount = Math.max(
+    0,
+    summary.totalSkus - summary.lowStockCount - summary.outOfStockCount,
+  );
+  const denom = Math.max(1, summary.totalSkus);
+  const healthyPct = Math.round((healthyCount / denom) * 100);
+  const lowPct = Math.round((summary.lowStockCount / denom) * 100);
+  const outPct = Math.max(0, 100 - healthyPct - lowPct);
 
   const formatTimestamp = (raw: Date | string) => {
     const dt = raw instanceof Date ? raw : new Date(raw);
@@ -205,80 +212,105 @@ export function InventoryKardexView({
   return (
     <SplitPageFrame
       headerContent={
-        <div className="flex flex-col gap-2">
-          <Link
-            href={`/stores/${storeSlug}/products`}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>Volver a Productos</span>
-          </Link>
-          <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-            Inventario y Kardex Inmutable
-          </h1>
-          <p className="text-[13px] text-[#98A2A6] max-w-2xl">
-            Controla existencias por SKU con trazabilidad transaccional de cada reposición, merma, devolución o ajuste manual.
-          </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2">
+            <Link
+              href={`/stores/${storeSlug}/products`}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
+            >
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              <span>Volver a Productos</span>
+            </Link>
+            <h1 className="text-[30px] sm:text-[38px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Almacén y{" "}
+              <span className="font-editorial italic font-normal text-[#67D5EE]">
+                Kardex inmutable
+              </span>
+            </h1>
+            <p className="text-[13.5px] text-[#98A2A6] max-w-2xl">
+              Trazabilidad transaccional por SKU con bloqueo matemático contra stock negativo y auditoría perpetua.
+            </p>
+          </div>
         </div>
       }
-      kpiCards={
-        <>
-          <SplitKpiCard
-            label="SKUs Activos"
-            value={String(summary.totalSkus)}
-            deltaText="Bajo monitoreo Kardex"
-            icon={<Boxes className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[12, 14, 15, 18, 20, Math.max(summary.totalSkus, 22)]}
-          />
-          <SplitKpiCard
-            label="Unidades Totales"
-            value={String(summary.totalUnits)}
-            deltaText="Existencias físicas"
-            icon={<PackageCheck className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[100, 140, 130, 175, 210, Math.max(summary.totalUnits, 220)]}
-          />
-          <SplitKpiCard
-            label="Bajo Stock"
-            value={String(summary.lowStockCount)}
-            deltaText={
-              summary.lowStockCount > 0 ? "Requieren reposición" : "Nivel óptimo"
-            }
-            trend={summary.lowStockCount > 0 ? "negative" : "positive"}
-            icon={<AlertTriangle className="size-5 stroke-[1.75]" />}
-            iconTone="peach"
-            sparkline={
-              summary.lowStockCount > 0
-                ? [5, 4, 6, 5, 4, 3]
-                : [2, 2, 1, 1, 0, 0]
-            }
-          />
-          <SplitKpiCard
-            label="Agotados"
-            value={String(summary.outOfStockCount)}
-            deltaText={
-              summary.outOfStockCount > 0 ? "Sin disponibilidad" : "Sin quiebres"
-            }
-            trend={summary.outOfStockCount > 0 ? "negative" : "positive"}
-            icon={<PackageX className="size-5 stroke-[1.75]" />}
-            iconTone="coral"
-            sparkline={
-              summary.outOfStockCount > 0
-                ? [3, 2, 3, 2, 2, 1]
-                : [1, 1, 0, 0, 0, 0]
-            }
-          />
-        </>
+      overlapContent={
+        <div className="split-card-floating p-6 flex flex-col gap-5">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-wrap items-baseline gap-8">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+                  Unidades Físicas Totales
+                </p>
+                <p className="mt-1 text-[34px] font-bold leading-none tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
+                  {summary.totalUnits}{" "}
+                  <span className="text-[14px] font-medium text-[var(--text-secondary)]">
+                    en {summary.totalSkus} SKUs
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <button
+                type="button"
+                onClick={() => setFilter("ALL")}
+                className="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)] cursor-pointer hover:underline"
+              >
+                <span className="size-2.5 rounded-full bg-[var(--accent-teal)]" />
+                <span>Óptimo ({healthyCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter("LOW_STOCK")}
+                className="inline-flex items-center gap-2 font-semibold text-[var(--accent-peach-text)] cursor-pointer hover:underline"
+              >
+                <span className="size-2.5 rounded-full bg-[#E5993C]" />
+                <span>Bajo stock ({summary.lowStockCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilter("OUT_OF_STOCK")}
+                className="inline-flex items-center gap-2 font-semibold text-[var(--accent-coral-text)] cursor-pointer hover:underline"
+              >
+                <span className="size-2.5 rounded-full bg-[var(--accent-coral)]" />
+                <span>Agotados ({summary.outOfStockCount})</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3-Segment Proportional Warehouse Health Bar */}
+          <div
+            className="flex h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)] gap-0.5"
+            aria-label="Distribución de salud del inventario"
+          >
+            {healthyPct > 0 ? (
+              <div
+                className="h-full bg-[var(--accent-teal)] transition-all duration-300"
+                style={{ width: `${healthyPct}%` }}
+              />
+            ) : null}
+            {lowPct > 0 ? (
+              <div
+                className="h-full bg-[#E5993C] transition-all duration-300"
+                style={{ width: `${lowPct}%` }}
+              />
+            ) : null}
+            {outPct > 0 ? (
+              <div
+                className="h-full bg-[var(--accent-coral)] transition-all duration-300"
+                style={{ width: `${outPct}%` }}
+              />
+            ) : null}
+          </div>
+        </div>
       }
     >
       <div className="flex flex-col gap-6">
-        {/* Filter Pills + Search Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div
             role="tablist"
             aria-label="Filtrar existencias"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] p-1"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] p-1"
           >
             {FILTER_OPTIONS.map((opt) => {
               const active = filter === opt.id;
@@ -290,7 +322,7 @@ export function InventoryKardexView({
                   aria-selected={active}
                   onClick={() => setFilter(opt.id)}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-[12px] transition-colors cursor-pointer",
+                    "rounded-full px-4 py-1.5 text-[12px] transition-colors cursor-pointer",
                     active
                       ? "bg-[var(--bg-header)] text-white font-semibold"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
@@ -312,96 +344,132 @@ export function InventoryKardexView({
               aria-label="Buscar SKU en inventario"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar SKU o producto…"
+              placeholder="Filtrar por SKU o pieza…"
               className="h-10 w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] pl-10 pr-4 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-teal)] focus:outline-none"
             />
           </div>
         </div>
 
-        {/* Stock Ledger + Recent Kardex Activity */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
           <div className="split-card xl:col-span-8 overflow-hidden">
             {filteredItems.length === 0 ? (
-              <div className="p-10 text-center">
+              <div className="p-12 text-center">
                 <p className="text-[15px] font-bold text-[var(--text-primary)]">
                   Sin SKUs en este filtro
                 </p>
                 <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  Cuando registres productos en el catálogo aparecerán aquí para ajustar stock y auditar su Kardex.
+                  Cambia el filtro activo para inspeccionar el resto del inventario.
                 </p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
                   <thead>
-                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
                       <th className="py-3.5 px-4">SKU</th>
                       <th className="py-3.5 px-4">Pieza / Variante</th>
-                      <th className="py-3.5 px-4">Existencias</th>
+                      <th className="py-3.5 px-4">Nivel vs Umbral</th>
                       <th className="py-3.5 px-4">Estado</th>
                       <th className="py-3.5 px-4 text-right">Kardex</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-color)]">
-                    {filteredItems.map((item) => (
-                      <tr
-                        key={item.variantId}
-                        className="hover:bg-[var(--bg-subtle)]/65 transition-colors"
-                      >
-                        <td className="py-3.5 px-4 font-mono-tech text-[12px] font-semibold text-[var(--text-primary)]">
-                          {item.sku}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <p className="font-semibold text-[var(--text-primary)]">
-                            {item.productTitle}
-                          </p>
-                          <p className="text-[11px] text-[var(--text-secondary)]">
-                            {item.variantTitle} · {item.formattedPrice}
-                          </p>
-                        </td>
-                        <td className="py-3.5 px-4 text-[15px] font-bold tabular-nums text-[var(--text-primary)]">
-                          {item.trackInventory ? item.stockOnHand : "∞"}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {item.isOutOfStock ? (
-                            <span className="inline-flex rounded-full bg-[var(--accent-coral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-coral-text)]">
-                              Agotado
-                            </span>
-                          ) : item.isLowStock ? (
-                            <span className="inline-flex rounded-full bg-[var(--accent-peach-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-peach-text)]">
-                              Bajo ({`<=${item.lowStockThreshold}`})
-                            </span>
-                          ) : (
-                            <span className="inline-flex rounded-full bg-[var(--accent-teal-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-teal-text)]">
-                              Disponible
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <Button
-                            variant="teal-soft"
-                            size="sm"
-                            onClick={() => void openVariantDrawer(item)}
-                          >
-                            <span>Ajustar stock</span>
-                            <ArrowRight className="size-3.5" aria-hidden="true" />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
+                    {filteredItems.map((item) => {
+                      const gaugePct = item.trackInventory
+                        ? Math.min(
+                            100,
+                            Math.round(
+                              (item.stockOnHand /
+                                Math.max(item.lowStockThreshold * 4, 20)) *
+                                100,
+                            ),
+                          )
+                        : 100;
+
+                      return (
+                        <tr
+                          key={item.variantId}
+                          className="hover:bg-[var(--bg-subtle)]/70 transition-colors"
+                        >
+                          <td className="py-3.5 px-4 font-mono-tech text-[12px] font-bold text-[var(--text-primary)]">
+                            {item.sku}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <p className="font-semibold text-[var(--text-primary)]">
+                              {item.productTitle}
+                            </p>
+                            <p className="text-[11px] text-[var(--text-secondary)]">
+                              {item.variantTitle} · {item.formattedPrice}
+                            </p>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex flex-col gap-1.5 w-28">
+                              <span className="text-[14px] font-bold tabular-nums text-[var(--text-primary)]">
+                                {item.trackInventory ? `${item.stockOnHand} uds.` : "∞"}
+                              </span>
+                              <div className="h-1.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                                <div
+                                  className={cn(
+                                    "h-full rounded-full",
+                                    item.isOutOfStock
+                                      ? "bg-[var(--accent-coral)]"
+                                      : item.isLowStock
+                                        ? "bg-[#E5993C]"
+                                        : "bg-[var(--accent-teal)]",
+                                  )}
+                                  style={{
+                                    width: `${Math.max(gaugePct, item.isOutOfStock ? 100 : 12)}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            {item.isOutOfStock ? (
+                              <span className="inline-flex rounded-full bg-[var(--accent-coral-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-coral-text)]">
+                                Agotado
+                              </span>
+                            ) : item.isLowStock ? (
+                              <span className="inline-flex rounded-full bg-[var(--accent-peach-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-peach-text)]">
+                                Bajo ({`<=${item.lowStockThreshold}`})
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full bg-[var(--accent-teal-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-teal-text)]">
+                                Disponible
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <Button
+                              variant="teal-soft"
+                              size="sm"
+                              onClick={() => void openVariantDrawer(item)}
+                            >
+                              <span>Ajustar stock</span>
+                              <ArrowRight className="size-3.5" aria-hidden="true" />
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
           </div>
 
-          {/* Right 4-Col Recent Kardex Thread */}
+          {/* Right 4-Col Immutable Kardex Audit Tape */}
           <aside className="split-card xl:col-span-4 p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3.5">
-              <h2 className="text-[15px] font-bold text-[var(--text-primary)]">
-                Últimos movimientos
-              </h2>
-              <History className="size-4 text-[var(--text-muted)]" aria-hidden="true" />
+              <div>
+                <h2 className="text-[15px] font-bold text-[var(--text-primary)]">
+                  Cinta de Auditoría Kardex
+                </h2>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  Últimas mutaciones verificadas
+                </p>
+              </div>
+              <History className="size-4 text-[var(--accent-teal)]" aria-hidden="true" />
             </div>
 
             {recentMovements.length === 0 ? (
@@ -409,41 +477,35 @@ export function InventoryKardexView({
                 Todavía no se registran movimientos en el Kardex de la tienda.
               </p>
             ) : (
-              <ol className="flex flex-col gap-4 border-l border-[var(--border-color)] pl-4">
+              <ol className="flex flex-col gap-3">
                 {recentMovements.slice(0, 8).map((m) => (
-                  <li key={m.id} className="relative flex flex-col gap-0.5">
+                  <li
+                    key={m.id}
+                    className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)]/60 p-3 flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono-tech text-[12px] font-bold text-[var(--text-primary)] truncate">
+                        {m.sku}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                        {REASON_LABELS[m.reason]} · {m.previousStock} → {m.newStock}
+                      </p>
+                      <p className="mt-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                        {formatTimestamp(m.createdAt)}
+                      </p>
+                    </div>
                     <span
                       className={cn(
-                        "absolute -left-[20.5px] top-1.5 size-2 rounded-full",
+                        "shrink-0 rounded-full px-2.5 py-0.5 font-mono-tech text-[11px] font-bold tabular-nums",
                         m.deltaQuantity >= 0
-                          ? "bg-[var(--accent-teal)]"
-                          : "bg-[var(--accent-coral)]",
+                          ? "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]"
+                          : "bg-[var(--accent-coral-soft)] text-[var(--accent-coral-text)]",
                       )}
-                      aria-hidden="true"
-                    />
-                    <div className="flex items-baseline justify-between gap-2 text-[12px]">
-                      <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
-                        {m.sku}
-                      </span>
-                      <span
-                        className={cn(
-                          "font-mono-tech font-bold tabular-nums",
-                          m.deltaQuantity >= 0
-                            ? "text-[var(--accent-teal-text)]"
-                            : "text-[var(--accent-coral-text)]",
-                        )}
-                      >
-                        {m.deltaQuantity >= 0
-                          ? `+${m.deltaQuantity}`
-                          : m.deltaQuantity}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[var(--text-secondary)]">
-                      {REASON_LABELS[m.reason]} · {m.previousStock} → {m.newStock} uds.
-                    </p>
-                    <p className="font-mono-tech text-[10px] text-[var(--text-muted)]">
-                      {formatTimestamp(m.createdAt)}
-                    </p>
+                    >
+                      {m.deltaQuantity >= 0
+                        ? `+${m.deltaQuantity}`
+                        : m.deltaQuantity}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -502,7 +564,6 @@ export function InventoryKardexView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <HairlineField
-                  index="01"
                   label={adjustMode === "DELTA" ? "Cantidad (+/-)" : "Nuevo total"}
                   htmlFor="inv-qty"
                 >
@@ -516,7 +577,7 @@ export function InventoryKardexView({
                   />
                 </HairlineField>
 
-                <HairlineField index="02" label="Motivo" htmlFor="inv-reason">
+                <HairlineField label="Motivo" htmlFor="inv-reason">
                   <HairlineSelect
                     id="inv-reason"
                     value={adjustReason}
@@ -538,7 +599,7 @@ export function InventoryKardexView({
                 </HairlineField>
               </div>
 
-              <HairlineField index="03" label="Nota de auditoría" htmlFor="inv-note">
+              <HairlineField label="Nota de auditoría" htmlFor="inv-note">
                 <HairlineInput
                   id="inv-note"
                   value={adjustNote}
@@ -554,7 +615,6 @@ export function InventoryKardexView({
               </Button>
             </form>
 
-            {/* Variant Kardex Timeline */}
             <div className="border-t border-[var(--border-color)] pt-5 flex flex-col gap-3.5">
               <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
                 Historial inmutable de {selectedVariant.sku}

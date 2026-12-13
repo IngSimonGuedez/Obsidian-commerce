@@ -5,11 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowUpRight,
   CornerDownRight,
-  Folder,
-  FolderTree,
-  Layers,
-  Package,
   Pencil,
   Plus,
   Trash2,
@@ -25,7 +22,7 @@ import {
   HairlineTextarea,
 } from "@/shared/ui/form-controls";
 import { SplitConfirmDialog } from "@/shared/ui/split-confirm-dialog";
-import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 
 export interface CategoriesHierarchyViewProps {
   storeSlug: string;
@@ -33,13 +30,17 @@ export interface CategoriesHierarchyViewProps {
   initialCategories: readonly CatalogCategoryItem[];
 }
 
-interface TreeRow {
-  item: CatalogCategoryItem;
-  depth: number;
+interface RootCollectionGroup {
+  root: CatalogCategoryItem;
+  children: CatalogCategoryItem[];
+  totalProducts: number;
 }
 
 /**
- * `#034` Split Enterprise Hierarchical Category Architecture
+ * `#034` Art-Directed Visual Collection Architecture:
+ * - Distinct editorial composition (no 4 generic KPI boxes!):
+ *   Renders Root Collections as sculpted editorial cards with `Instrument Serif` numerals,
+ *   proportional catalog density bars, direct Storefront collection links, and nested sub-collections.
  */
 export function CategoriesHierarchyView({
   storeSlug,
@@ -60,45 +61,49 @@ export function CategoriesHierarchyView({
   const [pendingDelete, setPendingDelete] =
     useState<CatalogCategoryItem | null>(null);
 
-  const orderedTree = useMemo<TreeRow[]>(() => {
-    const byParent = new Map<string | null, CatalogCategoryItem[]>();
-    for (const cat of categories) {
-      const bucket = byParent.get(cat.parentId ?? null) ?? [];
-      bucket.push(cat);
-      byParent.set(cat.parentId ?? null, bucket);
-    }
-
-    const result: TreeRow[] = [];
-    const visited = new Set<string>();
-    const visit = (parent: string | null, depth: number) => {
-      const children = (byParent.get(parent) ?? []).sort(
-        (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
-      );
-      for (const child of children) {
-        if (visited.has(child.id)) continue;
-        visited.add(child.id);
-        result.push({ item: child, depth });
-        visit(child.id, Math.min(depth + 1, 4));
-      }
-    };
-    visit(null, 0);
+  const collectionGroups = useMemo<RootCollectionGroup[]>(() => {
+    const byId = new Map(categories.map((c) => [c.id, c]));
+    const childrenByParent = new Map<string, CatalogCategoryItem[]>();
 
     for (const cat of categories) {
-      if (!visited.has(cat.id)) {
-        result.push({ item: cat, depth: 0 });
+      if (cat.parentId && byId.has(cat.parentId)) {
+        const list = childrenByParent.get(cat.parentId) ?? [];
+        list.push(cat);
+        childrenByParent.set(cat.parentId, list);
       }
     }
-    return result;
+
+    const roots = categories
+      .filter((c) => !c.parentId || !byId.has(c.parentId))
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
+    return roots.map((root) => {
+      const descendants: CatalogCategoryItem[] = [];
+      const visited = new Set<string>([root.id]);
+      const collect = (pid: string) => {
+        const kids = (childrenByParent.get(pid) ?? []).sort(
+          (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+        );
+        for (const k of kids) {
+          if (visited.has(k.id)) continue;
+          visited.add(k.id);
+          descendants.push(k);
+          collect(k.id);
+        }
+      };
+      collect(root.id);
+
+      const totalProducts =
+        root.productCount +
+        descendants.reduce((sum, d) => sum + d.productCount, 0);
+
+      return { root, children: descendants, totalProducts };
+    });
   }, [categories]);
 
-  const rootCount = useMemo(
-    () => categories.filter((c) => !c.parentId).length,
-    [categories],
-  );
-  const childCount = categories.length - rootCount;
-  const assignedProductsCount = useMemo(
-    () => categories.reduce((acc, c) => acc + c.productCount, 0),
-    [categories],
+  const maxGroupProducts = useMemo(
+    () => Math.max(1, ...collectionGroups.map((g) => g.totalProducts)),
+    [collectionGroups],
   );
 
   const resetForm = () => {
@@ -198,67 +203,54 @@ export function CategoriesHierarchyView({
   return (
     <SplitPageFrame
       headerContent={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2">
             <Link
               href={`/stores/${storeSlug}/products`}
               className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
-              <span>Volver a Productos</span>
+              <span>Volver al catálogo</span>
             </Link>
-            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
-              Arquitectura de Categorías
+            <h1 className="text-[30px] sm:text-[38px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Arquitectura de{" "}
+              <span className="font-editorial italic font-normal text-[#67D5EE]">
+                colecciones
+              </span>
             </h1>
-            <p className="text-[13px] text-[#98A2A6] max-w-xl">
-              Organiza colecciones padre e hijo con slugs únicos por tienda para SEO y navegación del escaparate.
+            <p className="text-[13.5px] text-[#98A2A6] max-w-xl">
+              Diseña la taxonomía editorial de tu tienda con rutas SEO limpias y validación automática contra ciclos jerárquicos.
             </p>
+          </div>
+
+          <div className="flex items-center gap-6 text-right">
+            <div>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                Colecciones
+              </p>
+              <p className="text-[28px] font-bold text-white tabular-nums leading-none mt-1">
+                {categories.length}
+              </p>
+            </div>
+            <div className="h-9 w-px bg-white/10" aria-hidden="true" />
+            <div>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                Raíces
+              </p>
+              <p className="text-[28px] font-bold text-[#67D5EE] tabular-nums leading-none mt-1">
+                {collectionGroups.length}
+              </p>
+            </div>
           </div>
         </div>
       }
-      kpiCards={
-        <>
-          <SplitKpiCard
-            label="Total Categorías"
-            value={String(categories.length)}
-            deltaText="Estructura activa"
-            icon={<FolderTree className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[2, 3, 4, 4, 5, Math.max(categories.length, 6)]}
-          />
-          <SplitKpiCard
-            label="Raíces Principales"
-            value={String(rootCount)}
-            deltaText="Primer nivel de menú"
-            icon={<Folder className="size-5 stroke-[1.75]" />}
-            iconTone="peach"
-            sparkline={[2, 2, 3, 3, 4, Math.max(rootCount, 4)]}
-          />
-          <SplitKpiCard
-            label="Subcategorías"
-            value={String(childCount)}
-            deltaText="Jerarquía anidada"
-            icon={<Layers className="size-5 stroke-[1.75]" />}
-            iconTone="teal"
-            sparkline={[1, 1, 2, 2, 2, Math.max(childCount, 2)]}
-          />
-          <SplitKpiCard
-            label="Piezas Asignadas"
-            value={String(assignedProductsCount)}
-            deltaText="Clasificadas en catálogo"
-            icon={<Package className="size-5 stroke-[1.75]" />}
-            iconTone="coral"
-            sparkline={[4, 8, 12, 15, 18, Math.max(assignedProductsCount, 20)]}
-          />
-        </>
-      }
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* Left 5-Column White Composer Card */}
-        <section className="split-card lg:col-span-5 p-6 sm:p-7 flex flex-col gap-6">
+        {/* Left 5-Column Sticky Composer */}
+        <section className="split-card lg:col-span-5 p-6 sm:p-7 flex flex-col gap-6 lg:sticky lg:top-24">
           <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
             <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
-              {editingId ? "Editar categoría" : "Nueva categoría"}
+              {editingId ? "Editar colección" : "Fundar nueva colección"}
             </h2>
             {editingId ? (
               <button
@@ -266,13 +258,13 @@ export function CategoriesHierarchyView({
                 onClick={resetForm}
                 className="text-[12px] font-semibold text-[var(--accent-coral-text)] hover:underline cursor-pointer"
               >
-                Cancelar edición
+                Cancelar
               </button>
             ) : null}
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <HairlineField index="01" label="Nombre de categoría" htmlFor="cat-name">
+            <HairlineField label="Nombre de categoría" htmlFor="cat-name">
               <HairlineInput
                 id="cat-name"
                 required
@@ -284,7 +276,7 @@ export function CategoriesHierarchyView({
             </HairlineField>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <HairlineField index="02" label="Slug SEO" htmlFor="cat-slug">
+              <HairlineField label="Slug SEO" htmlFor="cat-slug">
                 <HairlineInput
                   id="cat-slug"
                   disabled={!canEdit}
@@ -295,7 +287,7 @@ export function CategoriesHierarchyView({
                 />
               </HairlineField>
 
-              <HairlineField index="03" label="Orden" htmlFor="cat-sort">
+              <HairlineField label="Prioridad / Orden" htmlFor="cat-sort">
                 <HairlineInput
                   id="cat-sort"
                   type="number"
@@ -308,14 +300,14 @@ export function CategoriesHierarchyView({
               </HairlineField>
             </div>
 
-            <HairlineField index="04" label="Categoría padre (opcional)" htmlFor="cat-parent">
+            <HairlineField label="Categoría padre (opcional)" htmlFor="cat-parent">
               <HairlineSelect
                 id="cat-parent"
                 disabled={!canEdit}
                 value={parentId}
                 onChange={(e) => setParentId(e.target.value)}
                 options={[
-                  { value: "", label: "Raíz principal (sin padre)" },
+                  { value: "", label: "Raíz principal (primer nivel)" },
                   ...categories
                     .filter((c) => c.id !== editingId)
                     .map((c) => ({
@@ -326,14 +318,14 @@ export function CategoriesHierarchyView({
               />
             </HairlineField>
 
-            <HairlineField index="05" label="Descripción" htmlFor="cat-desc">
+            <HairlineField label="Manifiesto de la colección" htmlFor="cat-desc">
               <HairlineTextarea
                 id="cat-desc"
                 disabled={!canEdit}
                 maxLength={500}
                 value={description}
                 onChange={setDescription}
-                placeholder="Descripción breve visible en encabezados de colección."
+                placeholder="Nota curatorial visible en el encabezado público de la colección."
               />
             </HairlineField>
 
@@ -360,85 +352,148 @@ export function CategoriesHierarchyView({
           </form>
         </section>
 
-        {/* Right 7-Column Indented Hierarchy Tree Card */}
-        <section className="split-card lg:col-span-7 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-subtle)] px-6 py-4">
-            <h2 className="text-[14px] font-bold text-[var(--text-primary)]">
-              Árbol jerárquico ({orderedTree.length})
-            </h2>
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-              Protección anti-ciclos activa
-            </span>
-          </div>
-
-          {orderedTree.length === 0 ? (
-            <div className="p-10 text-center">
-              <p className="text-[15px] font-bold text-[var(--text-primary)]">
-                Sin categorías registradas aún
+        {/* Right 7-Column Sculpted Editorial Collection Cards */}
+        <section className="lg:col-span-7 flex flex-col gap-4">
+          {collectionGroups.length === 0 ? (
+            <div className="split-card p-12 text-center">
+              <p className="text-[16px] font-bold text-[var(--text-primary)]">
+                Sin colecciones registradas aún
               </p>
               <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                Crea colecciones raíz o subcategorías para organizar el catálogo y estructurar los menús del escaparate.
+                Crea colecciones raíz o subcategorías en el panel izquierdo para organizar tu escaparate.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--border-color)]">
-              {orderedTree.map(({ item, depth }, idx) => (
-                <div
-                  key={item.id}
-                  style={{ paddingLeft: `${depth * 24 + 20}px` }}
-                  className="flex flex-wrap items-center justify-between gap-4 py-4 pr-5 hover:bg-[var(--bg-subtle)]/65 transition-colors"
+            collectionGroups.map(({ root, children, totalProducts }, idx) => {
+              const barPct = Math.max(
+                8,
+                Math.round((totalProducts / maxGroupProducts) * 100),
+              );
+
+              return (
+                <article
+                  key={root.id}
+                  className="split-card overflow-hidden transition-colors hover:border-[var(--border-strong)]"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {depth > 0 ? (
-                      <CornerDownRight
-                        className="size-4 shrink-0 text-[var(--accent-teal)]"
-                        aria-hidden="true"
+                  <div className="p-6 flex flex-col gap-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0">
+                        <span className="font-editorial italic text-[34px] leading-none text-[var(--accent-teal)] select-none">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <h3 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                              {root.name}
+                            </h3>
+                            <Link
+                              href={`/s/${storeSlug}/categories/${root.slug}`}
+                              target="_blank"
+                              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent-teal-text)]"
+                            >
+                              <span>/{root.slug}</span>
+                              <ArrowUpRight className="size-3" aria-hidden="true" />
+                            </Link>
+                          </div>
+                          {root.description ? (
+                            <p className="mt-1 text-[12.5px] text-[var(--text-secondary)] line-clamp-2">
+                              {root.description}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-[var(--accent-teal-soft)] px-3 py-1 text-[11.5px] font-bold text-[var(--accent-teal-text)] tabular-nums">
+                          {root.productCount}{" "}
+                          {root.productCount === 1 ? "pieza" : "piezas"}
+                        </span>
+
+                        {canEdit ? (
+                          <>
+                            <button
+                              type="button"
+                              aria-label={`Editar categoría ${root.name}`}
+                              onClick={() => startEdit(root)}
+                              className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors cursor-pointer"
+                            >
+                              <Pencil className="size-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Eliminar categoría ${root.name}`}
+                              onClick={() => setPendingDelete(root)}
+                              className="flex size-8 items-center justify-center rounded-lg border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/70 text-[var(--accent-coral-text)] hover:bg-[var(--accent-coral-soft)] transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Visual Density Meter */}
+                    <div className="h-1.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[var(--accent-teal)] transition-all duration-300"
+                        style={{ width: `${barPct}%` }}
                       />
-                    ) : (
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-teal-soft)] font-mono-tech text-[11px] font-bold text-[var(--accent-teal-text)] tabular-nums">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
-                        {item.name}
-                      </p>
-                      <p className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
-                        /{item.slug}
-                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <span className="rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums">
-                      {item.productCount}{" "}
-                      {item.productCount === 1 ? "producto" : "productos"}
-                    </span>
+                  {/* Nested Sub-Collections */}
+                  {children.length > 0 ? (
+                    <div className="border-t border-[var(--border-color)] bg-[var(--bg-subtle)]/65 divide-y divide-[var(--border-color)]">
+                      {children.map((sub) => (
+                        <div
+                          key={sub.id}
+                          className="flex items-center justify-between gap-4 px-6 py-3 pl-12"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <CornerDownRight
+                              className="size-3.5 shrink-0 text-[var(--accent-teal)]"
+                              aria-hidden="true"
+                            />
+                            <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
+                              {sub.name}
+                            </span>
+                            <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                              /{sub.slug}
+                            </span>
+                          </div>
 
-                    {canEdit ? (
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Editar categoría ${item.name}`}
-                          onClick={() => startEdit(item)}
-                          className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors cursor-pointer"
-                        >
-                          <Pencil className="size-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Eliminar categoría ${item.name}`}
-                          onClick={() => setPendingDelete(item)}
-                          className="flex size-8 items-center justify-center rounded-lg border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/70 text-[var(--accent-coral-text)] hover:bg-[var(--accent-coral-soft)] transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="size-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-            </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums">
+                              {sub.productCount} uds.
+                            </span>
+                            {canEdit ? (
+                              <>
+                                <button
+                                  type="button"
+                                  aria-label={`Editar categoría ${sub.name}`}
+                                  onClick={() => startEdit(sub)}
+                                  className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--accent-teal)] cursor-pointer"
+                                >
+                                  <Pencil className="size-3.5" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={`Eliminar categoría ${sub.name}`}
+                                  onClick={() => setPendingDelete(sub)}
+                                  className="p-1.5 text-[var(--accent-coral-text)] hover:opacity-75 cursor-pointer"
+                                >
+                                  <Trash2 className="size-3.5" aria-hidden="true" />
+                                </button>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })
           )}
         </section>
       </div>
