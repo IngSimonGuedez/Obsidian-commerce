@@ -65,7 +65,7 @@ rounded:
 
 ## Layout & Navigation
 
-- **Horizontal Dark Top Navbar (`76px`, `#161A1C`):** `OBSIDIAN` brand mark on left; 5 primary horizontal links (`Dashboard`, `Productos`, `Pedidos`, `Analítica`, `Configuración`) where the active tab sits inside a recessed `#202526` pill with a bottom pointer caret (`▼`); compact `10 Módulos` dropdown revealing all 10 SaaS sections; right utility cluster (`Ctrl + K`, 3-atmosphere switcher, Store selector pill, Notifications bell with coral count badge, Operator avatar menu).
+- **Lateral Dark Sidebar (`248px`, `#161A1C`) + Top Dark Header (`76px`, `#161A1C`):** Permanent left sidebar housing the `OBSIDIAN` brand anchor, all 10 collapsible SaaS modules (with teal `#0787A4` active indicator bar and sub-route links), and compact plan/portfolio footer; paired with a sticky `#161A1C` top command header carrying quick `Ctrl + K` search, Store switcher pill, 3-atmosphere mode switcher, Notifications bell with coral count badge, and Operator avatar menu.
 - **Split Transition Overlap:** Hero dark band displays financial metrics or page title + primary white pill CTA (`+ Nueva pieza`), while 4 white KPI cards (`rounded-[16px]`) overlap the dark-to-white seam (`-mt-14`) with soft `0 2px 12px rgba(20,30,35,0.04)` elevation.
 - **Contextual White Left Rail:** Product catalog uses a `240px` white `Categorías` filter card (solid `#0787A4` active item); Orders and Analytics use a `240px` structured `Filtros` card.
 

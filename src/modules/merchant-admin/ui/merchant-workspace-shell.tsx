@@ -9,9 +9,9 @@ import {
   Bell,
   Box,
   ChevronDown,
+  ChevronRight,
   Compass,
   CreditCard,
-  Grid2x2,
   LayoutGrid,
   LogOut,
   Megaphone,
@@ -82,10 +82,11 @@ function computeInitials(fullName: string): string {
 }
 
 /**
- * Modern Enterprise Split Dark Header App Shell (`/stores/[storeSlug]/*`):
- * - Horizontal `#161A1C` topbar (`76px`) with 5 primary navigation links + active caret notch (`▼`)
- * - Compact origin-aware `10 Módulos` dropdown revealing the complete SaaS hierarchy
- * - Store switcher pill, 3-atmosphere mode switcher, notifications bell, and 0ms `Ctrl + K` palette
+ * Modern Enterprise Split Dashboard Shell (`/stores/[storeSlug]/*`):
+ * - Permanent lateral `#161A1C` Sidebar (`248px`) housing the canonical 10 SaaS modules
+ * - Sticky top `#161A1C` Header (`76px`) with store switcher, `Ctrl + K` search, 3-atmosphere switcher,
+ *   notifications bell, and user profile menu
+ * - Full-bleed `SplitPageFrame` content stage (`#161A1C` hero + overlapping KPIs + `#FFFFFF` workspace)
  */
 export function MerchantWorkspaceShell({
   activeStore,
@@ -100,7 +101,11 @@ export function MerchantWorkspaceShell({
   const { setMode } = useVisualAtmosphere();
   const activeSectionId = resolveActiveSectionId(pathname, activeStore.slug);
 
-  const [modulesOpen, setModulesOpen] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    general: true,
+    catalog: true,
+    settings: activeSectionId === "settings",
+  });
   const [storeMenuOpen, setStoreMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -109,11 +114,14 @@ export function MerchantWorkspaceShell({
   const headerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    setModulesOpen(false);
+    setExpandedSections((prev) => ({
+      ...prev,
+      [activeSectionId]: true,
+    }));
     setStoreMenuOpen(false);
     setProfileMenuOpen(false);
     setMobileOpen(false);
-  }, [pathname]);
+  }, [pathname, activeSectionId]);
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -122,7 +130,6 @@ export function MerchantWorkspaceShell({
         event.target instanceof Node &&
         !headerRef.current.contains(event.target)
       ) {
-        setModulesOpen(false);
         setStoreMenuOpen(false);
         setProfileMenuOpen(false);
       }
@@ -138,7 +145,6 @@ export function MerchantWorkspaceShell({
         setCommandOpen((prev) => !prev);
       } else if (event.key === "Escape") {
         setCommandOpen(false);
-        setModulesOpen(false);
         setStoreMenuOpen(false);
         setProfileMenuOpen(false);
         setMobileOpen(false);
@@ -147,49 +153,6 @@ export function MerchantWorkspaceShell({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-
-  const primaryTopTabs = useMemo(
-    () => [
-      {
-        id: "general",
-        label: "Dashboard",
-        icon: LayoutGrid,
-        href: buildStoreHref(activeStore.slug, ""),
-        live: true,
-      },
-      {
-        id: "catalog",
-        label: "Productos",
-        icon: Box,
-        href: buildStoreHref(activeStore.slug, "/products"),
-        live: true,
-      },
-      {
-        id: "sales",
-        label: "Pedidos",
-        icon: ShoppingBag,
-        href: buildStoreHref(activeStore.slug, "/orders"),
-        live: false,
-        roadmapTag: "Épica 007",
-      },
-      {
-        id: "analytics",
-        label: "Analítica",
-        icon: BarChart2,
-        href: buildStoreHref(activeStore.slug, "/analytics/sales"),
-        live: false,
-        roadmapTag: "Fase 2 · 011",
-      },
-      {
-        id: "settings",
-        label: "Configuración",
-        icon: Settings,
-        href: buildStoreHref(activeStore.slug, "/settings/general"),
-        live: true,
-      },
-    ],
-    [activeStore.slug],
-  );
 
   const commandCommands = useMemo(() => {
     const liveItems = MERCHANT_TEN_SECTIONS.flatMap((section) =>
@@ -248,13 +211,138 @@ export function MerchantWorkspaceShell({
   }, [activeStore.slug, commandQuery, router, setMode]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/auth/login");
-    router.refresh();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/auth/login");
+      router.refresh();
+    } catch {
+      toast.error("Error de red al cerrar sesión.");
+    }
   };
 
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }));
+  };
+
+  const isChildActive = (relativePath: string) => {
+    const full = buildStoreHref(activeStore.slug, relativePath);
+    if (relativePath === "") {
+      return (
+        pathname === full ||
+        pathname === `${full}/` ||
+        pathname === `${full}/dashboard`
+      );
+    }
+    return pathname === full || pathname.startsWith(`${full}/`);
+  };
+
+  const renderSidebarNavigation = (onNavigate?: () => void) => (
+    <nav
+      aria-label="Menú del comerciante de 10 secciones"
+      className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1"
+    >
+      {MERCHANT_TEN_SECTIONS.map((section) => {
+        const Icon = SECTION_ICONS[section.id] ?? LayoutGrid;
+        const sectionActive = activeSectionId === section.id;
+        const isExpanded = Boolean(expandedSections[section.id]);
+
+        if (!section.availableInEpic004) {
+          return (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => {
+                onNavigate?.();
+                toast.message(`${section.label} (${section.code})`, {
+                  description: `Programado en hoja de ruta SDD: ${section.roadmapTag}.`,
+                });
+              }}
+              className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] text-[#7D888C] hover:bg-[var(--bg-header-secondary)]/60 hover:text-[#C8D0D3] transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon className="size-4 shrink-0 stroke-[1.7]" aria-hidden="true" />
+                <span className="truncate font-medium">{section.label}</span>
+              </span>
+              <span className="shrink-0 rounded-md bg-[var(--bg-header-secondary)] px-1.5 py-0.5 font-mono-tech text-[9px] text-[#858E91]">
+                {section.roadmapTag?.replace("Épica ", "E").replace("Fase 2 · ", "F2·")}
+              </span>
+            </button>
+          );
+        }
+
+        return (
+          <div key={section.id} className="flex flex-col gap-0.5">
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              onClick={() => toggleSection(section.id)}
+              className={cn(
+                "relative flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors cursor-pointer",
+                sectionActive
+                  ? "bg-[var(--bg-header-secondary)] text-white font-semibold"
+                  : "text-[#A7B1B5] hover:bg-[var(--bg-header-secondary)]/60 hover:text-white font-medium",
+              )}
+            >
+              {sectionActive ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[var(--accent-teal)]"
+                />
+              ) : null}
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={cn(
+                    "size-4 shrink-0 stroke-[1.8]",
+                    sectionActive ? "text-[#5BD2EC]" : "text-[#858E91]",
+                  )}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{section.label}</span>
+              </span>
+              {isExpanded ? (
+                <ChevronDown className="size-3.5 shrink-0 text-[#858E91]" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="size-3.5 shrink-0 text-[#858E91]" aria-hidden="true" />
+              )}
+            </button>
+
+            {isExpanded ? (
+              <div className="ml-4 pl-3 border-l border-[var(--border-dark)] flex flex-col gap-0.5 py-1">
+                {section.children.map((child) => {
+                  const childActive = isChildActive(child.relativePath);
+                  return (
+                    <Link
+                      key={child.id}
+                      href={buildStoreHref(activeStore.slug, child.relativePath)}
+                      aria-current={childActive ? "page" : undefined}
+                      onClick={() => onNavigate?.()}
+                      className={cn(
+                        "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] transition-colors",
+                        childActive
+                          ? "bg-[#0787A4]/20 text-[#5BD2EC] font-semibold"
+                          : "text-[#98A2A6] hover:bg-[var(--bg-header-secondary)]/70 hover:text-white",
+                      )}
+                    >
+                      <span className="truncate">{child.label}</span>
+                      <span className="font-mono-tech text-[10px] opacity-60">
+                        {child.catalogRef}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </nav>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)]">
+    <div className="min-h-screen flex bg-[var(--bg-main)] text-[var(--text-primary)]">
       <a
         href="#merchant-main-stage"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#171B1D]"
@@ -262,374 +350,269 @@ export function MerchantWorkspaceShell({
         Saltar al contenido principal
       </a>
 
-      {/* Top Horizontal Dark Carbon Command Navbar (#161A1C · 76px) */}
-      <header
-        ref={headerRef}
-        className="sticky top-0 z-30 h-[76px] bg-[var(--bg-header)] text-white border-b border-[var(--border-dark)]"
-      >
-        <div className="mx-auto flex h-full w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-          {/* Left: Brand Identity */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Abrir navegación de tienda"
-              onClick={() => setMobileOpen(true)}
-              className="lg:hidden flex size-9 items-center justify-center rounded-lg border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] text-[#C8D0D3] hover:text-white cursor-pointer"
-            >
-              <Menu className="size-4" aria-hidden="true" />
-            </button>
-
-            <Link
-              href={`/stores/${activeStore.slug}`}
-              className="flex items-center gap-2.5 group"
-            >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-white text-[#161A1C] shadow-xs">
-                <ShoppingBag className="size-4 stroke-[2.2]" aria-hidden="true" />
-              </span>
-              <span
-                className="text-[17px] font-bold tracking-[-0.03em] text-white"
+      {/* Permanent Lateral Dark Carbon Sidebar (Desktop: 248px) */}
+      <aside className="hidden lg:flex w-[248px] shrink-0 flex-col bg-[var(--bg-header)] text-white border-r border-[var(--border-dark)] sticky top-0 h-screen">
+        {/* Brand Anchor aligned 1:1 with Top Header height (76px) */}
+        <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-[var(--border-dark)]">
+          <Link
+            href={`/stores/${activeStore.slug}`}
+            className="flex items-center gap-2.5 group min-w-0"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#161A1C] shadow-xs">
+              <ShoppingBag className="size-4 stroke-[2.2]" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p
+                className="text-[16px] font-bold leading-none tracking-[-0.03em] text-white"
                 translate="no"
               >
                 OBSIDIAN
+              </p>
+              <p className="mt-1 text-[10px] font-medium text-[#858E91] truncate">
+                Panel del Comerciante
+              </p>
+            </div>
+          </Link>
+        </div>
+
+        {/* 10 Canonical Modules Hierarchy */}
+        {renderSidebarNavigation()}
+
+        {/* Sidebar Plan & Portfolio Footer */}
+        <div className="p-3 border-t border-[var(--border-dark)]">
+          <div className="rounded-xl border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] p-3 flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-white">
+                Plan {activeStore.planTier}
               </span>
+              <span className="rounded-full bg-[#0787A4]/25 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#5BD2EC]">
+                {activeStore.defaultCurrencyCode}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#858E91] truncate">
+              {activeStore.name} · {activeStore.countryCode}
+            </p>
+            <Link
+              href="/stores"
+              className="mt-0.5 inline-flex items-center justify-between rounded-lg bg-[var(--bg-header)] px-2.5 py-1.5 text-[11px] font-semibold text-[#C8D0D3] hover:text-white transition-colors"
+            >
+              <span>Portafolio de tiendas</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
+        </div>
+      </aside>
 
-          {/* Center: 5 Primary Horizontal Links + Compact 10-Modules Dropdown */}
-          <div className="hidden lg:flex items-center gap-1.5">
-            <nav aria-label="Navegación principal del comercio" className="flex items-center gap-1">
-              {primaryTopTabs.map((tab) => {
-                const Icon = tab.icon;
-                const active = activeSectionId === tab.id;
-
-                if (!tab.live) {
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() =>
-                        toast.message(tab.label, {
-                          description: `Módulo programado en hoja de ruta SDD (${tab.roadmapTag}).`,
-                        })
-                      }
-                      className="inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium text-[#98A2A6] hover:text-white transition-colors cursor-pointer"
-                    >
-                      <Icon className="size-4 stroke-[1.75]" aria-hidden="true" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={tab.id}
-                    href={tab.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13px] transition-colors",
-                      active
-                        ? "split-nav-active bg-[var(--bg-header-secondary)] text-white font-semibold border border-[var(--border-dark)]"
-                        : "text-[#98A2A6] font-medium hover:text-white",
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "size-4 stroke-[1.8]",
-                        active ? "text-white" : "text-[#8A9498]",
-                      )}
-                      aria-hidden="true"
-                    />
-                    <span>{tab.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Compact 10-Module SaaS Menu Trigger */}
-            <div className="relative ml-1 pl-2 border-l border-[var(--border-dark)]">
+      {/* Right Column: Sticky Top Header + Full-Bleed Split Workspace */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Sticky Top Dark Carbon Command Header (#161A1C · 76px) */}
+        <header
+          ref={headerRef}
+          className="sticky top-0 z-30 h-[76px] bg-[var(--bg-header)] text-white border-b border-[var(--border-dark)]"
+        >
+          <div className="mx-auto flex h-full w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+            {/* Left: Mobile Trigger + Quick Search + Store Switcher */}
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
-                aria-expanded={modulesOpen}
-                aria-label="Abrir los 10 módulos del SaaS"
-                onClick={() => {
-                  setModulesOpen((p) => !p);
-                  setStoreMenuOpen(false);
-                  setProfileMenuOpen(false);
-                }}
-                className={cn(
-                  "inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors cursor-pointer",
-                  modulesOpen
-                    ? "bg-[var(--bg-header-secondary)] text-white"
-                    : "text-[#98A2A6] hover:text-white",
-                )}
+                aria-label="Abrir navegación de tienda"
+                onClick={() => setMobileOpen(true)}
+                className="lg:hidden flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] text-[#C8D0D3] hover:text-white cursor-pointer"
               >
-                <Grid2x2 className="size-4 stroke-[1.75]" aria-hidden="true" />
-                <span>Módulos</span>
-                <ChevronDown
-                  className={cn(
-                    "size-3.5 transition-transform duration-150",
-                    modulesOpen ? "rotate-180" : "",
-                  )}
-                  aria-hidden="true"
-                />
+                <Menu className="size-4" aria-hidden="true" />
               </button>
 
-              {/* Origin-Aware 10-Section SaaS Modules Popover */}
-              <div
-                aria-hidden={!modulesOpen}
-                className={cn(
-                  "absolute left-0 top-[calc(100%+10px)] z-50 w-[560px] origin-top-left rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-soft)] transition-[opacity,transform] duration-150 ease-out",
-                  modulesOpen
-                    ? "opacity-100 scale-100 pointer-events-auto"
-                    : "opacity-0 scale-95 pointer-events-none",
-                )}
+              <Link
+                href={`/stores/${activeStore.slug}`}
+                className="lg:hidden flex items-center gap-2 shrink-0"
               >
-                <div className="mb-3 flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
-                  <span className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
-                    Arquitectura del Comercio (10 Módulos)
-                  </span>
-                  <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                    Plan {activeStore.planTier}
-                  </span>
-                </div>
+                <span className="flex size-7 items-center justify-center rounded-lg bg-white text-[#161A1C]">
+                  <ShoppingBag className="size-3.5 stroke-[2.2]" aria-hidden="true" />
+                </span>
+                <span className="text-[15px] font-bold tracking-[-0.03em] text-white" translate="no">
+                  OBSIDIAN
+                </span>
+              </Link>
 
-                <nav
-                  aria-label="Menú del comerciante de 10 secciones"
-                  className="grid grid-cols-2 gap-2"
+              {/* Quick Command Palette Trigger */}
+              <button
+                type="button"
+                aria-label="Buscador rápido Ctrl + K"
+                onClick={() => setCommandOpen(true)}
+                className="hidden sm:inline-flex h-10 w-[260px] xl:w-[320px] items-center justify-between gap-3 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-4 text-[12px] text-[#98A2A6] hover:border-[#495256] hover:text-white transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <Search className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Buscar en tu tienda…</span>
+                </span>
+                <kbd className="rounded-md bg-[var(--bg-header)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[#C8D0D3] shrink-0">
+                  Ctrl K
+                </kbd>
+              </button>
+
+              {/* Store Switcher Pill */}
+              <div className="relative hidden md:block">
+                <button
+                  type="button"
+                  aria-expanded={storeMenuOpen}
+                  aria-label="Selector rápido de tienda"
+                  onClick={() => {
+                    setStoreMenuOpen((p) => !p);
+                    setProfileMenuOpen(false);
+                  }}
+                  className="inline-flex h-10 max-w-[200px] items-center gap-2 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-3.5 text-[12px] text-white hover:border-[#495256] transition-colors cursor-pointer"
                 >
-                  {MERCHANT_TEN_SECTIONS.map((section) => {
-                    const Icon = SECTION_ICONS[section.id] ?? LayoutGrid;
-                    const active = activeSectionId === section.id;
+                  <Store className="size-3.5 shrink-0 text-[#5BD2EC]" aria-hidden="true" />
+                  <span className="truncate font-medium">{activeStore.name}</span>
+                  <ChevronDown className="size-3 shrink-0 text-[#98A2A6]" aria-hidden="true" />
+                </button>
 
-                    if (!section.availableInEpic004) {
-                      return (
-                        <button
-                          key={section.id}
-                          type="button"
-                          onClick={() => {
-                            setModulesOpen(false);
-                            toast.message(`${section.label} (${section.code})`, {
-                              description: `Programado en hoja de ruta SDD: ${section.roadmapTag}.`,
-                            });
-                          }}
-                          className="flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                {storeMenuOpen ? (
+                  <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-64 origin-top-left rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)] shadow-[var(--shadow-soft)]">
+                    <p className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                      Tus comercios
+                    </p>
+                    <div className="flex flex-col gap-0.5">
+                      {allStores.map((st) => (
+                        <Link
+                          key={st.id}
+                          href={`/stores/${st.slug}`}
+                          onClick={() => setStoreMenuOpen(false)}
+                          className={cn(
+                            "flex items-center justify-between rounded-xl px-2.5 py-2 text-xs transition-colors",
+                            st.slug === activeStore.slug
+                              ? "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)] font-semibold"
+                              : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]",
+                          )}
                         >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className="size-4 shrink-0" aria-hidden="true" />
-                            <span className="font-medium">{section.label}</span>
+                          <span className="truncate">{st.name}</span>
+                          <span className="font-mono-tech text-[10px]">
+                            {st.defaultCurrencyCode}
                           </span>
-                          <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium">
-                            {section.roadmapTag}
-                          </span>
-                        </button>
-                      );
-                    }
-
-                    return (
-                      <div
-                        key={section.id}
-                        className={cn(
-                          "rounded-xl border p-2.5",
-                          active
-                            ? "border-[var(--accent-teal)]/35 bg-[var(--accent-teal-soft)]/50"
-                            : "border-[var(--border-color)] bg-[var(--bg-subtle)]/40",
-                        )}
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mt-1.5 border-t border-[var(--border-color)] pt-1.5 flex flex-col gap-0.5">
+                      <Link
+                        href="/stores"
+                        onClick={() => setStoreMenuOpen(false)}
+                        className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                       >
-                        <div className="flex items-center gap-2 px-1 pb-1.5 text-xs font-semibold text-[var(--text-primary)]">
-                          <Icon
-                            className="size-3.5 text-[var(--accent-teal)]"
-                            aria-hidden="true"
-                          />
-                          <span>{section.label}</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5">
-                          {section.children.map((child) => (
-                            <Link
-                              key={child.id}
-                              href={buildStoreHref(
-                                activeStore.slug,
-                                child.relativePath,
-                              )}
-                              onClick={() => setModulesOpen(false)}
-                              className="flex items-center justify-between rounded-lg px-2 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--accent-teal-text)] transition-colors"
-                            >
-                              <span>{child.label}</span>
-                              <span className="font-mono-tech text-[10px] text-[var(--text-muted)]">
-                                {child.catalogRef}
-                              </span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </nav>
+                        <span>Ver portafolio</span>
+                        <Store className="size-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/onboarding"
+                        onClick={() => setStoreMenuOpen(false)}
+                        className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-[var(--accent-teal-text)] hover:bg-[var(--accent-teal-soft)]"
+                      >
+                        <span>Crear nueva tienda</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Right Utility Cluster inside Dark Header */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <AtmosphericModeSwitcher
+                variant="compact"
+                tone="dark-header"
+                className="hidden sm:inline-flex"
+              />
+
+              {/* Notification Bell with Coral Counter */}
+              <Link
+                href={`/stores/${activeStore.slug}/notifications`}
+                aria-label={`Notificaciones (${unreadNotificationsCount} sin leer)`}
+                className="relative flex size-9 items-center justify-center rounded-full text-[#C8D0D3] hover:bg-[var(--bg-header-secondary)] hover:text-white transition-colors"
+              >
+                <Bell className="size-4 stroke-[1.8]" aria-hidden="true" />
+                {unreadNotificationsCount > 0 ? (
+                  <span className="absolute -right-0.5 -top-0.5 flex min-w-4 h-4 items-center justify-center rounded-full bg-[var(--accent-coral)] px-1 font-mono-tech text-[10px] font-bold text-white tabular-nums">
+                    {unreadNotificationsCount}
+                  </span>
+                ) : null}
+              </Link>
+
+              {/* User Avatar Menu */}
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-expanded={profileMenuOpen}
+                  aria-label="Menú de usuario"
+                  onClick={() => {
+                    setProfileMenuOpen((p) => !p);
+                    setStoreMenuOpen(false);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full p-0.5 pr-1.5 hover:bg-[var(--bg-header-secondary)] transition-colors cursor-pointer"
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-[#32393C] text-xs font-semibold text-white">
+                    {computeInitials(user.fullName)}
+                  </span>
+                  <span className="hidden xl:block text-left leading-tight">
+                    <span className="block text-[12px] font-semibold text-white max-w-[120px] truncate">
+                      {user.fullName}
+                    </span>
+                    <span className="block text-[10px] text-[#858E91]">
+                      {memberRole}
+                    </span>
+                  </span>
+                  <ChevronDown className="hidden sm:block size-3.5 text-[#98A2A6]" aria-hidden="true" />
+                </button>
+
+                {profileMenuOpen ? (
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 origin-top-right rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)] shadow-[var(--shadow-soft)]">
+                    <div className="border-b border-[var(--border-color)] px-2.5 pb-2.5 pt-1">
+                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                        {user.fullName}
+                      </p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">
+                        {user.email} · {memberRole}
+                      </p>
+                    </div>
+                    <div className="mt-1 flex flex-col gap-0.5">
+                      <Link
+                        href={`/stores/${activeStore.slug}/account/profile`}
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      >
+                        <User className="size-3.5" aria-hidden="true" />
+                        <span>Perfil de usuario</span>
+                      </Link>
+                      <Link
+                        href={`/stores/${activeStore.slug}/account/security`}
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      >
+                        <Shield className="size-3.5" aria-hidden="true" />
+                        <span>Seguridad y sesiones</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => void handleLogout()}
+                        className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[var(--accent-coral-text)] hover:bg-[var(--accent-coral-soft)] cursor-pointer"
+                      >
+                        <LogOut className="size-3.5" aria-hidden="true" />
+                        <span>Cerrar sesión</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
+        </header>
 
-          {/* Right Utility Cluster inside Dark Header */}
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              aria-label="Buscador rápido Ctrl + K"
-              onClick={() => setCommandOpen(true)}
-              className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-3 text-xs text-[#98A2A6] hover:text-white transition-colors cursor-pointer"
-            >
-              <Search className="size-3.5" aria-hidden="true" />
-              <kbd className="font-mono-tech text-[10px] text-[#C8D0D3]">
-                Ctrl K
-              </kbd>
-            </button>
+        {/* Main Full-Bleed Split Workspace Stage */}
+        <main id="merchant-main-stage" className="flex-1">
+          {children}
+        </main>
+      </div>
 
-            <AtmosphericModeSwitcher
-              variant="compact"
-              tone="dark-header"
-              className="hidden md:inline-flex"
-            />
-
-            {/* Store Switcher Pill */}
-            <div className="relative hidden sm:block">
-              <button
-                type="button"
-                aria-expanded={storeMenuOpen}
-                aria-label="Selector rápido de tienda"
-                onClick={() => {
-                  setStoreMenuOpen((p) => !p);
-                  setModulesOpen(false);
-                  setProfileMenuOpen(false);
-                }}
-                className="inline-flex h-9 max-w-[175px] items-center gap-2 rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-3 text-xs text-white hover:border-[#495256] transition-colors cursor-pointer"
-              >
-                <Store className="size-3.5 shrink-0 text-[#98A2A6]" aria-hidden="true" />
-                <span className="truncate font-medium">{activeStore.name}</span>
-                <ChevronDown className="size-3 shrink-0 text-[#98A2A6]" aria-hidden="true" />
-              </button>
-
-              {storeMenuOpen ? (
-                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 origin-top-right rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)] shadow-[var(--shadow-soft)]">
-                  <p className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                    Tus comercios
-                  </p>
-                  <div className="flex flex-col gap-0.5">
-                    {allStores.map((st) => (
-                      <Link
-                        key={st.id}
-                        href={`/stores/${st.slug}`}
-                        onClick={() => setStoreMenuOpen(false)}
-                        className={cn(
-                          "flex items-center justify-between rounded-xl px-2.5 py-2 text-xs transition-colors",
-                          st.slug === activeStore.slug
-                            ? "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)] font-semibold"
-                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]",
-                        )}
-                      >
-                        <span className="truncate">{st.name}</span>
-                        <span className="font-mono-tech text-[10px]">
-                          {st.defaultCurrencyCode}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="mt-1.5 border-t border-[var(--border-color)] pt-1.5 flex flex-col gap-0.5">
-                    <Link
-                      href="/stores"
-                      onClick={() => setStoreMenuOpen(false)}
-                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                    >
-                      <span>Ver portafolio</span>
-                      <Store className="size-3.5" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      href="/onboarding"
-                      onClick={() => setStoreMenuOpen(false)}
-                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-[var(--accent-teal-text)] hover:bg-[var(--accent-teal-soft)]"
-                    >
-                      <span>Crear nueva tienda</span>
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-
-            {/* Notification Bell with Coral Counter */}
-            <Link
-              href={`/stores/${activeStore.slug}/notifications`}
-              aria-label={`Notificaciones (${unreadNotificationsCount} sin leer)`}
-              className="relative flex size-9 items-center justify-center rounded-full text-[#C8D0D3] hover:bg-[var(--bg-header-secondary)] hover:text-white transition-colors"
-            >
-              <Bell className="size-4 stroke-[1.8]" aria-hidden="true" />
-              {unreadNotificationsCount > 0 ? (
-                <span className="absolute -right-0.5 -top-0.5 flex min-w-4 h-4 items-center justify-center rounded-full bg-[var(--accent-coral)] px-1 font-mono-tech text-[10px] font-bold text-white tabular-nums">
-                  {unreadNotificationsCount}
-                </span>
-              ) : null}
-            </Link>
-
-            {/* User Avatar Menu */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-expanded={profileMenuOpen}
-                aria-label="Menú de usuario"
-                onClick={() => {
-                  setProfileMenuOpen((p) => !p);
-                  setModulesOpen(false);
-                  setStoreMenuOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full p-0.5 hover:bg-[var(--bg-header-secondary)] transition-colors cursor-pointer"
-              >
-                <span className="flex size-8 items-center justify-center rounded-full bg-[#32393C] text-xs font-semibold text-white">
-                  {computeInitials(user.fullName)}
-                </span>
-                <ChevronDown className="hidden sm:block size-3.5 text-[#98A2A6] mr-1" aria-hidden="true" />
-              </button>
-
-              {profileMenuOpen ? (
-                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 origin-top-right rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)] shadow-[var(--shadow-soft)]">
-                  <div className="border-b border-[var(--border-color)] px-2.5 pb-2.5 pt-1">
-                    <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                      {user.fullName}
-                    </p>
-                    <p className="truncate text-[11px] text-[var(--text-muted)]">
-                      {user.email} · {memberRole}
-                    </p>
-                  </div>
-                  <div className="mt-1 flex flex-col gap-0.5">
-                    <Link
-                      href={`/stores/${activeStore.slug}/account/profile`}
-                      onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                    >
-                      <User className="size-3.5" aria-hidden="true" />
-                      <span>Perfil de usuario</span>
-                    </Link>
-                    <Link
-                      href={`/stores/${activeStore.slug}/account/security`}
-                      onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                    >
-                      <Shield className="size-3.5" aria-hidden="true" />
-                      <span>Seguridad y sesiones</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => void handleLogout()}
-                      className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[var(--accent-coral-text)] hover:bg-[var(--accent-coral-soft)] cursor-pointer"
-                    >
-                      <LogOut className="size-3.5" aria-hidden="true" />
-                      <span>Cerrar sesión</span>
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Slide-Over Drawer */}
+      {/* Mobile Slide-Over Lateral Drawer */}
       {mobileOpen ? (
         <div
           role="dialog"
@@ -640,61 +623,32 @@ export function MerchantWorkspaceShell({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-[290px] flex-col justify-between overflow-y-auto bg-[var(--bg-header)] p-5 text-white"
+            className="flex h-full w-[280px] flex-col bg-[var(--bg-header)] text-white border-r border-[var(--border-dark)]"
           >
-            <div className="flex flex-col gap-5">
-              <div className="flex items-center justify-between border-b border-[var(--border-dark)] pb-4">
-                <span className="text-base font-bold tracking-[-0.02em]">
-                  OBSIDIAN · {activeStore.name}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Cerrar menú lateral"
-                  onClick={() => setMobileOpen(false)}
-                  className="p-1.5 text-[#98A2A6] hover:text-white"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <AtmosphericModeSwitcher tone="dark-header" />
-
-              <div className="flex flex-col gap-2">
-                {MERCHANT_TEN_SECTIONS.map((section) => (
-                  <div key={section.id} className="flex flex-col gap-1">
-                    <p className="px-2 text-[10px] font-bold uppercase tracking-[0.08em] text-[#858E91]">
-                      {section.label}
-                    </p>
-                    {section.availableInEpic004 ? (
-                      section.children.map((child) => (
-                        <Link
-                          key={child.id}
-                          href={buildStoreHref(activeStore.slug, child.relativePath)}
-                          onClick={() => setMobileOpen(false)}
-                          className="rounded-lg px-2.5 py-2 text-xs text-[#DCE2E5] hover:bg-[var(--bg-header-secondary)]"
-                        >
-                          {child.label}
-                        </Link>
-                      ))
-                    ) : (
-                      <span className="px-2.5 py-1 text-xs text-[#6B7478]">
-                        {section.roadmapTag}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
+            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[var(--border-dark)] px-5">
+              <span className="text-[15px] font-bold tracking-[-0.02em] truncate">
+                OBSIDIAN · {activeStore.name}
+              </span>
+              <button
+                type="button"
+                aria-label="Cerrar menú lateral"
+                onClick={() => setMobileOpen(false)}
+                className="p-1.5 text-[#98A2A6] hover:text-white cursor-pointer"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
             </div>
+
+            <div className="px-4 pt-3">
+              <AtmosphericModeSwitcher tone="dark-header" />
+            </div>
+
+            {renderSidebarNavigation(() => setMobileOpen(false))}
           </div>
         </div>
       ) : null}
 
-      {/* Main Workspace Stage (100% Full-Bleed SplitPageFrame across all store screens) */}
-      <main id="merchant-main-stage" className="flex-1">
-        {children}
-      </main>
-
-      {/* Instant 0ms Contextual Command Palette (Zero Entrance Animation per emil-design-eng) */}
+      {/* Instant 0ms Contextual Command Palette */}
       {commandOpen ? (
         <div
           role="dialog"

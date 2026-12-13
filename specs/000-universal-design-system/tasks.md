@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADA — SPLIT ENTERPRISE INTEGRAL (7/7)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADA — SPLIT ENTERPRISE + SIDEBAR LATERAL (8/8)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       7 tareas
-Completadas: 7
+Total:       8 tareas
+Completadas: 8
 En curso:    0
 Pendientes:  0
 ```
@@ -57,3 +57,6 @@ Pendientes:  0
 
 - [x] **T-07** — Completar Fase 2 del rediseño Split Enterprise + correcciones UX/errores: migrar las 6 vistas restantes del comerciante (`#029`, `#063`, `#067`, `#090`, `#091`, `#092`), Auth (`#018`–`#022`), Portafolio (`/stores` `#026`) y Onboarding (`/onboarding` `#027`); añadir click-outside en popovers del shell, toggle de publicación directo (`PATCH`) en `#031`, manejo `catch` de red en formularios y pulido Split Enterprise en `form-controls`, `SplitConfirmDialog` y `ArchitecturalDrawer`
   - **Validación ejecutada:** `tsc --noEmit` (0 errores), Vitest (`14/14` archivos · `54/54` tests) y `next build` limpio (`42` rutas)
+
+- [x] **T-08** — Convertir navegación del comerciante a **Sidebar Lateral Permanente (`248px`, `#161A1C`)** con los 10 módulos desplegables y acento teal lateral, conservando el **Header Superior Oscuro (`76px`, `#161A1C`)** con búsqueda `Ctrl + K`, selector de tienda, switcher de 3 atmósferas, notificaciones y menú de perfil
+  - **Archivos afectados:** `src/modules/merchant-admin/ui/merchant-workspace-shell.tsx`, `DESIGN.md`
