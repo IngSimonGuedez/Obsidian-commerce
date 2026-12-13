@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Send } from "lucide-react";
+import { LifeBuoy, MessageSquare, Plus, Send } from "lucide-react";
 import { toast } from "sonner";
 import type {
   SupportTicketSummary,
@@ -14,13 +14,13 @@ import type {
   SupportTicketStatus,
 } from "@/shared/db/schema";
 import { Button } from "@/shared/ui/button";
-import { EditorialEmptyState } from "@/shared/ui/empty-and-loading";
 import {
   HairlineField,
   HairlineInput,
   HairlineSelect,
   HairlineTextarea,
 } from "@/shared/ui/form-controls";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 const CATEGORY_OPTIONS = [
@@ -43,6 +43,13 @@ const STATUS_LABELS: Record<SupportTicketStatus, string> = {
   CLOSED: "Cerrado",
 };
 
+const STATUS_BADGE_CLASSES: Record<SupportTicketStatus, string> = {
+  OPEN: "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]",
+  IN_PROGRESS: "bg-[var(--accent-peach-soft)] text-[var(--accent-peach-text)]",
+  RESOLVED: "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]",
+  CLOSED: "bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
+};
+
 export interface SupportTicketsViewProps {
   storeSlug: string;
   storeTimezone: string;
@@ -51,9 +58,7 @@ export interface SupportTicketsViewProps {
 }
 
 /**
- * `#090` Merchant Support Tickets Desk:
- * - Master-Detail 5/7 Editorial Dispatch layout
- * - Toggleable inline ticket composer + chronological conversation thread scoped to `store_id`
+ * `#090` Split Enterprise Merchant Support Tickets Desk
  */
 export function SupportTicketsView({
   storeSlug,
@@ -103,6 +108,8 @@ export function SupportTicketsView({
       }
       const thread = (await res.json()) as SupportTicketThread;
       setActiveThread(thread);
+    } catch {
+      toast.error("Error de red al consultar el ticket.");
     } finally {
       setLoadingThread(false);
     }
@@ -135,6 +142,8 @@ export function SupportTicketsView({
       setInitialMessage("");
       toast.success(`Solicitud ${created.ticket.ticketNumber} enviada a soporte.`);
       router.refresh();
+    } catch {
+      toast.error("Error de red al enviar la solicitud de soporte.");
     } finally {
       setCreating(false);
     }
@@ -166,48 +175,58 @@ export function SupportTicketsView({
       );
       setReplyText("");
       toast.success("Respuesta agregada al expediente.");
+    } catch {
+      toast.error("Error de red al enviar la respuesta.");
     } finally {
       setReplying(false);
     }
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-2xl flex flex-col gap-2">
-          <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.03em] text-obsidian-smoke">
-            Mesa de{" "}
-            <span className="font-editorial italic text-obsidian-amber font-normal">
-              soporte directo
-          </span>
-          </h1>
-          <p className="text-sm text-obsidian-secondary">
-            Canal privado vinculado a tu comercio hacia el equipo central de operaciones de la plataforma.
-          </p>
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+              Soporte · Mesa Directa (#090)
+            </span>
+            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Solicitudes de Soporte
+            </h1>
+            <p className="text-[13px] text-[#98A2A6] max-w-xl">
+              Canal privado vinculado a tu comercio hacia el equipo central de operaciones de la plataforma.
+            </p>
+          </div>
+
+          <Button
+            variant="white-pill"
+            onClick={() => setComposerOpen((prev) => !prev)}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            <span>{composerOpen ? "Volver al hilo activo" : "Nueva solicitud"}</span>
+          </Button>
         </div>
-
-        <Button
-          variant="turquoise"
-          size="sm"
-          onClick={() => setComposerOpen((prev) => !prev)}
-        >
-          <Plus className="size-4" aria-hidden="true" />
-          <span>{composerOpen ? "Volver al hilo activo" : "Nueva solicitud"}</span>
-        </Button>
-      </header>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left 5-Col Frameless Ticket Index */}
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* Left 5-Col Tickets Inbox Card */}
         <section
           aria-label="Expedientes de soporte de la tienda"
-          className="lg:col-span-5 flex flex-col gap-3"
+          className="split-card lg:col-span-5 overflow-hidden"
         >
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-subtle)] px-5 py-3.5">
+            <span className="text-[13px] font-bold text-[var(--text-primary)]">
+              Expedientes ({tickets.length})
+            </span>
+            <LifeBuoy className="size-4 text-[var(--text-muted)]" aria-hidden="true" />
+          </div>
+
           {tickets.length === 0 ? (
-            <p className="border border-[var(--hairline-subtle)] bg-obsidian-deep/60 p-6 text-xs leading-relaxed text-obsidian-muted">
+            <p className="p-6 text-[13px] leading-relaxed text-[var(--text-secondary)]">
               Aún no has abierto solicitudes de soporte en esta tienda. Completa el formulario contiguo si necesitas asistencia técnica o fiscal.
             </p>
           ) : (
-            <div className="divide-y divide-[var(--hairline-subtle)] border-y border-[var(--hairline-subtle)]">
+            <div className="divide-y divide-[var(--border-color)]">
               {tickets.map((t) => {
                 const selected =
                   !composerOpen && activeThread?.ticket.id === t.id;
@@ -217,35 +236,29 @@ export function SupportTicketsView({
                     type="button"
                     onClick={() => void handleSelectTicket(t.id)}
                     className={cn(
-                      "flex w-full flex-col gap-1.5 px-4 py-4 text-left transition-colors cursor-pointer",
+                      "flex w-full flex-col gap-1.5 px-5 py-4 text-left transition-colors cursor-pointer",
                       selected
-                        ? "bg-obsidian-graphite/90 text-obsidian-smoke"
-                        : "hover:bg-obsidian-deep/70 text-obsidian-secondary",
+                        ? "bg-[var(--accent-teal-soft)]/50 border-l-3 border-[var(--accent-teal)]"
+                        : "hover:bg-[var(--bg-subtle)]/70",
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[11px] text-obsidian-muted">
+                      <span className="font-mono-tech text-[11px] font-semibold text-[var(--text-muted)]">
                         {t.ticketNumber}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] text-obsidian-secondary">
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "size-1.5 rounded-full",
-                            t.status === "OPEN"
-                              ? "bg-obsidian-turquoise"
-                              : t.status === "IN_PROGRESS"
-                                ? "bg-obsidian-amber"
-                                : "bg-obsidian-blue-gray",
-                          )}
-                        />
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-[10px] font-semibold",
+                          STATUS_BADGE_CLASSES[t.status],
+                        )}
+                      >
                         {STATUS_LABELS[t.status]}
                       </span>
                     </div>
-                    <p className="text-sm font-medium text-obsidian-smoke truncate">
+                    <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
                       {t.subject}
                     </p>
-                    <span className="font-mono-tech text-[10px] text-obsidian-muted tabular-nums">
+                    <span className="font-mono-tech text-[10px] text-[var(--text-muted)] tabular-nums">
                       Actualizado {formatTimestamp(t.updatedAt)}
                     </span>
                   </button>
@@ -255,19 +268,21 @@ export function SupportTicketsView({
           )}
         </section>
 
-        {/* Right 7-Col Composer or Thread Dossier */}
+        {/* Right 7-Col Composer or Thread Card */}
         <section className="lg:col-span-7">
           {composerOpen ? (
             <form
               onSubmit={(e) => void handleCreateTicket(e)}
-              className="obsidian-elevated-slab rounded-[16px] p-7 sm:p-8 flex flex-col gap-6"
+              className="split-card p-6 sm:p-8 flex flex-col gap-6"
             >
-              <h2 className="text-xl font-light tracking-[-0.02em] text-obsidian-smoke">
-                Abrir nuevo{" "}
-                <span className="font-editorial italic text-obsidian-amber font-normal">
-                  expediente
-                </span>
-              </h2>
+              <div className="border-b border-[var(--border-color)] pb-4">
+                <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
+                  Abrir nuevo expediente
+                </h2>
+                <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                  Tu solicitud quedará asociada de forma automática al `store_id` de este comercio.
+                </p>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <HairlineField label="Área de consulta" htmlFor="tkt-category">
@@ -316,54 +331,58 @@ export function SupportTicketsView({
               </HairlineField>
 
               <div className="flex justify-end">
-                <Button variant="turquoise" type="submit" disabled={creating}>
+                <Button variant="teal" type="submit" disabled={creating}>
                   <Send className="size-3.5" aria-hidden="true" />
                   <span>{creating ? "Registrando…" : "Enviar solicitud a soporte"}</span>
                 </Button>
               </div>
             </form>
           ) : loadingThread ? (
-            <div className="border border-[var(--hairline-subtle)] bg-obsidian-graphite/60 p-8 text-xs text-obsidian-muted">
+            <div className="split-card p-8 text-[13px] text-[var(--text-secondary)]">
               Cargando historial del expediente…
             </div>
           ) : activeThread ? (
-            <div className="border border-[var(--frame-amber)] bg-obsidian-graphite/80 p-7 flex flex-col gap-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-4">
+            <div className="split-card p-6 sm:p-7 flex flex-col gap-6">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-color)] pb-4">
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-xl font-light tracking-[-0.02em] text-obsidian-smoke">
+                  <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
                     {activeThread.ticket.subject}
                   </h2>
-                  <p className="font-mono-tech text-xs text-obsidian-amber">
+                  <p className="font-mono-tech text-[12px] text-[var(--text-secondary)]">
                     {activeThread.ticket.ticketNumber} · Prioridad{" "}
                     {activeThread.ticket.priority}
                   </p>
                 </div>
-                <span className="font-mono-tech text-xs text-obsidian-turquoise">
+                <span
+                  className={cn(
+                    "rounded-full px-3 py-1 text-[11px] font-semibold",
+                    STATUS_BADGE_CLASSES[activeThread.ticket.status],
+                  )}
+                >
                   {STATUS_LABELS[activeThread.ticket.status]}
                 </span>
               </div>
 
-              <ol className="relative ml-2 border-l border-[var(--hairline-strong)] pl-5 flex flex-col gap-5 max-h-96 overflow-y-auto">
+              <ol className="flex flex-col gap-4 max-h-96 overflow-y-auto pr-1">
                 {activeThread.messages.map((msg) => (
-                  <li key={msg.id} className="relative flex flex-col gap-1">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute -left-[23px] top-1.5 size-2 rounded-full",
-                        msg.authorRole === "PLATFORM_SUPPORT"
-                          ? "bg-obsidian-amber"
-                          : "bg-obsidian-turquoise",
-                      )}
-                    />
+                  <li
+                    key={msg.id}
+                    className={cn(
+                      "rounded-xl border p-4 flex flex-col gap-1.5",
+                      msg.authorRole === "PLATFORM_SUPPORT"
+                        ? "border-[var(--accent-peach)] bg-[var(--accent-peach-soft)]/50"
+                        : "border-[var(--border-color)] bg-[var(--bg-subtle)]",
+                    )}
+                  >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs font-medium text-obsidian-smoke">
+                      <span className="text-[12px] font-bold text-[var(--text-primary)]">
                         {msg.authorName}
                       </span>
-                      <span className="font-mono-tech text-[10px] text-obsidian-muted tabular-nums">
+                      <span className="font-mono-tech text-[10px] text-[var(--text-muted)] tabular-nums">
                         {formatTimestamp(msg.createdAt)}
                       </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-obsidian-secondary whitespace-pre-line">
+                    <p className="text-[13px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
                       {msg.body}
                     </p>
                   </li>
@@ -373,7 +392,7 @@ export function SupportTicketsView({
               {activeThread.ticket.status !== "CLOSED" ? (
                 <form
                   onSubmit={(e) => void handleReply(e)}
-                  className="border-t border-[var(--hairline-subtle)] pt-5 flex flex-col gap-4"
+                  className="border-t border-[var(--border-color)] pt-5 flex flex-col gap-4"
                 >
                   <HairlineField
                     label="Añadir mensaje al hilo"
@@ -389,7 +408,7 @@ export function SupportTicketsView({
                   </HairlineField>
                   <div className="flex justify-end">
                     <Button
-                      variant="architectural"
+                      variant="teal"
                       size="sm"
                       type="submit"
                       disabled={replying || replyText.trim().length < 2}
@@ -402,17 +421,23 @@ export function SupportTicketsView({
               ) : null}
             </div>
           ) : (
-            <EditorialEmptyState
-              coordinate=".09"
-              title="Selecciona un expediente"
-              editorialPhrase="o abre una consulta."
-              description="Elige un ticket de la columna izquierda para revisar el historial de respuestas."
-              actionLabel="Nueva solicitud"
-              onAction={() => setComposerOpen(true)}
-            />
+            <div className="split-card p-12 text-center flex flex-col items-center gap-3">
+              <div className="flex size-12 items-center justify-center rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                <MessageSquare className="size-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
+                Selecciona un expediente o abre una consulta
+              </h2>
+              <p className="text-[13px] text-[var(--text-secondary)]">
+                Elige un ticket de la columna izquierda para revisar el historial de respuestas.
+              </p>
+              <Button variant="teal-soft" size="sm" onClick={() => setComposerOpen(true)}>
+                Nueva solicitud
+              </Button>
+            </div>
           )}
         </section>
       </div>
-    </div>
+    </SplitPageFrame>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Save } from "lucide-react";
+import { ArrowLeft, Calculator, Save } from "lucide-react";
 import { toast } from "sonner";
 import { simulateJurisdictionalTax } from "@/modules/tenants/tax-simulator";
 import type { StoreSettingsView } from "@/modules/tenants/store-settings.service";
@@ -13,6 +14,7 @@ import {
   HairlineField,
   HairlineInput,
 } from "@/shared/ui/form-controls";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 const REGIONAL_TAX_PRESETS = [
@@ -30,9 +32,7 @@ export interface TaxSettingsViewProps {
 }
 
 /**
- * `#067` Jurisdictional Taxes Workbench:
- * - Regional LATAM quick-presets + exact integer basis-points form
- * - Live `Money.calculateTax()` minor-unit breakdown simulator in the store's ISO 4217 currency
+ * `#067` Split Enterprise Jurisdictional Taxes & Live Money Simulator
  */
 export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
   const router = useRouter();
@@ -100,197 +100,210 @@ export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
       }
       toast.success(`Regla ${taxLabel} (${(parsedBps / 100).toFixed(2)}%) guardada.`);
       router.refresh();
+    } catch {
+      toast.error("Error de red al guardar la configuración tributaria.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="max-w-2xl flex flex-col gap-2">
-        <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.03em] text-obsidian-smoke">
-          Arquitectura{" "}
-          <span className="font-editorial italic text-obsidian-amber font-normal">
-            tributaria
-          </span>
-        </h1>
-        <p className="text-sm text-obsidian-secondary">
-          Configura el impuesto indirecto aplicable a nuevas órdenes. Los pedidos históricos ya cobrados conservan de forma inmutable la tasa con la que se liquidaron.
-        </p>
-      </header>
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-2">
+          <Link
+            href={`/stores/${initialData.store.slug}/settings/general`}
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <span>Volver a Configuración General</span>
+          </Link>
+          <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+            Impuestos Jurisdiccionales
+          </h1>
+          <p className="text-[13px] text-[#98A2A6] max-w-2xl">
+            Configura el impuesto indirecto aplicable a nuevas órdenes con exactitud en puntos básicos (`bps`). Los pedidos históricos conservan la tasa original.
+          </p>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-6">
+        {/* Regional LATAM Quick-Apply Pill Strip */}
+        <div className="flex flex-wrap items-center gap-2">
+          {REGIONAL_TAX_PRESETS.map((preset) => {
+            const active =
+              taxLabel === preset.taxLabel &&
+              parsedBps === preset.bps &&
+              taxInclusive === preset.inclusive;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={!canEdit}
+                onClick={() => {
+                  setTaxLabel(preset.taxLabel);
+                  setRatePercentInput((preset.bps / 100).toString());
+                  setTaxInclusive(preset.inclusive);
+                }}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer border",
+                  active
+                    ? "border-[var(--accent-teal)] bg-[var(--accent-teal)] text-white"
+                    : "border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Regional LATAM Quick-Apply Strip */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--hairline-subtle)] pb-5">
-        {REGIONAL_TAX_PRESETS.map((preset) => {
-          const active =
-            taxLabel === preset.taxLabel &&
-            parsedBps === preset.bps &&
-            taxInclusive === preset.inclusive;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              disabled={!canEdit}
-              onClick={() => {
-                setTaxLabel(preset.taxLabel);
-                setRatePercentInput((preset.bps / 100).toString());
-                setTaxInclusive(preset.inclusive);
-              }}
-              className={cn(
-                "min-h-8 px-3 text-xs transition-colors cursor-pointer border",
-                active
-                  ? "border-obsidian-turquoise bg-obsidian-turquoise/15 text-obsidian-smoke font-medium"
-                  : "border-[var(--hairline-subtle)] bg-obsidian-deep/65 text-obsidian-secondary hover:text-obsidian-smoke",
-              )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          {/* Left 6-Col Tax Rule Card */}
+          <form
+            onSubmit={(e) => void handleSubmit(e)}
+            className="split-card lg:col-span-6 p-6 sm:p-8 flex flex-col gap-6"
+          >
+            <div className="border-b border-[var(--border-color)] pb-4">
+              <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
+                Regla fiscal activa
+              </h2>
+              <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                Persistencia exacta: {parsedBps} bps ({(parsedBps / 100).toFixed(2)}%) sin deriva de punto flotante.
+              </p>
+            </div>
+
+            <HairlineField
+              label="Denominación del impuesto (IVA / IGV / ITBMS / ITBIS)"
+              htmlFor="tax-label-input"
             >
-              {preset.label}
-            </button>
-          );
-        })}
+              <HairlineInput
+                id="tax-label-input"
+                name="taxLabel"
+                value={taxLabel}
+                disabled={!canEdit}
+                onChange={(e) => setTaxLabel(e.target.value)}
+                placeholder="IVA…"
+                autoComplete="off"
+                required
+              />
+            </HairlineField>
+
+            <HairlineField label="Tasa porcentual (%)" htmlFor="tax-rate-input">
+              <HairlineInput
+                id="tax-rate-input"
+                name="taxRatePercent"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={100}
+                step="0.01"
+                value={ratePercentInput}
+                disabled={!canEdit}
+                onChange={(e) => setRatePercentInput(e.target.value)}
+                className="font-mono-tech tabular-nums"
+                required
+              />
+            </HairlineField>
+
+            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4 flex flex-col gap-2">
+              <ArchitecturalToggle
+                checked={taxInclusive}
+                onCheckedChange={(next) => {
+                  if (canEdit) setTaxInclusive(next);
+                }}
+                label={
+                  taxInclusive
+                    ? "Impuesto incluido en el precio publicado del catálogo"
+                    : "Impuesto adicionado por separado durante el checkout"
+                }
+              />
+            </div>
+
+            {canEdit ? (
+              <div className="flex justify-end pt-2">
+                <Button variant="teal" type="submit" disabled={saving}>
+                  <Save className="size-4" aria-hidden="true" />
+                  <span>{saving ? "Aplicando…" : "Guardar regla tributaria"}</span>
+                </Button>
+              </div>
+            ) : null}
+          </form>
+
+          {/* Right 6-Col Live Money Simulator Card */}
+          <section
+            aria-label="Simulador contable de impuestos"
+            className="split-card lg:col-span-6 p-6 sm:p-8 flex flex-col gap-6"
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-9 items-center justify-center rounded-xl bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                  <Calculator className="size-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
+                    Simulador de liquidación ({currencyCode})
+                  </h2>
+                  <p className="text-[12px] text-[var(--text-secondary)]">
+                    Aritmética entera `Money` · {currencyDef.minorUnits} decimales
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <HairlineField
+              label={`Precio de muestra en catálogo (${currencyCode})`}
+              htmlFor="tax-sample-price"
+            >
+              <HairlineInput
+                id="tax-sample-price"
+                name="samplePrice"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step={currencyDef.minorUnits === 0 ? "1" : "0.01"}
+                value={sampleMajorInput}
+                onChange={(e) => setSampleMajorInput(e.target.value)}
+                className="font-mono-tech tabular-nums"
+              />
+            </HairlineField>
+
+            <dl className="flex flex-col gap-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-5 text-[14px]">
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-[var(--text-secondary)]">Base imponible neta</dt>
+                <dd
+                  data-testid="tax-sim-net"
+                  className="font-mono-tech font-semibold text-[var(--text-primary)] tabular-nums"
+                >
+                  {simulation.netFormatted}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-[var(--text-secondary)]">
+                  {taxLabel || "Impuesto"} ({(parsedBps / 100).toFixed(2)}%)
+                </dt>
+                <dd
+                  data-testid="tax-sim-tax"
+                  className="font-mono-tech font-semibold text-[var(--accent-peach-text)] tabular-nums"
+                >
+                  {simulation.taxFormatted}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-[var(--border-color)] pt-3.5">
+                <dt className="font-bold text-[var(--text-primary)]">
+                  Total cobrado al comprador
+                </dt>
+                <dd
+                  data-testid="tax-sim-gross"
+                  className="font-mono-tech text-[20px] font-bold text-[var(--accent-teal-text)] tabular-nums"
+                >
+                  {simulation.grossFormatted}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left 6-Col Tax Rule Form Slab */}
-        <form
-          onSubmit={(e) => void handleSubmit(e)}
-          className="lg:col-span-6 obsidian-elevated-slab rounded-[16px] p-7 sm:p-8 flex flex-col gap-7"
-        >
-          <HairlineField
-            label="Denominación del impuesto (IVA / IGV / ITBMS / ITBIS)"
-            htmlFor="tax-label-input"
-          >
-            <HairlineInput
-              id="tax-label-input"
-              name="taxLabel"
-              value={taxLabel}
-              disabled={!canEdit}
-              onChange={(e) => setTaxLabel(e.target.value)}
-              placeholder="IVA…"
-              autoComplete="off"
-              required
-            />
-          </HairlineField>
-
-          <HairlineField
-            label="Tasa porcentual (%)"
-            htmlFor="tax-rate-input"
-          >
-            <HairlineInput
-              id="tax-rate-input"
-              name="taxRatePercent"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              max={100}
-              step="0.01"
-              value={ratePercentInput}
-              disabled={!canEdit}
-              onChange={(e) => setRatePercentInput(e.target.value)}
-              className="font-mono-tech tabular-nums"
-              required
-            />
-          </HairlineField>
-
-          <div className="flex flex-col gap-2 border-t border-[var(--hairline-subtle)] pt-4">
-            <ArchitecturalToggle
-              checked={taxInclusive}
-              onCheckedChange={(next) => {
-                if (canEdit) setTaxInclusive(next);
-              }}
-              label={
-                taxInclusive
-                  ? "Impuesto incluido en el precio publicado del catálogo"
-                  : "Impuesto adicionado por separado durante el checkout"
-              }
-            />
-            <p className="text-xs text-obsidian-muted leading-relaxed">
-              Persistencia exacta:{" "}
-              <span className="font-mono-tech text-obsidian-secondary tabular-nums">
-                {parsedBps} bps
-              </span>{" "}
-              ({(parsedBps / 100).toFixed(2)}%) sin deriva de punto flotante.
-            </p>
-          </div>
-
-          {canEdit ? (
-            <div className="flex justify-end pt-2">
-              <Button variant="turquoise" type="submit" disabled={saving}>
-                <Save className="size-4" aria-hidden="true" />
-                <span>{saving ? "Aplicando…" : "Guardar regla tributaria"}</span>
-              </Button>
-            </div>
-          ) : null}
-        </form>
-
-        {/* Right 6-Col Live Money Arithmetic Ledger */}
-        <section
-          aria-label="Simulador contable de impuestos"
-          className="lg:col-span-6 border border-[var(--frame-amber)] bg-obsidian-graphite/75 p-7 sm:p-8 flex flex-col gap-6"
-        >
-          <div className="flex items-baseline justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-4">
-            <h2 className="text-xl font-light tracking-[-0.02em] text-obsidian-smoke">
-              Simulador de{" "}
-              <span className="font-editorial italic text-obsidian-amber font-normal">
-                liquidación ({currencyCode})
-              </span>
-            </h2>
-            <span className="font-mono-tech text-xs text-obsidian-muted">
-              {currencyDef.minorUnits} decimales
-            </span>
-          </div>
-
-          <HairlineField
-            label={`Precio de muestra en catálogo (${currencyCode})`}
-            htmlFor="tax-sample-price"
-          >
-            <HairlineInput
-              id="tax-sample-price"
-              name="samplePrice"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step={currencyDef.minorUnits === 0 ? "1" : "0.01"}
-              value={sampleMajorInput}
-              onChange={(e) => setSampleMajorInput(e.target.value)}
-              className="font-mono-tech tabular-nums"
-            />
-          </HairlineField>
-
-          <dl className="flex flex-col gap-4 border-t border-[var(--hairline-subtle)] pt-5 text-sm">
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-obsidian-secondary">Base imponible neta</dt>
-              <dd
-                data-testid="tax-sim-net"
-                className="font-mono-tech text-obsidian-smoke tabular-nums"
-              >
-                {simulation.netFormatted}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-obsidian-secondary">
-                {taxLabel || "Impuesto"} ({(parsedBps / 100).toFixed(2)}%)
-              </dt>
-              <dd
-                data-testid="tax-sim-tax"
-                className="font-mono-tech text-obsidian-amber tabular-nums"
-              >
-                {simulation.taxFormatted}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline-strong)] pt-4">
-              <dt className="font-medium text-obsidian-smoke">
-                Total cobrado al comprador
-              </dt>
-              <dd
-                data-testid="tax-sim-gross"
-                className="font-mono-tech text-lg text-obsidian-turquoise tabular-nums"
-              >
-                {simulation.grossFormatted}
-              </dd>
-            </div>
-          </dl>
-        </section>
-      </div>
-    </div>
+    </SplitPageFrame>
   );
 }

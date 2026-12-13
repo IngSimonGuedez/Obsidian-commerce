@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Save } from "lucide-react";
+import { Building2, Lock, Receipt, Save } from "lucide-react";
 import { toast } from "sonner";
 import {
   COUNTRY_COMMERCE_PRESETS,
@@ -10,13 +11,14 @@ import {
 } from "@/modules/tenants/country-presets";
 import type { StoreSettingsView } from "@/modules/tenants/store-settings.service";
 import { CURRENCY_CATALOG, type CurrencyCode } from "@/shared/domain/money";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonClassName } from "@/shared/ui/button";
 import {
   HairlineField,
   HairlineInput,
   HairlineSelect,
   HairlineTextarea,
 } from "@/shared/ui/form-controls";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 
 const COUNTRY_OPTIONS = COUNTRY_COMMERCE_PRESETS.map((c) => ({
   value: c.countryCode,
@@ -33,10 +35,7 @@ export interface GeneralSettingsViewProps {
 }
 
 /**
- * `#063` Commercial & Fiscal Settings:
- * - Shadow-only Elevated Graphite Form Slab (`7 cols`, zero double border+shadow)
- * - Live Bronze-Framed Fiscal Receipt Dossier (`5 cols`)
- * - Enforces post-first-order base currency lock (`CB-01`) and `STAFF` read-only guard (`CB-03`)
+ * `#063` Split Enterprise Commercial & Fiscal Settings
  */
 export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
   const router = useRouter();
@@ -109,35 +108,65 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
       }
       toast.success("Configuración comercial y fiscal actualizada.");
       router.refresh();
+    } catch {
+      toast.error("Error de red al guardar la configuración general.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="max-w-2xl flex flex-col gap-2">
-        <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.03em] text-obsidian-smoke">
-          Identidad comercial{" "}
-          <span className="font-editorial italic text-obsidian-amber font-normal">
-            y domicilio fiscal
-          </span>
-        </h1>
-        <p className="text-sm text-obsidian-secondary">
-          Define los datos legales que encabezan tus comprobantes, la zona horaria operativa y la moneda base del comercio.
-        </p>
-      </header>
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+              Configuración · Ajustes Generales (#063)
+            </span>
+            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Identidad Comercial y Fiscal
+            </h1>
+            <p className="text-[13px] text-[#98A2A6] max-w-2xl">
+              Define los datos legales que encabezan tus comprobantes, la zona horaria operativa y la moneda base del comercio.
+            </p>
+          </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
-        {/* Left 7-Col Elevated Graphite Form Slab (shadow-only elevation per craft-floor) */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={`/stores/${initialData.store.slug}/settings/taxes`}
+              className={buttonClassName({ variant: "dark-pill" })}
+            >
+              <Receipt className="size-3.5" aria-hidden="true" />
+              <span>Impuestos (#067)</span>
+            </Link>
+          </div>
+        </div>
+      }
+    >
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+        {/* Left 7-Col Clean White Form Card */}
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="xl:col-span-7 obsidian-elevated-slab rounded-[16px] p-7 sm:p-9 flex flex-col gap-7"
+          className="split-card xl:col-span-7 p-6 sm:p-8 flex flex-col gap-6"
         >
+          <div className="flex items-center gap-2.5 border-b border-[var(--border-color)] pb-4">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+              <Building2 className="size-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
+                Datos del comercio y jurisdicción
+              </h2>
+              <p className="text-[12px] text-[var(--text-secondary)]">
+                Campos sincronizados con comprobantes y reloj del panel.
+              </p>
+            </div>
+          </div>
+
           {!canEdit ? (
             <p
               role="status"
-              className="border border-[var(--frame-amber)] bg-obsidian-deep/70 px-4 py-3 text-xs text-obsidian-amber"
+              className="rounded-xl border border-[var(--accent-peach)] bg-[var(--accent-peach-soft)] px-4 py-3 text-[12px] font-medium text-[var(--accent-peach-text)]"
             >
               Tu rol actual ({initialData.role}) tiene acceso de solo lectura sobre la configuración fiscal.
             </p>
@@ -171,7 +200,10 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <HairlineField label="Identificación tributaria (NIT / RFC / RUC / RUT)" htmlFor="gen-tax-id">
+            <HairlineField
+              label="Identificación tributaria (NIT / RFC / RUC / RUT)"
+              htmlFor="gen-tax-id"
+            >
               <HairlineInput
                 id="gen-tax-id"
                 name="taxId"
@@ -255,16 +287,19 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
           {currencyLocked ? (
             <div
               role="note"
-              className="flex items-start gap-3 border border-[var(--frame-amber)] bg-obsidian-deep/75 px-4 py-3 text-xs text-obsidian-secondary"
+              className="flex items-start gap-3 rounded-xl border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/50 px-4 py-3.5 text-[12px] text-[var(--text-primary)]"
             >
-              <Lock className="mt-0.5 size-4 shrink-0 text-obsidian-amber" aria-hidden="true" />
+              <Lock
+                className="mt-0.5 size-4 shrink-0 text-[var(--accent-coral-text)]"
+                aria-hidden="true"
+              />
               <p>
                 Moneda base bloqueada en{" "}
-                <strong className="font-mono-tech text-obsidian-smoke">
+                <strong className="font-mono-tech">
                   {initialData.store.defaultCurrencyCode}
                 </strong>{" "}
                 porque el comercio ya registra{" "}
-                <span className="font-mono-tech tabular-nums">
+                <span className="font-mono-tech tabular-nums font-semibold">
                   {initialData.store.paidOrdersCount}
                 </span>{" "}
                 pedido(s) pagado(s). Esto protege la integridad histórica contable hasta activar multimoneda en Fase 2.
@@ -310,8 +345,8 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
           </HairlineField>
 
           {canEdit ? (
-            <div className="flex justify-end pt-2">
-              <Button variant="turquoise" type="submit" disabled={saving}>
+            <div className="flex justify-end border-t border-[var(--border-color)] pt-5">
+              <Button variant="teal" type="submit" disabled={saving}>
                 <Save className="size-4" aria-hidden="true" />
                 <span>{saving ? "Guardando…" : "Guardar configuración general"}</span>
               </Button>
@@ -319,54 +354,54 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
           ) : null}
         </form>
 
-        {/* Right 5-Col Live Bronze-Framed Commercial Receipt Dossier */}
-        <aside className="xl:col-span-5 border border-[var(--frame-amber)] bg-obsidian-graphite/75 p-7 flex flex-col gap-6">
-          <div className="border-b border-[var(--hairline-subtle)] pb-4">
-            <h2 className="text-xl font-light tracking-[-0.02em] text-obsidian-smoke">
-              Encabezado de{" "}
-              <span className="font-editorial italic text-obsidian-amber font-normal">
-                comprobante
-              </span>
+        {/* Right 5-Col Live Commercial Receipt Dossier Card */}
+        <aside className="split-card xl:col-span-5 p-6 sm:p-7 flex flex-col gap-5 xl:sticky xl:top-24">
+          <div className="border-b border-[var(--border-color)] pb-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--accent-teal-text)]">
+              Vista Previa en Vivo
+            </span>
+            <h2 className="mt-1 text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+              Encabezado de comprobante
             </h2>
-            <p className="mt-1 text-xs text-obsidian-muted">
-              Vista previa de los metadatos legales que verán tus compradores.
+            <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
+              Metadatos legales que aparecerán en facturas y recibos enviados a tus compradores.
             </p>
           </div>
 
-          <dl className="flex flex-col gap-4 text-xs">
-            <div className="flex justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-3">
-              <dt className="text-obsidian-muted">Marca pública</dt>
-              <dd className="text-right font-medium text-obsidian-smoke">
+          <dl className="flex flex-col gap-3.5 text-[13px]">
+            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
+              <dt className="text-[var(--text-secondary)]">Marca pública</dt>
+              <dd className="text-right font-semibold text-[var(--text-primary)]">
                 {storeName || "—"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-3">
-              <dt className="text-obsidian-muted">Razón social</dt>
-              <dd className="text-right text-obsidian-smoke">
+            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
+              <dt className="text-[var(--text-secondary)]">Razón social</dt>
+              <dd className="text-right font-medium text-[var(--text-primary)]">
                 {legalName || "Sin registrar"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-3">
-              <dt className="text-obsidian-muted">Identificación fiscal</dt>
-              <dd className="text-right font-mono-tech text-obsidian-smoke">
+            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
+              <dt className="text-[var(--text-secondary)]">Identificación fiscal</dt>
+              <dd className="text-right font-mono-tech font-medium text-[var(--text-primary)]">
                 {taxId || "Pendiente"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-3">
-              <dt className="text-obsidian-muted">Jurisdicción &amp; Moneda</dt>
-              <dd className="text-right font-mono-tech text-obsidian-turquoise">
+            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
+              <dt className="text-[var(--text-secondary)]">Jurisdicción &amp; Moneda</dt>
+              <dd className="text-right font-mono-tech font-bold text-[var(--accent-teal-text)]">
                 {countryCode} · {defaultCurrencyCode}
               </dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-3">
-              <dt className="text-obsidian-muted">Reloj operativo</dt>
-              <dd className="text-right font-mono-tech text-obsidian-secondary">
+            <div className="flex justify-between gap-4 border-b border-[var(--border-color)] pb-3">
+              <dt className="text-[var(--text-secondary)]">Reloj operativo</dt>
+              <dd className="text-right font-mono-tech text-[var(--text-secondary)]">
                 {timezone}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-obsidian-muted">Domicilio fiscal</dt>
-              <dd className="text-obsidian-secondary leading-relaxed">
+              <dt className="text-[var(--text-secondary)]">Domicilio fiscal</dt>
+              <dd className="text-[var(--text-primary)] leading-relaxed">
                 {[fiscalAddress, city, region].filter(Boolean).join(", ") ||
                   "Dirección fiscal aún no especificada."}
               </dd>
@@ -374,6 +409,6 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
           </dl>
         </aside>
       </div>
-    </div>
+    </SplitPageFrame>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Save } from "lucide-react";
+import { ArrowRight, CheckCircle2, Save, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { SUPPORTED_PANEL_LOCALES } from "@/modules/identity/panel-locales";
 import type { AccountProfileView as AccountProfileDto } from "@/modules/identity/account.service";
@@ -13,6 +13,7 @@ import {
   HairlineInput,
   HairlineSelect,
 } from "@/shared/ui/form-controls";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 
 const LOCALE_OPTIONS = SUPPORTED_PANEL_LOCALES.map((loc) => ({
   value: loc.code,
@@ -33,9 +34,7 @@ export interface AccountProfileViewProps {
 }
 
 /**
- * `#091` Operator Identity & Locale Profile:
- * - Sculptural Monogram Folio (`4 cols` naked on `#181B20` canvas)
- * - Graphite Identity Form Slab (`8 cols`)
+ * `#091` Split Enterprise Operator Identity & Locale Profile
  */
 export function AccountProfileView({
   initialProfile,
@@ -51,13 +50,17 @@ export function AccountProfileView({
   const [saving, setSaving] = useState(false);
 
   const handleVerifyEmail = async () => {
-    const res = await fetch("/api/auth/me", { method: "POST" });
-    const data = await res.json();
-    if (data.devVerificationUrl) {
-      router.push(data.devVerificationUrl);
-      return;
+    try {
+      const res = await fetch("/api/auth/me", { method: "POST" });
+      const data = await res.json();
+      if (data.devVerificationUrl) {
+        router.push(data.devVerificationUrl);
+        return;
+      }
+      toast.success("Te enviamos un nuevo enlace de verificación de correo.");
+    } catch {
+      toast.error("Error de red al solicitar verificación de correo.");
     }
-    toast.success("Te enviamos un nuevo enlace de verificación de correo.");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -80,44 +83,62 @@ export function AccountProfileView({
       }
       toast.success("Perfil de operador actualizado.");
       router.refresh();
+    } catch {
+      toast.error("Error de red al actualizar tu perfil.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start max-w-5xl">
-      {/* Left 4-Col Naked Sculptural Identity Folio */}
-      <section className="lg:col-span-4 flex flex-col gap-6">
-        <div className="flex size-20 items-center justify-center rounded-full border border-[var(--frame-amber)] bg-obsidian-graphite text-2xl font-light tracking-[-0.03em] text-obsidian-smoke">
-          {getMonogram(fullName)}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-light tracking-[-0.03em] text-obsidian-smoke">
-            {fullName || "Operador"}
-            <span className="block font-editorial italic text-obsidian-amber font-normal mt-0.5">
-              {activeStoreName}
+    <SplitPageFrame
+      headerContent={
+        <div className="flex items-center gap-5">
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-header-secondary)] border border-[var(--border-dark)] text-[22px] font-bold tracking-[-0.02em] text-white">
+            {getMonogram(fullName)}
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+              Cuenta · Perfil de Operador (#091)
             </span>
-          </h1>
-          <p className="font-mono-tech text-xs text-obsidian-muted">
-            {initialProfile.email} · Rol {memberRole}
-          </p>
-        </div>
-
-        <div className="border-t border-[var(--hairline-subtle)] pt-4 flex flex-col gap-3">
-          {initialProfile.emailVerified ? (
-            <p className="inline-flex items-center gap-2 text-xs text-obsidian-turquoise">
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-              <span>Correo electrónico verificado</span>
+            <h1 className="text-[26px] sm:text-[32px] font-bold leading-tight tracking-[-0.03em] text-white">
+              {fullName || "Operador"}
+            </h1>
+            <p className="text-[13px] text-[#98A2A6]">
+              {initialProfile.email} · {activeStoreName} ({memberRole})
             </p>
+          </div>
+        </div>
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* Left 4-Col Identity & Verification Status Card */}
+        <aside className="split-card lg:col-span-4 p-6 flex flex-col gap-5">
+          <div className="border-b border-[var(--border-color)] pb-4">
+            <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
+              Estado de verificación
+            </h2>
+            <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
+              Tu correo maestro respalda la propiedad y publicación pública de tus tiendas.
+            </p>
+          </div>
+
+          {initialProfile.emailVerified ? (
+            <div className="flex items-center gap-2.5 rounded-xl bg-[var(--accent-teal-soft)] px-4 py-3 text-[13px] font-semibold text-[var(--accent-teal-text)]">
+              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+              <span>Correo electrónico verificado</span>
+            </div>
           ) : (
-            <div className="flex flex-col items-start gap-3">
-              <p className="text-xs leading-relaxed text-obsidian-secondary">
+            <div className="flex flex-col items-start gap-3 rounded-xl bg-[var(--accent-peach-soft)] p-4">
+              <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--accent-peach-text)]">
+                <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
+                <span>Verificación pendiente</span>
+              </div>
+              <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
                 Tu correo electrónico aún no ha sido confirmado. Verifícalo para publicar tiendas en modo público.
               </p>
               <Button
-                variant="amber-line"
+                variant="teal"
                 size="sm"
                 onClick={() => void handleVerifyEmail()}
               >
@@ -126,82 +147,84 @@ export function AccountProfileView({
               </Button>
             </div>
           )}
-        </div>
-      </section>
+        </aside>
 
-      {/* Right 8-Col Graphite Form Slab */}
-      <form
-        onSubmit={(e) => void handleSubmit(e)}
-        className="lg:col-span-8 obsidian-elevated-slab rounded-[16px] p-7 sm:p-9 flex flex-col gap-7"
-      >
-        <h2 className="text-xl font-light tracking-[-0.02em] text-obsidian-smoke">
-          Credenciales personales{" "}
-          <span className="font-editorial italic text-obsidian-amber font-normal">
-            y regionalización
-          </span>
-        </h2>
-
-        <HairlineField label="Nombre completo" htmlFor="prof-fullname">
-          <HairlineInput
-            id="prof-fullname"
-            name="fullName"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            autoComplete="name"
-            required
-          />
-        </HairlineField>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <HairlineField
-            label="Correo de cuenta (identificador maestro)"
-            htmlFor="prof-email"
-          >
-            <HairlineInput
-              id="prof-email"
-              name="email"
-              value={initialProfile.email}
-              disabled
-              aria-disabled="true"
-              className="text-obsidian-muted"
-            />
-          </HairlineField>
-
-          <HairlineField label="Teléfono directo" htmlFor="prof-phone">
-            <HairlineInput
-              id="prof-phone"
-              name="phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+57 310 555 0192…"
-              autoComplete="tel"
-            />
-          </HairlineField>
-        </div>
-
-        <HairlineField
-          label="Idioma y formato regional del panel"
-          htmlFor="prof-locale"
+        {/* Right 8-Col Profile Form Card */}
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          className="split-card lg:col-span-8 p-6 sm:p-8 flex flex-col gap-6"
         >
-          <HairlineSelect
-            id="prof-locale"
-            name="preferredLocale"
-            value={preferredLocale}
-            onChange={(e) =>
-              setPreferredLocale(e.target.value as SupportedPanelLocale)
-            }
-            options={LOCALE_OPTIONS}
-          />
-        </HairlineField>
+          <div className="border-b border-[var(--border-color)] pb-4">
+            <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
+              Credenciales personales y regionalización
+            </h2>
+            <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+              Ajusta tu nombre de operador, teléfono de contacto e idioma preferido del panel.
+            </p>
+          </div>
 
-        <div className="flex justify-end pt-2">
-          <Button variant="turquoise" type="submit" disabled={saving}>
-            <Save className="size-4" aria-hidden="true" />
-            <span>{saving ? "Guardando…" : "Actualizar perfil"}</span>
-          </Button>
-        </div>
-      </form>
-    </div>
+          <HairlineField label="Nombre completo" htmlFor="prof-fullname">
+            <HairlineInput
+              id="prof-fullname"
+              name="fullName"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              autoComplete="name"
+              required
+            />
+          </HairlineField>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <HairlineField
+              label="Correo de cuenta (identificador maestro)"
+              htmlFor="prof-email"
+            >
+              <HairlineInput
+                id="prof-email"
+                name="email"
+                value={initialProfile.email}
+                disabled
+                aria-disabled="true"
+                className="opacity-70"
+              />
+            </HairlineField>
+
+            <HairlineField label="Teléfono directo" htmlFor="prof-phone">
+              <HairlineInput
+                id="prof-phone"
+                name="phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+57 310 555 0192…"
+                autoComplete="tel"
+              />
+            </HairlineField>
+          </div>
+
+          <HairlineField
+            label="Idioma y formato regional del panel"
+            htmlFor="prof-locale"
+          >
+            <HairlineSelect
+              id="prof-locale"
+              name="preferredLocale"
+              value={preferredLocale}
+              onChange={(e) =>
+                setPreferredLocale(e.target.value as SupportedPanelLocale)
+              }
+              options={LOCALE_OPTIONS}
+            />
+          </HairlineField>
+
+          <div className="flex justify-end border-t border-[var(--border-color)] pt-5">
+            <Button variant="teal" type="submit" disabled={saving}>
+              <Save className="size-4" aria-hidden="true" />
+              <span>{saving ? "Guardando…" : "Actualizar perfil"}</span>
+            </Button>
+          </div>
+        </form>
+      </div>
+    </SplitPageFrame>
   );
 }

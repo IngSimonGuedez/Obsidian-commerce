@@ -103,8 +103,44 @@ export function ProductsCatalogView({
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [seedingDemo, setSeedingDemo] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [pendingRemoval, setPendingRemoval] =
     useState<CatalogProductSummary | null>(null);
+
+  const handleToggleStatus = async (item: CatalogProductSummary) => {
+    if (!canEdit || togglingId === item.id) return;
+    const nextStatus: ProductStatus =
+      item.status === "ACTIVE" ? "DRAFT" : "ACTIVE";
+    setTogglingId(item.id);
+    try {
+      const res = await fetch(
+        `/api/stores/${storeSlug}/catalog/products/${item.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: nextStatus }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error?.message ?? "No se pudo cambiar el estado.");
+        return;
+      }
+      setProducts((prev) =>
+        prev.map((p) => (p.id === item.id ? { ...p, status: nextStatus } : p)),
+      );
+      toast.success(
+        nextStatus === "ACTIVE"
+          ? `"${item.title}" publicado en catálogo.`
+          : `"${item.title}" movido a borrador.`,
+      );
+      router.refresh();
+    } catch {
+      toast.error("Error de red al cambiar el estado del producto.");
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const handleSeedDemoCatalog = async () => {
     setSeedingDemo(true);
@@ -747,7 +783,15 @@ export function ProductsCatalogView({
                           </td>
 
                           <td className="py-3.5 px-3 whitespace-nowrap">
-                            <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isPublished}
+                              aria-label={`Cambiar estado de publicación de ${item.title}`}
+                              disabled={!canEdit || togglingId === item.id}
+                              onClick={() => void handleToggleStatus(item)}
+                              className="inline-flex items-center gap-2 cursor-pointer disabled:cursor-default disabled:opacity-70"
+                            >
                               <span
                                 aria-hidden="true"
                                 className={cn(
@@ -775,7 +819,7 @@ export function ProductsCatalogView({
                                       ? "Borrador"
                                       : "Archivado"}
                               </span>
-                            </div>
+                            </button>
                           </td>
 
                           <td className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">

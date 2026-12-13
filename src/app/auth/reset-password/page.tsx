@@ -57,12 +57,12 @@ function ResetPasswordContent() {
         {errorMsg && (
           <div
             role="alert"
-            className="border-l-2 border-obsidian-amber bg-obsidian-deep/80 px-4 py-3 text-xs text-obsidian-smoke flex flex-col gap-2"
+            className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-[12px] font-medium text-[var(--accent-coral-text)] flex flex-col gap-2"
           >
             <span>{errorMsg}</span>
             <Link
               href="/auth/forgot-password"
-              className="text-obsidian-turquoise underline"
+              className="font-semibold text-[var(--accent-teal-text)] underline"
             >
               Solicitar un nuevo enlace →
             </Link>
@@ -96,7 +96,7 @@ function ResetPasswordContent() {
           />
         </HairlineField>
 
-        <Button type="submit" variant="turquoise" disabled={submitting}>
+        <Button type="submit" variant="teal" disabled={submitting}>
           <span>{submitting ? "Actualizando..." : "Guardar nueva contraseña"}</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Button>

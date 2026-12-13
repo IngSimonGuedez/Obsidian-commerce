@@ -3,14 +3,21 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, CheckCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bell,
+  BellDot,
+  CheckCheck,
+  Inbox,
+  ShieldCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import type {
   MerchantNotificationItem,
   NotificationFilter,
 } from "@/modules/platform-ops/notifications.service";
 import { Button } from "@/shared/ui/button";
-import { EditorialEmptyState } from "@/shared/ui/empty-and-loading";
+import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 const FILTERS: readonly { id: NotificationFilter; label: string }[] = [
@@ -29,6 +36,13 @@ const CATEGORY_LABELS: Record<string, string> = {
   SYSTEM: "Sistema",
 };
 
+const CATEGORY_TONES: Record<string, string> = {
+  ORDERS: "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]",
+  INVENTORY: "bg-[var(--accent-peach-soft)] text-[var(--accent-peach-text)]",
+  ACCOUNT: "bg-[var(--accent-coral-soft)] text-[var(--accent-coral-text)]",
+  SYSTEM: "bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
+};
+
 export interface MerchantNotificationsViewProps {
   storeSlug: string;
   storeTimezone: string;
@@ -37,9 +51,7 @@ export interface MerchantNotificationsViewProps {
 }
 
 /**
- * `#029` Operational Notifications Feed:
- * - Hairline dash filter index (`— Todas`, `Sin leer`, `Pedidos`…)
- * - Frameless chronological vertical thread (zero repetitive card boxes)
+ * `#029` Split Enterprise Operational Notifications Inbox
  */
 export function MerchantNotificationsView({
   storeSlug,
@@ -58,6 +70,11 @@ export function MerchantNotificationsView({
     if (filter === "UNREAD") return !item.isRead;
     return item.category === filter;
   });
+
+  const inventoryAlertsCount = items.filter(
+    (it) => it.category === "INVENTORY",
+  ).length;
+  const readCount = Math.max(0, items.length - unreadCount);
 
   const formatTimestamp = (raw: Date | string) => {
     const dt = raw instanceof Date ? raw : new Date(raw);
@@ -90,6 +107,8 @@ export function MerchantNotificationsView({
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
       router.refresh();
+    } catch {
+      toast.error("Error de red al marcar la notificación como leída.");
     } finally {
       setBusy(false);
     }
@@ -112,148 +131,209 @@ export function MerchantNotificationsView({
       setUnreadCount(0);
       toast.success("Todas las notificaciones quedaron marcadas como leídas.");
       router.refresh();
+    } catch {
+      toast.error("Error de red al actualizar la bandeja de notificaciones.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="flex flex-col gap-10 max-w-4xl">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.03em] text-obsidian-smoke">
-            Despacho de{" "}
-            <span className="font-editorial italic text-obsidian-amber font-normal">
-              notificaciones
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+              General · Notificaciones (#029)
             </span>
-          </h1>
-          <p className="text-sm text-obsidian-secondary">
-            Señales operativas de pedidos, inventario y estado de cuenta para este comercio.
-          </p>
+            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Centro de Notificaciones
+            </h1>
+            <p className="text-[13px] text-[#98A2A6] max-w-xl">
+              Señales operativas de pedidos, inventario, seguridad y estado de cuenta para este comercio.
+            </p>
+          </div>
+
+          <Button
+            variant="white-pill"
+            disabled={busy || unreadCount === 0}
+            onClick={() => void handleMarkAllRead()}
+          >
+            <CheckCheck className="size-4" aria-hidden="true" />
+            <span>Marcar todas como leídas ({unreadCount})</span>
+          </Button>
+        </div>
+      }
+      kpiCards={
+        <>
+          <SplitKpiCard
+            label="Total Registros"
+            value={String(items.length)}
+            deltaText="Historial reciente"
+            icon={<Inbox className="size-5 stroke-[1.75]" />}
+            iconTone="teal"
+            sparkline={[4, 6, 5, 7, 8, Math.max(items.length, 4)]}
+          />
+          <SplitKpiCard
+            label="Sin Leer"
+            value={String(unreadCount)}
+            deltaText={unreadCount > 0 ? "Pendientes de revisión" : "Bandeja al día"}
+            trend={unreadCount > 0 ? "negative" : "positive"}
+            icon={<BellDot className="size-5 stroke-[1.75]" />}
+            iconTone="coral"
+            sparkline={unreadCount > 0 ? [5, 4, 6, 4, 3, unreadCount] : [2, 1, 1, 0, 0]}
+          />
+          <SplitKpiCard
+            label="Alertas Inventario"
+            value={String(inventoryAlertsCount)}
+            deltaText="Eventos de stock"
+            icon={<Bell className="size-5 stroke-[1.75]" />}
+            iconTone="peach"
+            sparkline={[1, 2, 1, 2, Math.max(1, inventoryAlertsCount)]}
+          />
+          <SplitKpiCard
+            label="Atendidas"
+            value={String(readCount)}
+            deltaText="Confirmadas por el equipo"
+            icon={<ShieldCheck className="size-5 stroke-[1.75]" />}
+            iconTone="teal"
+            sparkline={[2, 3, 4, 5, Math.max(readCount, 2)]}
+          />
+        </>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        {/* Filter Pill Strip */}
+        <div
+          role="tablist"
+          aria-label="Filtro de notificaciones"
+          className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-1.5 w-fit"
+        >
+          {FILTERS.map((f) => {
+            const active = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-[var(--bg-header)] text-white font-semibold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                {f.label}
+              </button>
+            );
+          })}
         </div>
 
-        <Button
-          variant="architectural"
-          size="sm"
-          disabled={busy || unreadCount === 0}
-          onClick={() => void handleMarkAllRead()}
-        >
-          <CheckCheck className="size-3.5" aria-hidden="true" />
-          <span>Marcar todas como leídas ({unreadCount})</span>
-        </Button>
-      </header>
-
-      {/* Hairline Editorial Dash Filter Bar */}
-      <div
-        role="tablist"
-        aria-label="Filtro de notificaciones"
-        className="flex flex-wrap items-center gap-6 border-b border-[var(--hairline-subtle)] pb-4"
-      >
-        {FILTERS.map((f) => {
-          const active = filter === f.id;
-          return (
-            <button
-              key={f.id}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              onClick={() => setFilter(f.id)}
-              className={cn(
-                "flex min-h-8 items-center gap-2 text-xs transition-colors cursor-pointer",
-                active
-                  ? "text-obsidian-smoke font-medium"
-                  : "text-obsidian-muted hover:text-obsidian-secondary",
-              )}
-            >
-              {active ? (
-                <span className="inline-block h-[1.5px] w-4 bg-obsidian-turquoise" aria-hidden="true" />
+        {/* Notifications Card List */}
+        <section className="split-card overflow-hidden">
+          {visibleItems.length === 0 ? (
+            <div className="p-12 text-center flex flex-col items-center gap-3">
+              <div className="flex size-12 items-center justify-center rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                <Bell className="size-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
+                Bandeja despejada en este filtro
+              </h2>
+              <p className="text-[13px] text-[var(--text-secondary)] max-w-md">
+                No existen notificaciones pendientes bajo el criterio seleccionado.
+              </p>
+              {filter !== "ALL" ? (
+                <Button variant="teal-soft" size="sm" onClick={() => setFilter("ALL")}>
+                  Ver historial completo
+                </Button>
               ) : null}
-              <span>{f.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Frameless Chronological Thread */}
-      {visibleItems.length === 0 ? (
-        <EditorialEmptyState
-          coordinate=".02"
-          title="Bandeja despejada"
-          editorialPhrase="en este filtro."
-          description="No existen notificaciones pendientes bajo el criterio seleccionado."
-          actionLabel={filter !== "ALL" ? "Ver historial completo" : undefined}
-          onAction={filter !== "ALL" ? () => setFilter("ALL") : undefined}
-        />
-      ) : (
-        <ol className="relative ml-2 border-l border-[var(--hairline-strong)] pl-7 divide-y divide-[var(--hairline-subtle)]">
-          {visibleItems.map((item) => (
-            <li
-              key={item.id}
-              className="relative py-6 first:pt-1 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute -left-[31.5px] top-7 first:top-2.5 size-2 rounded-full",
-                  item.isRead
-                    ? "bg-obsidian-blue-gray"
-                    : item.category === "ACCOUNT"
-                      ? "bg-obsidian-amber"
-                      : "bg-obsidian-turquoise",
-                )}
-              />
-
-              <div className="flex flex-col gap-1.5 max-w-2xl">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-mono-tech text-[11px] text-obsidian-muted">
-                    {CATEGORY_LABELS[item.category] ?? item.category}
-                  </span>
-                  <span className="font-mono-tech text-[11px] text-obsidian-muted tabular-nums">
-                    {formatTimestamp(item.createdAt)}
-                  </span>
-                </div>
-
-                <h2
+            </div>
+          ) : (
+            <ol className="divide-y divide-[var(--border-color)]">
+              {visibleItems.map((item) => (
+                <li
+                  key={item.id}
                   className={cn(
-                    "text-base tracking-[-0.015em]",
+                    "px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors",
                     item.isRead
-                      ? "font-normal text-obsidian-secondary"
-                      : "font-medium text-obsidian-smoke",
+                      ? "bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)]/50"
+                      : "bg-[var(--accent-teal-soft)]/25 hover:bg-[var(--accent-teal-soft)]/40",
                   )}
                 >
-                  {item.title}
-                </h2>
-                <p className="text-xs leading-relaxed text-obsidian-muted">
-                  {item.body}
-                </p>
-              </div>
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mt-1.5 size-2.5 shrink-0 rounded-full",
+                        item.isRead
+                          ? "bg-[var(--border-strong)]"
+                          : item.category === "ACCOUNT"
+                            ? "bg-[var(--accent-coral)]"
+                            : "bg-[var(--accent-teal)]",
+                      )}
+                    />
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em]",
+                            CATEGORY_TONES[item.category] ??
+                              "bg-[var(--bg-subtle)] text-[var(--text-secondary)]",
+                          )}
+                        >
+                          {CATEGORY_LABELS[item.category] ?? item.category}
+                        </span>
+                        <span className="font-mono-tech text-[11px] text-[var(--text-muted)] tabular-nums">
+                          {formatTimestamp(item.createdAt)}
+                        </span>
+                      </div>
 
-              <div className="flex items-center gap-4 shrink-0">
-                {item.actionHref ? (
-                  <Link
-                    href={item.actionHref}
-                    className="inline-flex min-h-8 items-center gap-1 text-xs text-obsidian-turquoise hover:underline"
-                  >
-                    <span>Revisar</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                ) : null}
+                      <h2
+                        className={cn(
+                          "text-[14px] tracking-[-0.01em]",
+                          item.isRead
+                            ? "font-medium text-[var(--text-secondary)]"
+                            : "font-bold text-[var(--text-primary)]",
+                        )}
+                      >
+                        {item.title}
+                      </h2>
+                      <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                        {item.body}
+                      </p>
+                    </div>
+                  </div>
 
-                {!item.isRead ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleMarkRead(item.id)}
-                    className="min-h-8 border-b border-obsidian-blue-gray text-xs text-obsidian-secondary hover:text-obsidian-smoke hover:border-obsidian-turquoise transition-colors cursor-pointer"
-                  >
-                    Marcar leída
-                  </button>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
+                  <div className="flex items-center gap-3 shrink-0 pl-6 sm:pl-0">
+                    {item.actionHref ? (
+                      <Link
+                        href={item.actionHref}
+                        className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--accent-teal-soft)] px-3 text-[12px] font-semibold text-[var(--accent-teal-text)] hover:opacity-90"
+                      >
+                        <span>Revisar</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    ) : null}
+
+                    {!item.isRead ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleMarkRead(item.id)}
+                        className="h-8 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] px-3 text-[12px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                      >
+                        Marcar leída
+                      </button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+    </SplitPageFrame>
   );
 }

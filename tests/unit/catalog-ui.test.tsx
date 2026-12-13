@@ -83,6 +83,71 @@ describe("Epic 005 — OBSIDIAN Catalog, Variant Studio & Kardex UI", () => {
     expect(screen.getByText("ARCHIVAR")).toBeInTheDocument();
   });
 
+  it("toggles product publication status inline via PATCH switch on #031", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ productId: "prod-1", status: "DRAFT" }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    render(
+      <ThemeProvider>
+        <ProductsCatalogView
+          storeSlug="atelier-sur"
+          canEdit={true}
+          initialPlanUsage={{
+            planTier: "FREE",
+            usedProducts: 1,
+            maxProducts: 25,
+            canCreateMore: true,
+          }}
+          categories={[]}
+          initialProducts={[
+            {
+              id: "prod-1",
+              storeId: "store-1",
+              categoryId: null,
+              categoryName: null,
+              title: "Lámpara Akari Obsidian",
+              slug: "lampara-akari-obsidian",
+              subtitle: null,
+              brandName: "Atelier Sur",
+              productKind: "PHYSICAL",
+              status: "ACTIVE",
+              trackInventory: true,
+              allowBackorder: false,
+              hasHistoricalOrders: false,
+              leadImageUrl: null,
+              leadSku: "AKR-001",
+              minPriceMinor: 42000,
+              formattedMinPrice: "$420.00",
+              totalStockOnHand: 12,
+              variantCount: 1,
+              updatedAt: new Date("2026-12-12T10:00:00Z"),
+            },
+          ]}
+        />
+      </ThemeProvider>,
+    );
+
+    const statusSwitch = screen.getByRole("switch", {
+      name: /Cambiar estado de publicación de Lámpara Akari Obsidian/i,
+    });
+    expect(statusSwitch).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(statusSwitch);
+
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalledWith(
+        "/api/stores/atelier-sur/catalog/products/prod-1",
+        expect.objectContaining({
+          method: "PATCH",
+        }),
+      );
+      expect(statusSwitch).toHaveAttribute("aria-checked", "false");
+    });
+  });
+
   it("updates Live Showcase Preview in #032/#033 and generates Cartesian variants across option axes", () => {
     render(
       <ThemeProvider>

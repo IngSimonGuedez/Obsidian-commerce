@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADA — SPLIT ENTERPRISE FASE 1 (6/6)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADA — SPLIT ENTERPRISE INTEGRAL (7/7)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       6 tareas
-Completadas: 6
+Total:       7 tareas
+Completadas: 7
 En curso:    0
 Pendientes:  0
 ```
@@ -54,3 +54,6 @@ Pendientes:  0
 
 - [x] **T-06** — Reemplazar `DESIGN.md`, tokens globales (con `Split Estándar` como tema predeterminado + `Oscuro` + `Protector de Vista`), fuente `Inter`, `MerchantWorkspaceShell` (barra horizontal oscura con muesca `▼` y desplegable compacto de 10 módulos), Dashboard `#028` (resumen financiero oscuro + 4 KPIs superpuestos + gráficas duales) y Catálogo `#031`–`#037` (rail de categorías teal, tabla limpia, estudio, variantes y Kardex) validado con `impeccable` + `emil-design-eng` + `web-design-guidelines`
   - **Validación ejecutada:** `tsc --noEmit` (0 errores), Vitest (`14/14` archivos · `53/53` tests) y `next build` limpio (`42` rutas) preservando PostgreSQL, APIs y las 20 piezas demo
+
+- [x] **T-07** — Completar Fase 2 del rediseño Split Enterprise + correcciones UX/errores: migrar las 6 vistas restantes del comerciante (`#029`, `#063`, `#067`, `#090`, `#091`, `#092`), Auth (`#018`–`#022`), Portafolio (`/stores` `#026`) y Onboarding (`/onboarding` `#027`); añadir click-outside en popovers del shell, toggle de publicación directo (`PATCH`) en `#031`, manejo `catch` de red en formularios y pulido Split Enterprise en `form-controls`, `SplitConfirmDialog` y `ArchitecturalDrawer`
+  - **Validación ejecutada:** `tsc --noEmit` (0 errores), Vitest (`14/14` archivos · `54/54` tests) y `next build` limpio (`42` rutas)

@@ -14,7 +14,7 @@ export interface HairlineFieldProps {
 }
 
 /**
- * Architectural form field wrapper using WCAG AA compliant micro-coordinates (`01`, `02`).
+ * Split Enterprise form field wrapper with crisp WCAG AA labels and error messaging.
  */
 export function HairlineField({
   label,
@@ -28,14 +28,18 @@ export function HairlineField({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label
         htmlFor={htmlFor}
-        className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-obsidian-secondary"
+        className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]"
       >
-        {index && <span className="font-mono-tech text-obsidian-muted">{index}</span>}
+        {index && (
+          <span className="font-mono-tech text-[10px] text-[var(--text-muted)]">
+            {index}
+          </span>
+        )}
         <span>{label}</span>
       </label>
       {children}
       {error && (
-        <p role="alert" className="text-xs text-obsidian-amber">
+        <p role="alert" className="text-[12px] font-medium text-[var(--accent-coral-text)]">
           {error}
         </p>
       )}
@@ -44,8 +48,8 @@ export function HairlineField({
 }
 
 /**
- * Frameless bottom-hairline input using 16px on mobile (`text-base sm:text-sm`)
- * to prevent iOS Safari auto-zoom.
+ * Clean Split Enterprise input using `16px` on mobile (`text-base sm:text-sm`)
+ * to prevent iOS Safari auto-zoom, with rounded frame and teal focus ring.
  */
 export const HairlineInput = React.forwardRef<
   HTMLInputElement,
@@ -55,7 +59,7 @@ export const HairlineInput = React.forwardRef<
     <input
       ref={ref}
       className={cn(
-        "h-11 w-full border-0 border-b border-obsidian-blue-gray bg-transparent px-0 text-base sm:text-sm text-obsidian-smoke placeholder:text-obsidian-muted transition-colors duration-150 focus:border-obsidian-turquoise focus:outline-none",
+        "h-11 w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 text-base sm:text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:border-[var(--accent-teal)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:opacity-70",
         className,
       )}
       {...props}
@@ -76,7 +80,7 @@ export interface HairlineSelectProps
 }
 
 /**
- * Bottom-hairline native select using semantic OBSIDIAN tokens.
+ * Native select styled cleanly across Split, Dark, and Eye-Care atmospheres.
  */
 export function HairlineSelect({
   options,
@@ -87,7 +91,7 @@ export function HairlineSelect({
     <div className="relative flex items-center">
       <select
         className={cn(
-          "h-11 w-full appearance-none border-0 border-b border-obsidian-blue-gray bg-transparent pr-7 text-base sm:text-sm text-obsidian-smoke transition-colors duration-150 focus:border-obsidian-turquoise focus:outline-none cursor-pointer",
+          "h-11 w-full appearance-none rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] pl-3.5 pr-9 text-base sm:text-[13px] text-[var(--text-primary)] transition-colors duration-150 focus:border-[var(--accent-teal)] focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:opacity-70",
           className,
         )}
         {...props}
@@ -96,14 +100,14 @@ export function HairlineSelect({
           <option
             key={opt.value}
             value={opt.value}
-            className="bg-obsidian-graphite text-obsidian-smoke"
+            className="bg-[var(--bg-card)] text-[var(--text-primary)]"
           >
             {opt.label}
           </option>
         ))}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute right-0 size-4 text-obsidian-muted"
+        className="pointer-events-none absolute right-3 size-4 text-[var(--text-muted)]"
         aria-hidden="true"
       />
     </div>
@@ -111,7 +115,7 @@ export function HairlineSelect({
 }
 
 /**
- * Bottom-hairline editorial textarea with live character count.
+ * Clean rounded textarea with live character count.
  */
 export function HairlineTextarea({
   id,
@@ -138,10 +142,10 @@ export function HairlineTextarea({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full resize-none border-0 border-b border-obsidian-blue-gray bg-transparent py-2 text-base sm:text-sm leading-relaxed text-obsidian-smoke placeholder:text-obsidian-muted transition-colors focus:border-obsidian-turquoise focus:outline-none disabled:opacity-60"
+        className="w-full resize-none rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2.5 text-base sm:text-[13px] leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-teal)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:opacity-70"
       />
       <div className="flex justify-end">
-        <span className="font-mono-tech text-xs text-obsidian-muted tabular-nums">
+        <span className="font-mono-tech text-[11px] text-[var(--text-muted)] tabular-nums">
           {value.length} / {maxLength}
         </span>
       </div>
@@ -150,7 +154,7 @@ export function HairlineTextarea({
 }
 
 /**
- * Minimalist architectural toggle switch (`Publicado` / `Edición privada`).
+ * Split Enterprise pill switch matching the Reference Products table toggle.
  */
 export function ArchitecturalToggle({
   checked,
@@ -171,22 +175,18 @@ export function ArchitecturalToggle({
     >
       <span
         className={cn(
-          "relative inline-flex h-5 w-9 items-center rounded-full border transition-colors duration-150",
-          checked
-            ? "border-obsidian-turquoise/60 bg-obsidian-turquoise/20"
-            : "border-obsidian-blue-gray bg-obsidian-bg",
+          "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150",
+          checked ? "bg-[var(--accent-teal)]" : "bg-[var(--border-strong)]",
         )}
       >
         <span
           className={cn(
-            "inline-block size-3 rounded-full transition-transform duration-150",
-            checked
-              ? "translate-x-5 bg-obsidian-turquoise"
-              : "translate-x-1 bg-obsidian-muted",
+            "inline-block size-3.5 rounded-full bg-white shadow-xs transition-transform duration-150",
+            checked ? "translate-x-[18px]" : "translate-x-[3px]",
           )}
         />
       </span>
-      <span className="text-xs tracking-wide text-obsidian-smoke group-hover:text-obsidian-turquoise transition-colors">
+      <span className="text-[13px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-teal)] transition-colors">
         {label}
       </span>
     </button>
@@ -194,7 +194,7 @@ export function ArchitecturalToggle({
 }
 
 /**
- * Quiet architectural media frame replacing loud dashed upload boxes.
+ * Clean media upload frame.
  */
 export function ArchitecturalMediaFrame({
   fileName,
@@ -204,22 +204,25 @@ export function ArchitecturalMediaFrame({
   onAttachSample: (name: string) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border border-obsidian-blue-gray/80 bg-obsidian-bg/75 px-4 py-3.5">
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] px-4 py-3.5">
       <div className="flex items-center gap-3 min-w-0">
-        <Upload className="size-4 text-obsidian-amber shrink-0 stroke-[1.5]" aria-hidden="true" />
+        <Upload
+          className="size-4 text-[var(--accent-teal)] shrink-0 stroke-[1.75]"
+          aria-hidden="true"
+        />
         <div className="min-w-0">
-          <p className="text-xs text-obsidian-smoke truncate">
+          <p className="text-[13px] font-medium text-[var(--text-primary)] truncate">
             {fileName ?? "Lámina principal sin adjuntar (WEBP / PNG · máx. 5MB)"}
           </p>
-          <p className="text-xs text-obsidian-muted">
-            Iluminación editorial recomendada · proporción 4:5
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Iluminación recomendada · proporción 4:5
           </p>
         </div>
       </div>
       <button
         type="button"
         onClick={() => onAttachSample("monolith-edition-01.webp")}
-        className="shrink-0 min-h-9 inline-flex items-center border-b border-obsidian-turquoise pb-0.5 text-xs text-obsidian-turquoise hover:opacity-80 cursor-pointer"
+        className="shrink-0 rounded-full bg-[var(--accent-teal-soft)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--accent-teal-text)] hover:opacity-85 cursor-pointer"
       >
         {fileName ? "Reemplazar" : "Cargar lámina"}
       </button>

@@ -59,7 +59,7 @@ export default function LoginPage() {
           <span>¿Aún no tienes cuenta en OBSIDIAN?</span>
           <Link
             href="/auth/register"
-            className="font-medium text-obsidian-turquoise hover:underline"
+            className="font-semibold text-[var(--accent-teal-text)] hover:underline"
           >
             Crear cuenta gratuita →
           </Link>
@@ -70,7 +70,7 @@ export default function LoginPage() {
         {errorMsg && (
           <div
             role="alert"
-            className="border-l-2 border-obsidian-amber bg-obsidian-deep/80 px-4 py-3 text-xs text-obsidian-smoke"
+            className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-[12px] font-medium text-[var(--accent-coral-text)]"
           >
             {errorMsg}
           </div>
@@ -104,7 +104,7 @@ export default function LoginPage() {
               type="button"
               aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
               onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-0 flex size-10 items-center justify-center text-obsidian-muted hover:text-obsidian-smoke cursor-pointer"
+              className="absolute right-1 flex size-9 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="size-4" aria-hidden="true" />
@@ -118,7 +118,7 @@ export default function LoginPage() {
         <div className="flex items-center justify-end">
           <Link
             href="/auth/forgot-password"
-            className="text-xs text-obsidian-muted hover:text-obsidian-amber transition-colors"
+            className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-teal-text)] transition-colors"
           >
             ¿Olvidaste tu contraseña?
           </Link>
@@ -126,7 +126,7 @@ export default function LoginPage() {
 
         <Button
           type="submit"
-          variant="turquoise"
+          variant="teal"
           disabled={submitting}
           className="w-full"
         >

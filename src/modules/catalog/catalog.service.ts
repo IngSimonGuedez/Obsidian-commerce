@@ -835,6 +835,69 @@ export class CatalogService {
   }
 
   /**
+   * `#031` Fast status toggle (`ACTIVE` <-> `DRAFT` / `ARCHIVED`) from the catalog table
+   * enforcing RBAC and `CB-03` digital deliverable requirement before activation.
+   */
+  public async updateProductStatus(params: {
+    actorUserId: string;
+    storeSlug: string;
+    productId: string;
+    status: ProductStatus;
+  }): Promise<{ productId: string; status: ProductStatus }> {
+    const { store, role } = await requireAuthorizedStoreMembership(this.db, {
+      actorUserId: params.actorUserId,
+      storeSlug: params.storeSlug,
+    });
+    assertStoreAdminRole(role);
+
+    const [product] = await this.db
+      .select()
+      .from(catalogProducts)
+      .where(
+        and(
+          eq(catalogProducts.id, params.productId),
+          eq(catalogProducts.storeId, store.id),
+        ),
+      );
+    if (!product) {
+      throw new ResourceNotFoundError("El producto");
+    }
+
+    if (
+      params.status === "ACTIVE" &&
+      product.productKind === "DIGITAL" &&
+      !product.digitalAssetKey &&
+      !product.digitalExternalUrl
+    ) {
+      throw new DigitalDeliverableRequiredError();
+    }
+
+    await this.db
+      .update(catalogProducts)
+      .set({ status: params.status, updatedAt: nowUtc() })
+      .where(
+        and(
+          eq(catalogProducts.id, product.id),
+          eq(catalogProducts.storeId, store.id),
+        ),
+      );
+
+    await this.audit.record({
+      storeId: store.id,
+      actorUserId: params.actorUserId,
+      action: "catalog.product_status_toggled",
+      entityType: "catalog_product",
+      entityId: product.id,
+      metadata: {
+        previousStatus: product.status,
+        nextStatus: params.status,
+      },
+    });
+
+    return { productId: product.id, status: params.status };
+  }
+
+  /**
    * Lists every variant across the store for `#036` Variants Matrix & SKU Explorer.
    */
   public async listAllVariantsForStore(params: {

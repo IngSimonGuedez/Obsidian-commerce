@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import {
   COUNTRY_COMMERCE_PRESETS,
@@ -14,58 +14,38 @@ import type { ProductFocusType } from "@/shared/db/schema";
 import { CURRENCY_CATALOG, type CurrencyCode } from "@/shared/domain/money";
 import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { Button } from "@/shared/ui/button";
-import { EditorialStepper, type EditorialStep } from "@/shared/ui/editorial-stepper";
 import {
   HairlineField,
   HairlineInput,
   HairlineSelect,
 } from "@/shared/ui/form-controls";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 const DRAFT_STORAGE_KEY = "obsidian_onboarding_draft_v1";
 
-const STUDIO_STEPS: EditorialStep[] = [
-  {
-    id: "identity",
-    code: "01",
-    label: "Empresa y Tienda",
-    editorialHint: "Razón comercial e identificador único",
-  },
-  {
-    id: "region",
-    code: "02",
-    label: "País y Divisa",
-    editorialHint: "Localización LATAM e ISO 4217",
-  },
-  {
-    id: "catalog",
-    code: "03",
-    label: "Rubro y Oferta",
-    editorialHint: "Modelo comercial y tipo de bienes",
-  },
-  {
-    id: "launch",
-    code: "04",
-    label: "Estética y Operación",
-    editorialHint: "Dirección inicial, cobros y envíos",
-  },
-];
+const STUDIO_STEPS = [
+  { id: "identity", code: "01", label: "Empresa y Tienda" },
+  { id: "region", code: "02", label: "País y Divisa" },
+  { id: "catalog", code: "03", label: "Rubro y Oferta" },
+  { id: "launch", code: "04", label: "Estética y Operación" },
+] as const;
 
 const THEME_DIRECTIONS = [
   {
     id: "obsidian-monolith",
-    name: "Monolith Noir",
-    note: "Arquitectura oscura, contraste mineral y galería silenciosa",
+    name: "Split Enterprise",
+    note: "Cabecera carbón, lienzo blanco limpio y foco absoluto en productos",
   },
   {
     id: "atelier-editorial",
     name: "Atelier Editorial",
-    note: "Tipografía serif monumental y ritmo de revista impresa",
+    note: "Tipografía expresiva y narrativa de colección boutique",
   },
   {
     id: "industrial-grid",
     name: "Industrial Precision",
-    note: "Retícula expuesta de 1px para catálogos técnicos de alto volumen",
+    note: "Retícula estructurada para catálogos técnicos de alto volumen",
   },
 ] as const;
 
@@ -114,8 +94,7 @@ const DEFAULT_DRAFT: OnboardingDraftState = {
 };
 
 /**
- * Guided 4-Chapter Store Onboarding Studio (`#027`) with local draft persistence,
- * reactive LATAM country-to-currency/timezone presets, and a 1px bronze Live Blueprint Dossier.
+ * Split Enterprise Guided 4-Chapter Store Onboarding Studio (`#027`)
  */
 export function OnboardingStudio({
   userEmail,
@@ -248,482 +227,539 @@ export function OnboardingStudio({
   const currencyDef = CURRENCY_CATALOG[draft.currencyCode];
 
   return (
-    <div className="relative min-h-screen px-6 py-8 sm:px-14 sm:py-11 flex flex-col gap-10">
-      {/* Top Studio Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline-subtle)] pb-6">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="inline-flex items-center gap-3">
-            <svg viewBox="0 0 36 36" className="size-7 shrink-0" aria-hidden="true">
-              <polygon points="18,3 32,11 18,19 4,11" fill="var(--obsidian-turquoise)" />
-              <polygon points="4,11 18,19 18,33 4,25" fill="var(--obsidian-slate)" />
-              <polygon points="32,11 18,19 18,33 32,25" fill="var(--obsidian-surface-low)" />
-            </svg>
-            <span className="text-sm font-medium tracking-[-0.02em] text-obsidian-smoke">
-              OBSIDIAN · Onboarding
+    <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)]">
+      {/* Dark Carbon Top Navbar */}
+      <header className="sticky top-0 z-30 h-[76px] bg-[var(--bg-header)] text-white border-b border-[var(--border-dark)]">
+        <div className="mx-auto flex h-full w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-white text-[#161A1C]">
+              <ShoppingBag className="size-4 stroke-[2.2]" aria-hidden="true" />
+            </span>
+            <span
+              className="text-[16px] font-bold tracking-[-0.03em] text-white"
+              translate="no"
+            >
+              OBSIDIAN
             </span>
           </Link>
-          <span className="font-mono-tech text-xs text-obsidian-muted hidden sm:inline">
-            / .027
-          </span>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-obsidian-muted">
-          <AtmosphericModeSwitcher variant="compact" />
-          <span className="font-mono-tech tabular-nums">
-            Cuota Free: {freeStoresOwnedCount} / {maxFreeStores}
-          </span>
-          <span className="hidden sm:inline">{userEmail}</span>
-          <Link href="/stores" className="text-obsidian-turquoise hover:underline">
-            Mis tiendas →
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <AtmosphericModeSwitcher variant="compact" tone="dark-header" />
+            <span className="hidden sm:inline font-mono-tech text-[#98A2A6] tabular-nums">
+              Cuota Free: {freeStoresOwnedCount} / {maxFreeStores}
+            </span>
+            <span className="hidden md:inline text-[#858E91]">{userEmail}</span>
+            <Link
+              href="/stores"
+              className="rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#495256]"
+            >
+              Mis tiendas →
+            </Link>
+          </div>
         </div>
       </header>
 
-      {/* Editorial Coordinate Stepper */}
-      <EditorialStepper
-        steps={STUDIO_STEPS}
-        activeIndex={draft.step}
-        onStepChange={(idx) => setDraft((prev) => ({ ...prev, step: idx }))}
-      />
+      <SplitPageFrame
+        headerContent={
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858E91]">
+                Onboarding Inicial (#027)
+              </span>
+              <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+                Aprovisiona tu Nueva Tienda
+              </h1>
+              <p className="text-[13px] text-[#98A2A6] max-w-2xl">
+                Configura identidad, país, moneda ISO 4217 y canales operativos en 4 pasos guiados.
+              </p>
+            </div>
 
-      {/* Asymmetrical 7/5 Architectural Blueprint Split */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
-        {/* Left 7-Col Elevated Graphite Configuration Slab */}
-        <section className="obsidian-elevated-slab xl:col-span-7 border border-obsidian-blue-gray/75 p-7 sm:p-10 flex flex-col gap-8">
-          {errorMsg && (
-            <div
-              role="alert"
-              className="border-l-2 border-obsidian-amber bg-obsidian-deep/85 px-4 py-3 text-xs text-obsidian-smoke"
+            {/* Clean Stepper Bar inside Dark Header */}
+            <nav
+              aria-label="Pasos del onboarding"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-2.5"
             >
-              {errorMsg}
-            </div>
-          )}
-
-          {draft.step === 0 && (
-            <div className="flex flex-col gap-7">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-light tracking-[-0.025em] text-obsidian-smoke">
-                  Identidad comercial
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm text-obsidian-secondary">
-                  Define el nombre legal/operativo y el identificador único de tu escaparate.
-                </p>
+              {STUDIO_STEPS.map((st, idx) => {
+                const active = draft.step === idx;
+                const completed = idx < draft.step;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setDraft((prev) => ({ ...prev, step: idx }))}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer",
+                      active
+                        ? "border-white bg-white text-[#171B1D] font-bold"
+                        : completed
+                          ? "border-[#0787A4]/60 bg-[#0787A4]/20 text-white font-medium"
+                          : "border-[var(--border-dark)] bg-[var(--bg-header-secondary)] text-[#98A2A6] hover:text-white",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex size-6 shrink-0 items-center justify-center rounded-full font-mono-tech text-[11px] font-bold",
+                        active
+                          ? "bg-[#161A1C] text-white"
+                          : completed
+                            ? "bg-[#0787A4] text-white"
+                            : "bg-[#2C3336] text-[#98A2A6]",
+                      )}
+                    >
+                      {completed ? <Check className="size-3.5" /> : st.code}
+                    </span>
+                    <span className="text-[12px] truncate">{st.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        }
+      >
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+          {/* Left 7-Col Form Card */}
+          <section className="split-card xl:col-span-7 p-6 sm:p-8 flex flex-col gap-7">
+            {errorMsg && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-[12px] font-medium text-[var(--accent-coral-text)]"
+              >
+                {errorMsg}
               </div>
+            )}
 
-              <HairlineField
-                index="01"
-                label="Nombre de la empresa o estudio"
-                htmlFor="onb-company"
-              >
-                <HairlineInput
-                  id="onb-company"
-                  value={draft.companyName}
-                  onChange={(e) =>
-                    setDraft((p) => ({ ...p, companyName: e.target.value }))
-                  }
-                  placeholder="Ej. Grupo Andino Diseño S.A.S."
-                />
-              </HairlineField>
+            {draft.step === 0 && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                    Identidad comercial
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    Define el nombre legal/operativo y el identificador único de tu escaparate.
+                  </p>
+                </div>
 
-              <HairlineField
-                index="02"
-                label="Nombre público de la tienda"
-                htmlFor="onb-store-name"
-              >
-                <HairlineInput
-                  id="onb-store-name"
-                  required
-                  value={draft.storeName}
-                  onChange={(e) =>
-                    setDraft((p) => ({ ...p, storeName: e.target.value }))
-                  }
-                  placeholder="Ej. Atelier Norte"
-                />
-              </HairlineField>
-
-              <HairlineField
-                index="03"
-                label="Subdominio deseado (opcional · se ajusta si ya existe)"
-                htmlFor="onb-slug"
-              >
-                <HairlineInput
-                  id="onb-slug"
-                  value={draft.customSlug}
-                  onChange={(e) =>
-                    setDraft((p) => ({ ...p, customSlug: e.target.value }))
-                  }
-                  placeholder={previewSlug}
-                  className="font-mono-tech"
-                />
-              </HairlineField>
-            </div>
-          )}
-
-          {draft.step === 1 && (
-            <div className="flex flex-col gap-7">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-light tracking-[-0.025em] text-obsidian-smoke">
-                  País, moneda y huso horario
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm text-obsidian-secondary">
-                  Al elegir tu país preconfiguramos automáticamente su divisa ISO 4217 y zona IANA.
-                </p>
-              </div>
-
-              <HairlineField index="04" label="País principal de operación" htmlFor="onb-country">
-                <HairlineSelect
-                  id="onb-country"
-                  value={draft.countryCode}
-                  onChange={(e) => handleCountryChange(e.target.value)}
-                  options={COUNTRY_COMMERCE_PRESETS.map((c) => ({
-                    value: c.countryCode,
-                    label: `${c.countryName} (${c.countryCode}) — ${c.taxLabel}`,
-                  }))}
-                />
-              </HairlineField>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
-                <HairlineField index="05" label="Moneda base de tienda" htmlFor="onb-currency">
-                  <HairlineSelect
-                    id="onb-currency"
-                    value={draft.currencyCode}
+                <HairlineField
+                  index="01"
+                  label="Nombre de la empresa o estudio"
+                  htmlFor="onb-company"
+                >
+                  <HairlineInput
+                    id="onb-company"
+                    value={draft.companyName}
                     onChange={(e) =>
-                      setDraft((p) => ({
-                        ...p,
-                        currencyCode: e.target.value as CurrencyCode,
-                      }))
+                      setDraft((p) => ({ ...p, companyName: e.target.value }))
                     }
-                    options={Object.values(CURRENCY_CATALOG).map((cur) => ({
-                      value: cur.code,
-                      label: `${cur.code} · ${cur.name} (${cur.symbol})`,
-                    }))}
+                    placeholder="Ej. Grupo Andino Diseño S.A.S."
                   />
                 </HairlineField>
 
-                <HairlineField index="06" label="Zona horaria (IANA)" htmlFor="onb-tz">
+                <HairlineField
+                  index="02"
+                  label="Nombre público de la tienda"
+                  htmlFor="onb-store-name"
+                >
                   <HairlineInput
-                    id="onb-tz"
-                    value={draft.timezone}
+                    id="onb-store-name"
+                    required
+                    value={draft.storeName}
                     onChange={(e) =>
-                      setDraft((p) => ({ ...p, timezone: e.target.value }))
+                      setDraft((p) => ({ ...p, storeName: e.target.value }))
                     }
+                    placeholder="Ej. Atelier Norte"
+                  />
+                </HairlineField>
+
+                <HairlineField
+                  index="03"
+                  label="Subdominio deseado (opcional · se ajusta si ya existe)"
+                  htmlFor="onb-slug"
+                >
+                  <HairlineInput
+                    id="onb-slug"
+                    value={draft.customSlug}
+                    onChange={(e) =>
+                      setDraft((p) => ({ ...p, customSlug: e.target.value }))
+                    }
+                    placeholder={previewSlug}
                     className="font-mono-tech"
                   />
                 </HairlineField>
               </div>
-            </div>
-          )}
-
-          {draft.step === 2 && (
-            <div className="flex flex-col gap-7">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-light tracking-[-0.025em] text-obsidian-smoke">
-                  Modelo comercial y catálogo
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm text-obsidian-secondary">
-                  Adapta los módulos iniciales del panel al tipo de productos que venderás.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
-                <HairlineField index="07" label="Tipo de negocio" htmlFor="onb-btype">
-                  <HairlineSelect
-                    id="onb-btype"
-                    value={draft.businessType}
-                    onChange={(e) =>
-                      setDraft((p) => ({ ...p, businessType: e.target.value }))
-                    }
-                    options={[
-                      { value: "Marca propia / D2C", label: "Marca propia / D2C" },
-                      { value: "Retail multimarca", label: "Retail multimarca" },
-                      { value: "Estudio creativo / Digital", label: "Estudio creativo / Digital" },
-                      { value: "Distribuidor especializado", label: "Distribuidor especializado" },
-                    ]}
-                  />
-                </HairlineField>
-
-                <HairlineField index="08" label="Categoría comercial" htmlFor="onb-cat">
-                  <HairlineSelect
-                    id="onb-cat"
-                    value={draft.commercialCategory}
-                    onChange={(e) =>
-                      setDraft((p) => ({
-                        ...p,
-                        commercialCategory: e.target.value,
-                      }))
-                    }
-                    options={[
-                      { value: "Diseño, Moda y Objetos", label: "Diseño, Moda y Objetos" },
-                      { value: "Tecnología y Electrónica", label: "Tecnología y Electrónica" },
-                      { value: "Hogar, Arquitectura y Mobiliario", label: "Hogar, Arquitectura y Mobiliario" },
-                      { value: "Cosmética y Bienestar", label: "Cosmética y Bienestar" },
-                      { value: "Software, Cursos y Activos Digitales", label: "Software, Cursos y Activos Digitales" },
-                    ]}
-                  />
-                </HairlineField>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-obsidian-secondary">
-                  09 · Naturaleza de los productos
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {(
-                    [
-                      { id: "PHYSICAL", title: "Físicos", sub: "Inventario y despacho" },
-                      { id: "DIGITAL", title: "Digitales", sub: "Entrega instantánea" },
-                      { id: "HYBRID", title: "Híbrido", sub: "Físicos + descargas" },
-                    ] as const
-                  ).map((item) => {
-                    const active = draft.productFocus === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setDraft((p) => ({ ...p, productFocus: item.id }))
-                        }
-                        className={cn(
-                          "min-h-16 p-4 text-left border transition-colors cursor-pointer",
-                          active
-                            ? "border-obsidian-turquoise bg-obsidian-bg text-obsidian-smoke"
-                            : "border-obsidian-blue-gray/60 bg-transparent text-obsidian-muted hover:text-obsidian-smoke",
-                        )}
-                      >
-                        <p className="text-sm font-medium">{item.title}</p>
-                        <p className="text-xs text-obsidian-muted mt-0.5">{item.sub}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {draft.step === 3 && (
-            <div className="flex flex-col gap-7">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-light tracking-[-0.025em] text-obsidian-smoke">
-                  Dirección estética, pagos y entregas
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm text-obsidian-secondary">
-                  Selecciona la composición base de tu tienda pública y tus canales operativos iniciales.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-obsidian-secondary">
-                  Dirección visual inicial del Storefront
-                </span>
-                <div className="grid grid-cols-1 gap-2.5">
-                  {THEME_DIRECTIONS.map((theme) => {
-                    const active = draft.themeTemplateId === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setDraft((p) => ({ ...p, themeTemplateId: theme.id }))
-                        }
-                        className={cn(
-                          "flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 text-left border transition-colors cursor-pointer",
-                          active
-                            ? "border-obsidian-amber bg-obsidian-bg text-obsidian-smoke"
-                            : "border-obsidian-blue-gray/60 text-obsidian-secondary hover:text-obsidian-smoke",
-                        )}
-                      >
-                        <span className="text-sm font-medium">{theme.name}</span>
-                        <span className="font-editorial italic text-base text-obsidian-amber">
-                          {theme.note}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="flex flex-col gap-2">
-                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-obsidian-secondary">
-                    Pasarelas iniciales
-                  </span>
-                  {PAYMENT_OPTIONS.map((opt) => {
-                    const checked = draft.paymentMethods.includes(opt.id);
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        aria-pressed={checked}
-                        onClick={() => toggleMultiOption("paymentMethods", opt.id)}
-                        className={cn(
-                          "min-h-11 px-3.5 text-left text-xs border transition-colors cursor-pointer flex items-center justify-between",
-                          checked
-                            ? "border-obsidian-turquoise bg-obsidian-bg text-obsidian-smoke"
-                            : "border-obsidian-blue-gray/50 text-obsidian-muted",
-                        )}
-                      >
-                        <span>{opt.label}</span>
-                        <span className="font-mono-tech text-[10px]">
-                          {checked ? "ACTIVO" : "—"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-obsidian-secondary">
-                    Logística inicial
-                  </span>
-                  {SHIPPING_OPTIONS.map((opt) => {
-                    const checked = draft.shippingMethods.includes(opt.id);
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        aria-pressed={checked}
-                        onClick={() => toggleMultiOption("shippingMethods", opt.id)}
-                        className={cn(
-                          "min-h-11 px-3.5 text-left text-xs border transition-colors cursor-pointer flex items-center justify-between",
-                          checked
-                            ? "border-obsidian-turquoise bg-obsidian-bg text-obsidian-smoke"
-                            : "border-obsidian-blue-gray/50 text-obsidian-muted",
-                        )}
-                      >
-                        <span>{opt.label}</span>
-                        <span className="font-mono-tech text-[10px]">
-                          {checked ? "ACTIVO" : "—"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Step Navigation Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline-subtle)] pt-6">
-            <Button
-              variant="architectural"
-              disabled={draft.step === 0}
-              onClick={() =>
-                setDraft((p) => ({ ...p, step: Math.max(0, p.step - 1) }))
-              }
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              <span>Capítulo anterior</span>
-            </Button>
-
-            {draft.step < STUDIO_STEPS.length - 1 ? (
-              <Button
-                variant="turquoise"
-                onClick={() => {
-                  if (draft.step === 0 && draft.storeName.trim().length < 2) {
-                    setErrorMsg("Ingresa un nombre público para tu tienda antes de avanzar.");
-                    return;
-                  }
-                  setErrorMsg(null);
-                  setDraft((p) => ({ ...p, step: p.step + 1 }));
-                }}
-              >
-                <span>Siguiente capítulo</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Button>
-            ) : (
-              <Button
-                variant="turquoise"
-                disabled={submitting || draft.storeName.trim().length < 2}
-                onClick={() => void handleProvisionStore()}
-              >
-                <span>
-                  {submitting
-                    ? "Aprovisionando tienda..."
-                    : "Crear arquitectura de tienda"}
-                </span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Button>
             )}
-          </div>
-        </section>
 
-        {/* Right 5-Col Live Storefront Blueprint Dossier (1px Warm Amber Frame) */}
-        <aside className="xl:col-span-5 border border-[var(--frame-amber)] bg-obsidian-deep/85 p-8 flex flex-col justify-between gap-8">
-          <div className="flex items-center justify-between border-b border-[var(--hairline-subtle)] pb-4">
-            <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-obsidian-amber">
-              Plano Vivo del Comercio
-            </span>
-            <span className="font-mono-tech text-xs text-obsidian-muted">
-              {emailVerified ? "LISTA PARA PUBLICAR" : "MODO BORRADOR"}
-            </span>
-          </div>
+            {draft.step === 1 && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                    País, moneda y huso horario
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    Al elegir tu país preconfiguramos automáticamente su divisa ISO 4217 y zona IANA.
+                  </p>
+                </div>
 
-          <div className="flex flex-col gap-2">
-            <p className="text-xs text-obsidian-muted">
-              {draft.companyName.trim() || "Empresa / Estudio Independiente"}
-            </p>
-            <h2
-              data-testid="onboarding-preview-name"
-              className="text-3xl font-light tracking-[-0.03em] text-obsidian-smoke"
-            >
-              {draft.storeName.trim() || "Nombre de tu Tienda"}
-            </h2>
-            <p
-              data-testid="onboarding-preview-domain"
-              className="font-mono-tech text-xs text-obsidian-turquoise"
-            >
-              {previewSlug}.localhost:3000
-            </p>
-          </div>
+                <HairlineField index="04" label="País principal de operación" htmlFor="onb-country">
+                  <HairlineSelect
+                    id="onb-country"
+                    value={draft.countryCode}
+                    onChange={(e) => handleCountryChange(e.target.value)}
+                    options={COUNTRY_COMMERCE_PRESETS.map((c) => ({
+                      value: c.countryCode,
+                      label: `${c.countryName} (${c.countryCode}) — ${c.taxLabel}`,
+                    }))}
+                  />
+                </HairlineField>
 
-          <dl className="grid grid-cols-2 gap-y-5 gap-x-4 border-t border-b border-[var(--hairline-subtle)] py-6 text-xs">
-            <div>
-              <dt className="text-obsidian-muted uppercase tracking-[0.12em] text-[10px]">
-                Jurisdicción
-              </dt>
-              <dd className="mt-1 text-obsidian-smoke">
-                {activeCountryPreset.countryName} · {activeCountryPreset.taxLabel}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-obsidian-muted uppercase tracking-[0.12em] text-[10px]">
-                Moneda &amp; Precisión
-              </dt>
-              <dd
-                data-testid="onboarding-preview-currency"
-                className="mt-1 font-mono-tech text-obsidian-smoke tabular-nums"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <HairlineField index="05" label="Moneda base de tienda" htmlFor="onb-currency">
+                    <HairlineSelect
+                      id="onb-currency"
+                      value={draft.currencyCode}
+                      onChange={(e) =>
+                        setDraft((p) => ({
+                          ...p,
+                          currencyCode: e.target.value as CurrencyCode,
+                        }))
+                      }
+                      options={Object.values(CURRENCY_CATALOG).map((cur) => ({
+                        value: cur.code,
+                        label: `${cur.code} · ${cur.name} (${cur.symbol})`,
+                      }))}
+                    />
+                  </HairlineField>
+
+                  <HairlineField index="06" label="Zona horaria (IANA)" htmlFor="onb-tz">
+                    <HairlineInput
+                      id="onb-tz"
+                      value={draft.timezone}
+                      onChange={(e) =>
+                        setDraft((p) => ({ ...p, timezone: e.target.value }))
+                      }
+                      className="font-mono-tech"
+                    />
+                  </HairlineField>
+                </div>
+              </div>
+            )}
+
+            {draft.step === 2 && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                    Modelo comercial y catálogo
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    Adapta los módulos iniciales del panel al tipo de productos que venderás.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <HairlineField index="07" label="Tipo de negocio" htmlFor="onb-btype">
+                    <HairlineSelect
+                      id="onb-btype"
+                      value={draft.businessType}
+                      onChange={(e) =>
+                        setDraft((p) => ({ ...p, businessType: e.target.value }))
+                      }
+                      options={[
+                        { value: "Marca propia / D2C", label: "Marca propia / D2C" },
+                        { value: "Retail multimarca", label: "Retail multimarca" },
+                        { value: "Estudio creativo / Digital", label: "Estudio creativo / Digital" },
+                        { value: "Distribuidor especializado", label: "Distribuidor especializado" },
+                      ]}
+                    />
+                  </HairlineField>
+
+                  <HairlineField index="08" label="Categoría comercial" htmlFor="onb-cat">
+                    <HairlineSelect
+                      id="onb-cat"
+                      value={draft.commercialCategory}
+                      onChange={(e) =>
+                        setDraft((p) => ({
+                          ...p,
+                          commercialCategory: e.target.value,
+                        }))
+                      }
+                      options={[
+                        { value: "Diseño, Moda y Objetos", label: "Diseño, Moda y Objetos" },
+                        { value: "Tecnología y Electrónica", label: "Tecnología y Electrónica" },
+                        { value: "Hogar, Arquitectura y Mobiliario", label: "Hogar, Arquitectura y Mobiliario" },
+                        { value: "Cosmética y Bienestar", label: "Cosmética y Bienestar" },
+                        { value: "Software, Cursos y Activos Digitales", label: "Software, Cursos y Activos Digitales" },
+                      ]}
+                    />
+                  </HairlineField>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                    09 · Naturaleza de los productos
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {(
+                      [
+                        { id: "PHYSICAL", title: "Físicos", sub: "Inventario y despacho" },
+                        { id: "DIGITAL", title: "Digitales", sub: "Entrega instantánea" },
+                        { id: "HYBRID", title: "Híbrido", sub: "Físicos + descargas" },
+                      ] as const
+                    ).map((item) => {
+                      const active = draft.productFocus === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            setDraft((p) => ({ ...p, productFocus: item.id }))
+                          }
+                          className={cn(
+                            "rounded-xl p-4 text-left border transition-colors cursor-pointer",
+                            active
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/50 text-[var(--text-primary)]"
+                              : "border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]",
+                          )}
+                        >
+                          <p className="text-[13px] font-bold text-[var(--text-primary)]">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                            {item.sub}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {draft.step === 3 && (
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                    Dirección estética, pagos y entregas
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    Selecciona la composición base de tu tienda pública y tus canales operativos iniciales.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                    Dirección visual inicial del Storefront
+                  </span>
+                  <div className="grid grid-cols-1 gap-2.5">
+                    {THEME_DIRECTIONS.map((theme) => {
+                      const active = draft.themeTemplateId === theme.id;
+                      return (
+                        <button
+                          key={theme.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            setDraft((p) => ({ ...p, themeTemplateId: theme.id }))
+                          }
+                          className={cn(
+                            "flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl p-4 text-left border transition-colors cursor-pointer",
+                            active
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/45"
+                              : "border-[var(--border-color)] hover:border-[var(--border-strong)]",
+                          )}
+                        >
+                          <span className="text-[14px] font-bold text-[var(--text-primary)]">
+                            {theme.name}
+                          </span>
+                          <span className="text-[12px] text-[var(--text-secondary)]">
+                            {theme.note}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                      Pasarelas iniciales
+                    </span>
+                    {PAYMENT_OPTIONS.map((opt) => {
+                      const checked = draft.paymentMethods.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={checked}
+                          onClick={() => toggleMultiOption("paymentMethods", opt.id)}
+                          className={cn(
+                            "min-h-11 rounded-xl px-3.5 text-left text-[12px] border transition-colors cursor-pointer flex items-center justify-between",
+                            checked
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/45 text-[var(--text-primary)] font-semibold"
+                              : "border-[var(--border-color)] text-[var(--text-secondary)]",
+                          )}
+                        >
+                          <span>{opt.label}</span>
+                          <span className="font-mono-tech text-[10px]">
+                            {checked ? "ACTIVO" : "—"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                      Logística inicial
+                    </span>
+                    {SHIPPING_OPTIONS.map((opt) => {
+                      const checked = draft.shippingMethods.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={checked}
+                          onClick={() => toggleMultiOption("shippingMethods", opt.id)}
+                          className={cn(
+                            "min-h-11 rounded-xl px-3.5 text-left text-[12px] border transition-colors cursor-pointer flex items-center justify-between",
+                            checked
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/45 text-[var(--text-primary)] font-semibold"
+                              : "border-[var(--border-color)] text-[var(--text-secondary)]",
+                          )}
+                        >
+                          <span>{opt.label}</span>
+                          <span className="font-mono-tech text-[10px]">
+                            {checked ? "ACTIVO" : "—"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Step Navigation Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-color)] pt-5">
+              <Button
+                variant="architectural"
+                disabled={draft.step === 0}
+                onClick={() =>
+                  setDraft((p) => ({ ...p, step: Math.max(0, p.step - 1) }))
+                }
               >
-                {currencyDef.code} ({currencyDef.symbol}) · {currencyDef.minorUnits} dec.
-              </dd>
-            </div>
-            <div>
-              <dt className="text-obsidian-muted uppercase tracking-[0.12em] text-[10px]">
-                Huso Horario
-              </dt>
-              <dd className="mt-1 font-mono-tech text-obsidian-secondary">
-                {draft.timezone}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-obsidian-muted uppercase tracking-[0.12em] text-[10px]">
-                Oferta &amp; Estética
-              </dt>
-              <dd className="mt-1 text-obsidian-secondary">
-                {draft.productFocus} ·{" "}
-                {THEME_DIRECTIONS.find((t) => t.id === draft.themeTemplateId)?.name}
-              </dd>
-            </div>
-          </dl>
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                <span>Capítulo anterior</span>
+              </Button>
 
-          <p className="text-xs leading-relaxed text-obsidian-muted">
-            {emailVerified
-              ? "Tu correo ya está verificado: la tienda nacerá directamente en estado ACTIVE."
-              : "Flujo sin fricción activo: tu tienda se creará al instante en estado BORRADOR y podrás verificar tu correo cuando desees abrirla al público."}
-          </p>
-        </aside>
-      </div>
+              {draft.step < STUDIO_STEPS.length - 1 ? (
+                <Button
+                  variant="teal"
+                  onClick={() => {
+                    if (draft.step === 0 && draft.storeName.trim().length < 2) {
+                      setErrorMsg("Ingresa un nombre público para tu tienda antes de avanzar.");
+                      return;
+                    }
+                    setErrorMsg(null);
+                    setDraft((p) => ({ ...p, step: p.step + 1 }));
+                  }}
+                >
+                  <span>Siguiente capítulo</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              ) : (
+                <Button
+                  variant="teal"
+                  disabled={submitting || draft.storeName.trim().length < 2}
+                  onClick={() => void handleProvisionStore()}
+                >
+                  <span>
+                    {submitting
+                      ? "Aprovisionando tienda..."
+                      : "Crear arquitectura de tienda"}
+                  </span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+          </section>
+
+          {/* Right 5-Col Live Storefront Blueprint Card */}
+          <aside className="split-card xl:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-6 xl:sticky xl:top-24">
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--accent-teal-text)]">
+                Plano Vivo del Comercio
+              </span>
+              <span className="rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                {emailVerified ? "LISTA PARA PUBLICAR" : "MODO BORRADOR"}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <p className="text-[12px] text-[var(--text-secondary)]">
+                {draft.companyName.trim() || "Empresa / Estudio Independiente"}
+              </p>
+              <h2
+                data-testid="onboarding-preview-name"
+                className="text-[26px] font-bold tracking-[-0.03em] text-[var(--text-primary)]"
+              >
+                {draft.storeName.trim() || "Nombre de tu Tienda"}
+              </h2>
+              <p
+                data-testid="onboarding-preview-domain"
+                className="font-mono-tech text-[12px] font-semibold text-[var(--accent-teal-text)]"
+              >
+                {previewSlug}.localhost:3000
+              </p>
+            </div>
+
+            <dl className="grid grid-cols-2 gap-y-5 gap-x-4 border-t border-b border-[var(--border-color)] py-5 text-[13px]">
+              <div>
+                <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                  Jurisdicción
+                </dt>
+                <dd className="mt-1 font-medium text-[var(--text-primary)]">
+                  {activeCountryPreset.countryName} · {activeCountryPreset.taxLabel}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                  Moneda &amp; Precisión
+                </dt>
+                <dd
+                  data-testid="onboarding-preview-currency"
+                  className="mt-1 font-mono-tech font-semibold text-[var(--text-primary)] tabular-nums"
+                >
+                  {currencyDef.code} ({currencyDef.symbol}) · {currencyDef.minorUnits} dec.
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                  Huso Horario
+                </dt>
+                <dd className="mt-1 font-mono-tech text-[12px] text-[var(--text-secondary)]">
+                  {draft.timezone}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                  Oferta &amp; Estética
+                </dt>
+                <dd className="mt-1 text-[12px] text-[var(--text-secondary)]">
+                  {draft.productFocus} ·{" "}
+                  {THEME_DIRECTIONS.find((t) => t.id === draft.themeTemplateId)?.name}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+              {emailVerified
+                ? "Tu correo ya está verificado: la tienda nacerá directamente en estado ACTIVE."
+                : "Flujo sin fricción activo: tu tienda se creará al instante en estado BORRADOR y podrás verificar tu correo cuando desees abrirla al público."}
+            </p>
+          </aside>
+        </div>
+      </SplitPageFrame>
     </div>
   );
 }

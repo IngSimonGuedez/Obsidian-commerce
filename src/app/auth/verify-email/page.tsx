@@ -58,17 +58,17 @@ function VerifyEmailContent() {
     >
       {verifiedEmail ? (
         <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-3 text-obsidian-turquoise">
+          <div className="flex items-center gap-2.5 rounded-xl bg-[var(--accent-teal-soft)] px-4 py-3 text-[var(--accent-teal-text)]">
             <Check className="size-5" aria-hidden="true" />
-            <span className="text-sm font-medium">Identidad verificada con éxito</span>
+            <span className="text-[13px] font-bold">Identidad verificada con éxito</span>
           </div>
-          <p className="text-sm leading-relaxed text-obsidian-secondary">
-            La cuenta <strong className="text-obsidian-smoke">{verifiedEmail}</strong> ya cuenta con autorización para publicar tiendas a producción y recibir pagos reales.
+          <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            La cuenta <strong className="text-[var(--text-primary)]">{verifiedEmail}</strong> ya cuenta con autorización para publicar tiendas a producción y recibir pagos reales.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/stores"
-              className={buttonClassName({ variant: "turquoise" })}
+              className={buttonClassName({ variant: "teal" })}
             >
               <span>Ir a mis tiendas</span>
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -92,7 +92,7 @@ function VerifyEmailContent() {
           {errorMsg && (
             <div
               role="alert"
-              className="border-l-2 border-obsidian-amber bg-obsidian-deep/80 px-4 py-3 text-xs text-obsidian-smoke"
+              className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-[12px] font-medium text-[var(--accent-coral-text)]"
             >
               {errorMsg}
             </div>
@@ -112,7 +112,7 @@ function VerifyEmailContent() {
             />
           </HairlineField>
 
-          <Button type="submit" variant="turquoise" disabled={verifying || !token.trim()}>
+          <Button type="submit" variant="teal" disabled={verifying || !token.trim()}>
             <span>{verifying ? "Validando firma..." : "Confirmar correo electrónico"}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Button>

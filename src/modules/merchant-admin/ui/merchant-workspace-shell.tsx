@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -106,6 +106,7 @@ export function MerchantWorkspaceShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
+  const headerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setModulesOpen(false);
@@ -113,6 +114,22 @@ export function MerchantWorkspaceShell({
     setProfileMenuOpen(false);
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        headerRef.current &&
+        event.target instanceof Node &&
+        !headerRef.current.contains(event.target)
+      ) {
+        setModulesOpen(false);
+        setStoreMenuOpen(false);
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -236,17 +253,6 @@ export function MerchantWorkspaceShell({
     router.refresh();
   };
 
-  const prefix = `/stores/${activeStore.slug}`;
-  const subPath = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
-  const isSplitHeroRoute =
-    subPath === "" ||
-    subPath === "/" ||
-    subPath === "/dashboard" ||
-    subPath.startsWith("/products") ||
-    subPath.startsWith("/categories") ||
-    subPath.startsWith("/variants") ||
-    subPath.startsWith("/inventory");
-
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)]">
       <a
@@ -257,7 +263,10 @@ export function MerchantWorkspaceShell({
       </a>
 
       {/* Top Horizontal Dark Carbon Command Navbar (#161A1C · 76px) */}
-      <header className="sticky top-0 z-30 h-[76px] bg-[var(--bg-header)] text-white border-b border-[var(--border-dark)]">
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-30 h-[76px] bg-[var(--bg-header)] text-white border-b border-[var(--border-dark)]"
+      >
         <div className="mx-auto flex h-full w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           {/* Left: Brand Identity */}
           <div className="flex items-center gap-3">
@@ -680,16 +689,8 @@ export function MerchantWorkspaceShell({
         </div>
       ) : null}
 
-      {/* Main Workspace Stage */}
-      <main
-        id="merchant-main-stage"
-        className={cn(
-          "flex-1",
-          isSplitHeroRoute
-            ? ""
-            : "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-10 py-8",
-        )}
-      >
+      {/* Main Workspace Stage (100% Full-Bleed SplitPageFrame across all store screens) */}
+      <main id="merchant-main-stage" className="flex-1">
         {children}
       </main>
 

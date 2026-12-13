@@ -55,13 +55,13 @@ export default function ForgotPasswordPage() {
           </p>
 
           {devResetUrl && (
-            <div className="border border-[var(--frame-amber)] bg-obsidian-deep/85 p-4 flex flex-col gap-2">
-              <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-obsidian-amber">
+            <div className="rounded-xl border border-[var(--accent-peach)] bg-[var(--accent-peach-soft)] p-4 flex flex-col gap-2">
+              <span className="font-mono-tech text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--accent-peach-text)]">
                 Despacho local de desarrollo (sin SMTP)
               </span>
               <Link
                 href={devResetUrl}
-                className="text-xs font-medium text-obsidian-turquoise underline underline-offset-4"
+                className="text-[12px] font-semibold text-[var(--accent-teal-text)] underline underline-offset-4"
               >
                 Abrir enlace de restablecimiento ahora →
               </Link>
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
           {errorMsg && (
             <div
               role="alert"
-              className="border-l-2 border-obsidian-amber bg-obsidian-deep/80 px-4 py-3 text-xs text-obsidian-smoke"
+              className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-[12px] font-medium text-[var(--accent-coral-text)]"
             >
               {errorMsg}
             </div>
@@ -104,7 +104,7 @@ export default function ForgotPasswordPage() {
             />
           </HairlineField>
 
-          <Button type="submit" variant="turquoise" disabled={submitting}>
+          <Button type="submit" variant="teal" disabled={submitting}>
             <span>{submitting ? "Emitiendo enlace..." : "Enviar enlace de recuperación"}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Button>
