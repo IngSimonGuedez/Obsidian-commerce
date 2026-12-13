@@ -19,9 +19,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   turquoise:
-    "bg-[var(--accent-teal)] text-white font-semibold hover:brightness-105",
+    "bg-[var(--btn-teal-bg)] text-[var(--btn-teal-text)] font-semibold hover:brightness-110",
   teal:
-    "bg-[var(--accent-teal)] text-white font-semibold hover:brightness-105",
+    "bg-[var(--btn-teal-bg)] text-[var(--btn-teal-text)] font-semibold hover:brightness-110",
   "teal-soft":
     "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)] font-semibold hover:brightness-95",
   "white-pill":

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, Globe, ShoppingBag, Store } from "lucide-react";
 import { toast } from "sonner";
 import {
   COUNTRY_COMMERCE_PRESETS,
@@ -15,9 +15,11 @@ import { CURRENCY_CATALOG, type CurrencyCode } from "@/shared/domain/money";
 import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 import { Button } from "@/shared/ui/button";
 import {
+  FormSection,
   HairlineField,
   HairlineInput,
   HairlineSelect,
+  PrefixedInput,
 } from "@/shared/ui/form-controls";
 import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
@@ -329,23 +331,19 @@ export function OnboardingStudio({
             )}
 
             {draft.step === 0 && (
-              <div className="flex flex-col gap-6">
-                <div>
-                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                    Identidad comercial
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                    Define el nombre legal/operativo y el identificador único de tu escaparate.
-                  </p>
-                </div>
-
+              <FormSection
+                title="Identidad comercial"
+                description="Define el nombre legal/operativo y el identificador único de tu escaparate."
+                tone="teal"
+              >
                 <HairlineField
-                  index="01"
                   label="Nombre de la empresa o estudio"
                   htmlFor="onb-company"
+                  badge="Opcional"
                 >
                   <HairlineInput
                     id="onb-company"
+                    leadingIcon={<Building2 className="size-4" />}
                     value={draft.companyName}
                     onChange={(e) =>
                       setDraft((p) => ({ ...p, companyName: e.target.value }))
@@ -355,13 +353,15 @@ export function OnboardingStudio({
                 </HairlineField>
 
                 <HairlineField
-                  index="02"
                   label="Nombre público de la tienda"
                   htmlFor="onb-store-name"
+                  required
                 >
                   <HairlineInput
                     id="onb-store-name"
+                    inputSize="lg"
                     required
+                    leadingIcon={<Store className="size-4" />}
                     value={draft.storeName}
                     onChange={(e) =>
                       setDraft((p) => ({ ...p, storeName: e.target.value }))
@@ -371,12 +371,16 @@ export function OnboardingStudio({
                 </HairlineField>
 
                 <HairlineField
-                  index="03"
-                  label="Subdominio deseado (opcional · se ajusta si ya existe)"
+                  label="Subdominio deseado"
                   htmlFor="onb-slug"
+                  badge="Auto-ajustable"
+                  hint="Tu escaparate vivirá en esta URL desde el primer minuto."
                 >
-                  <HairlineInput
+                  <PrefixedInput
                     id="onb-slug"
+                    leadingIcon={<Globe className="size-3.5 text-[var(--accent-teal)]" />}
+                    prefixText="https://"
+                    suffixText=".localhost:3000"
                     value={draft.customSlug}
                     onChange={(e) =>
                       setDraft((p) => ({ ...p, customSlug: e.target.value }))
@@ -385,21 +389,16 @@ export function OnboardingStudio({
                     className="font-mono-tech"
                   />
                 </HairlineField>
-              </div>
+              </FormSection>
             )}
 
             {draft.step === 1 && (
-              <div className="flex flex-col gap-6">
-                <div>
-                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                    País, moneda y huso horario
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                    Al elegir tu país preconfiguramos automáticamente su divisa ISO 4217 y zona IANA.
-                  </p>
-                </div>
-
-                <HairlineField index="04" label="País principal de operación" htmlFor="onb-country">
+              <FormSection
+                title="País, moneda y huso horario"
+                description="Al elegir tu país preconfiguramos automáticamente su divisa ISO 4217 y zona IANA."
+                tone="ink"
+              >
+                <HairlineField label="País principal de operación" htmlFor="onb-country" required>
                   <HairlineSelect
                     id="onb-country"
                     value={draft.countryCode}
@@ -411,8 +410,8 @@ export function OnboardingStudio({
                   />
                 </HairlineField>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <HairlineField index="05" label="Moneda base de tienda" htmlFor="onb-currency">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <HairlineField label="Moneda base de tienda" htmlFor="onb-currency" badge="ISO 4217">
                     <HairlineSelect
                       id="onb-currency"
                       value={draft.currencyCode}
@@ -429,7 +428,7 @@ export function OnboardingStudio({
                     />
                   </HairlineField>
 
-                  <HairlineField index="06" label="Zona horaria (IANA)" htmlFor="onb-tz">
+                  <HairlineField label="Zona horaria (IANA)" htmlFor="onb-tz">
                     <HairlineInput
                       id="onb-tz"
                       value={draft.timezone}
@@ -440,22 +439,17 @@ export function OnboardingStudio({
                     />
                   </HairlineField>
                 </div>
-              </div>
+              </FormSection>
             )}
 
             {draft.step === 2 && (
-              <div className="flex flex-col gap-6">
-                <div>
-                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                    Modelo comercial y catálogo
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                    Adapta los módulos iniciales del panel al tipo de productos que venderás.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <HairlineField index="07" label="Tipo de negocio" htmlFor="onb-btype">
+              <FormSection
+                title="Modelo comercial y catálogo"
+                description="Adapta los módulos iniciales del panel al tipo de productos que venderás."
+                tone="amber"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <HairlineField label="Tipo de negocio" htmlFor="onb-btype">
                     <HairlineSelect
                       id="onb-btype"
                       value={draft.businessType}
@@ -471,7 +465,7 @@ export function OnboardingStudio({
                     />
                   </HairlineField>
 
-                  <HairlineField index="08" label="Categoría comercial" htmlFor="onb-cat">
+                  <HairlineField label="Categoría comercial" htmlFor="onb-cat">
                     <HairlineSelect
                       id="onb-cat"
                       value={draft.commercialCategory}
@@ -493,8 +487,8 @@ export function OnboardingStudio({
                 </div>
 
                 <div className="flex flex-col gap-2.5">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
-                    09 · Naturaleza de los productos
+                  <span className="text-[12.5px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+                    Naturaleza de los productos
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {(
@@ -514,16 +508,16 @@ export function OnboardingStudio({
                             setDraft((p) => ({ ...p, productFocus: item.id }))
                           }
                           className={cn(
-                            "rounded-xl p-4 text-left border transition-colors cursor-pointer",
+                            "obsidian-pressable rounded-2xl p-4 text-left border transition-colors cursor-pointer",
                             active
-                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/50 text-[var(--text-primary)]"
-                              : "border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]",
+                              ? "border-[var(--bg-header)] bg-[var(--bg-header)] text-white shadow-xs"
+                              : "border-[var(--border-input)]/80 bg-[var(--bg-input-well)] text-[var(--text-secondary)] hover:border-[var(--border-input-hover)]",
                           )}
                         >
-                          <p className="text-[13px] font-bold text-[var(--text-primary)]">
+                          <p className={cn("text-[13px] font-bold", active ? "text-white" : "text-[var(--text-primary)]")}>
                             {item.title}
                           </p>
-                          <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                          <p className={cn("text-[11px] mt-0.5", active ? "text-[#98A2A6]" : "text-[var(--text-secondary)]")}>
                             {item.sub}
                           </p>
                         </button>
@@ -531,22 +525,17 @@ export function OnboardingStudio({
                     })}
                   </div>
                 </div>
-              </div>
+              </FormSection>
             )}
 
             {draft.step === 3 && (
-              <div className="flex flex-col gap-6">
-                <div>
-                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                    Dirección estética, pagos y entregas
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                    Selecciona la composición base de tu tienda pública y tus canales operativos iniciales.
-                  </p>
-                </div>
-
+              <FormSection
+                title="Dirección estética, pagos y entregas"
+                description="Selecciona la composición base de tu tienda pública y tus canales operativos iniciales."
+                tone="teal"
+              >
                 <div className="flex flex-col gap-2.5">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                  <span className="text-[12.5px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
                     Dirección visual inicial del Storefront
                   </span>
                   <div className="grid grid-cols-1 gap-2.5">
@@ -561,10 +550,10 @@ export function OnboardingStudio({
                             setDraft((p) => ({ ...p, themeTemplateId: theme.id }))
                           }
                           className={cn(
-                            "flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl p-4 text-left border transition-colors cursor-pointer",
+                            "flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl p-4 text-left border transition-colors cursor-pointer",
                             active
-                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/45"
-                              : "border-[var(--border-color)] hover:border-[var(--border-strong)]",
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/60"
+                              : "border-[var(--border-input)]/80 bg-[var(--bg-input-well)] hover:border-[var(--border-input-hover)]",
                           )}
                         >
                           <span className="text-[14px] font-bold text-[var(--text-primary)]">
@@ -581,7 +570,7 @@ export function OnboardingStudio({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="flex flex-col gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                    <span className="text-[12px] font-semibold text-[var(--text-primary)]">
                       Pasarelas iniciales
                     </span>
                     {PAYMENT_OPTIONS.map((opt) => {
@@ -595,12 +584,19 @@ export function OnboardingStudio({
                           className={cn(
                             "min-h-11 rounded-xl px-3.5 text-left text-[12px] border transition-colors cursor-pointer flex items-center justify-between",
                             checked
-                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/45 text-[var(--text-primary)] font-semibold"
-                              : "border-[var(--border-color)] text-[var(--text-secondary)]",
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/60 text-[var(--text-primary)] font-semibold"
+                              : "border-[var(--border-input)]/80 bg-[var(--bg-input-well)] text-[var(--text-secondary)]",
                           )}
                         >
                           <span>{opt.label}</span>
-                          <span className="font-mono-tech text-[10px]">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 font-mono-tech text-[10px] font-bold",
+                              checked
+                                ? "bg-[var(--btn-teal-bg)] text-[var(--btn-teal-text)]"
+                                : "text-[var(--text-secondary)]",
+                            )}
+                          >
                             {checked ? "ACTIVO" : "—"}
                           </span>
                         </button>
@@ -609,7 +605,7 @@ export function OnboardingStudio({
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                    <span className="text-[12px] font-semibold text-[var(--text-primary)]">
                       Logística inicial
                     </span>
                     {SHIPPING_OPTIONS.map((opt) => {
@@ -623,12 +619,19 @@ export function OnboardingStudio({
                           className={cn(
                             "min-h-11 rounded-xl px-3.5 text-left text-[12px] border transition-colors cursor-pointer flex items-center justify-between",
                             checked
-                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/45 text-[var(--text-primary)] font-semibold"
-                              : "border-[var(--border-color)] text-[var(--text-secondary)]",
+                              ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/60 text-[var(--text-primary)] font-semibold"
+                              : "border-[var(--border-input)]/80 bg-[var(--bg-input-well)] text-[var(--text-secondary)]",
                           )}
                         >
                           <span>{opt.label}</span>
-                          <span className="font-mono-tech text-[10px]">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 font-mono-tech text-[10px] font-bold",
+                              checked
+                                ? "bg-[var(--btn-teal-bg)] text-[var(--btn-teal-text)]"
+                                : "text-[var(--text-secondary)]",
+                            )}
+                          >
                             {checked ? "ACTIVO" : "—"}
                           </span>
                         </button>
@@ -636,7 +639,7 @@ export function OnboardingStudio({
                     })}
                   </div>
                 </div>
-              </div>
+              </FormSection>
             )}
 
             {/* Step Navigation Footer */}

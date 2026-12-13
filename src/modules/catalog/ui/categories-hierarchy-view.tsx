@@ -20,6 +20,7 @@ import {
   HairlineInput,
   HairlineSelect,
   HairlineTextarea,
+  PrefixedInput,
 } from "@/shared/ui/form-controls";
 import { SplitConfirmDialog } from "@/shared/ui/split-confirm-dialog";
 import { SplitPageFrame } from "@/shared/ui/split-page-shell";
@@ -246,27 +247,33 @@ export function CategoriesHierarchyView({
       }
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* Left 5-Column Sticky Composer */}
-        <section className="split-card lg:col-span-5 p-6 sm:p-7 flex flex-col gap-6 lg:sticky lg:top-24">
-          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
-            <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
-              {editingId ? "Editar colección" : "Fundar nueva colección"}
-            </h2>
+        {/* Left 5-Column Sticky Art-Directed Composer */}
+        <section className="split-card overflow-hidden lg:col-span-5 flex flex-col lg:sticky lg:top-24">
+          <div className="flex items-center justify-between bg-[var(--bg-header)] px-6 py-4 text-white">
+            <div>
+              <h2 className="text-[16px] font-bold tracking-[-0.02em]">
+                {editingId ? "Editar colección" : "Fundar nueva colección"}
+              </h2>
+              <p className="text-[11px] text-[#98A2A6]">
+                {editingId ? "Modo edición activo" : "Taxonomía jerárquica de tienda"}
+              </p>
+            </div>
             {editingId ? (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-[12px] font-semibold text-[var(--accent-coral-text)] hover:underline cursor-pointer"
+                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#F9A49E] hover:bg-white/15 cursor-pointer"
               >
                 Cancelar
               </button>
             ) : null}
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <HairlineField label="Nombre de categoría" htmlFor="cat-name">
+          <form onSubmit={handleSubmit} className="p-6 sm:p-7 flex flex-col gap-5">
+            <HairlineField label="Nombre de categoría" htmlFor="cat-name" required>
               <HairlineInput
                 id="cat-name"
+                inputSize="lg"
                 required
                 disabled={!canEdit}
                 value={name}
@@ -275,10 +282,11 @@ export function CategoriesHierarchyView({
               />
             </HairlineField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <HairlineField label="Slug SEO" htmlFor="cat-slug">
-                <HairlineInput
+                <PrefixedInput
                   id="cat-slug"
+                  prefixText="/"
                   disabled={!canEdit}
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}

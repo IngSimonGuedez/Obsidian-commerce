@@ -11,8 +11,10 @@ import { CURRENCY_CATALOG } from "@/shared/domain/money";
 import { Button } from "@/shared/ui/button";
 import {
   ArchitecturalToggle,
+  FormSection,
   HairlineField,
   HairlineInput,
+  PrefixedInput,
 } from "@/shared/ui/form-controls";
 import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
@@ -149,10 +151,10 @@ export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
                   setTaxInclusive(preset.inclusive);
                 }}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer border",
+                  "obsidian-pressable rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer border",
                   active
-                    ? "border-[var(--accent-teal)] bg-[var(--accent-teal)] text-white"
-                    : "border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]",
+                    ? "border-[var(--bg-header)] bg-[var(--bg-header)] text-white shadow-xs"
+                    : "border-[var(--border-input)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-input-hover)] hover:text-[var(--text-primary)]",
                 )}
               >
                 {preset.label}
@@ -167,64 +169,71 @@ export function TaxSettingsView({ initialData }: TaxSettingsViewProps) {
             onSubmit={(e) => void handleSubmit(e)}
             className="split-card lg:col-span-6 p-6 sm:p-8 flex flex-col gap-6"
           >
-            <div className="border-b border-[var(--border-color)] pb-4">
-              <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
-                Regla fiscal activa
-              </h2>
-              <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                Persistencia exacta: {parsedBps} bps ({(parsedBps / 100).toFixed(2)}%) sin deriva de punto flotante.
-              </p>
-            </div>
-
-            <HairlineField
-              label="Denominación del impuesto (IVA / IGV / ITBMS / ITBIS)"
-              htmlFor="tax-label-input"
+            <FormSection
+              title="Regla fiscal activa"
+              description={`Persistencia exacta: ${parsedBps} bps (${(parsedBps / 100).toFixed(2)}%) sin deriva de punto flotante.`}
+              tone="teal"
+              badge={
+                <span className="rounded-full bg-[var(--accent-teal-soft)] px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-[var(--accent-teal-text)] tabular-nums">
+                  {parsedBps} bps
+                </span>
+              }
             >
-              <HairlineInput
-                id="tax-label-input"
-                name="taxLabel"
-                value={taxLabel}
-                disabled={!canEdit}
-                onChange={(e) => setTaxLabel(e.target.value)}
-                placeholder="IVA…"
-                autoComplete="off"
-                required
-              />
-            </HairlineField>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <HairlineField
+                  label="Denominación del impuesto"
+                  htmlFor="tax-label-input"
+                  badge="IVA / IGV / ITBMS"
+                >
+                  <HairlineInput
+                    id="tax-label-input"
+                    name="taxLabel"
+                    value={taxLabel}
+                    disabled={!canEdit}
+                    onChange={(e) => setTaxLabel(e.target.value)}
+                    placeholder="IVA…"
+                    autoComplete="off"
+                    required
+                  />
+                </HairlineField>
 
-            <HairlineField label="Tasa porcentual (%)" htmlFor="tax-rate-input">
-              <HairlineInput
-                id="tax-rate-input"
-                name="taxRatePercent"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                max={100}
-                step="0.01"
-                value={ratePercentInput}
-                disabled={!canEdit}
-                onChange={(e) => setRatePercentInput(e.target.value)}
-                className="font-mono-tech tabular-nums"
-                required
-              />
-            </HairlineField>
+                <HairlineField label="Tasa porcentual" htmlFor="tax-rate-input">
+                  <PrefixedInput
+                    id="tax-rate-input"
+                    name="taxRatePercent"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    max={100}
+                    step="0.01"
+                    suffixText="%"
+                    value={ratePercentInput}
+                    disabled={!canEdit}
+                    onChange={(e) => setRatePercentInput(e.target.value)}
+                    className="font-mono-tech tabular-nums"
+                    required
+                  />
+                </HairlineField>
+              </div>
 
-            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4 flex flex-col gap-2">
-              <ArchitecturalToggle
-                checked={taxInclusive}
-                onCheckedChange={(next) => {
-                  if (canEdit) setTaxInclusive(next);
-                }}
-                label={
-                  taxInclusive
-                    ? "Impuesto incluido en el precio publicado del catálogo"
-                    : "Impuesto adicionado por separado durante el checkout"
-                }
-              />
-            </div>
+              <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-input-well)] p-4 flex flex-col gap-2">
+                <ArchitecturalToggle
+                  checked={taxInclusive}
+                  onCheckedChange={(next) => {
+                    if (canEdit) setTaxInclusive(next);
+                  }}
+                  label={
+                    taxInclusive
+                      ? "Impuesto incluido en el precio publicado del catálogo"
+                      : "Impuesto adicionado por separado durante el checkout"
+                  }
+                  description="Aplica al instante a órdenes nuevas sin alterar pedidos históricos"
+                />
+              </div>
+            </FormSection>
 
             {canEdit ? (
-              <div className="flex justify-end pt-2">
+              <div className="flex justify-end pt-1">
                 <Button variant="teal" type="submit" disabled={saving}>
                   <Save className="size-4" aria-hidden="true" />
                   <span>{saving ? "Aplicando…" : "Guardar regla tributaria"}</span>

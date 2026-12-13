@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { AuthMonolithStage } from "@/modules/identity/ui/auth-monolith-stage";
 import { Button } from "@/shared/ui/button";
@@ -76,11 +76,12 @@ export default function LoginPage() {
           </div>
         )}
 
-        <HairlineField index="01" label="Correo electrónico" htmlFor="login-email">
+        <HairlineField label="Correo electrónico" htmlFor="login-email" required>
           <HairlineInput
             id="login-email"
             type="email"
             autoComplete="email"
+            leadingIcon={<Mail className="size-4" />}
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -88,12 +89,13 @@ export default function LoginPage() {
           />
         </HairlineField>
 
-        <HairlineField index="02" label="Contraseña" htmlFor="login-password">
+        <HairlineField label="Contraseña" htmlFor="login-password" required>
           <div className="relative flex items-center">
             <HairlineInput
               id="login-password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              leadingIcon={<Lock className="size-4" />}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

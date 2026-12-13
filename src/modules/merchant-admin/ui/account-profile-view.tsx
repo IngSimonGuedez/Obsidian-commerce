@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Save, ShieldAlert } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail, Phone, Save, ShieldAlert, User } from "lucide-react";
 import { toast } from "sonner";
 import { SUPPORTED_PANEL_LOCALES } from "@/modules/identity/panel-locales";
 import type { AccountProfileView as AccountProfileDto } from "@/modules/identity/account.service";
 import type { SupportedPanelLocale } from "@/shared/db/schema";
 import { Button } from "@/shared/ui/button";
 import {
+  FormSection,
   HairlineField,
   HairlineInput,
   HairlineSelect,
@@ -197,68 +198,76 @@ export function AccountProfileView({
           onSubmit={(e) => void handleSubmit(e)}
           className="split-card lg:col-span-8 p-6 sm:p-8 flex flex-col gap-6"
         >
-          <div className="border-b border-[var(--border-color)] pb-4">
-            <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
-              Credenciales personales y regionalización
-            </h2>
-            <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-              Ajusta tu nombre de operador, teléfono de contacto e idioma preferido del panel.
-            </p>
-          </div>
-
-          <HairlineField label="Nombre completo" htmlFor="prof-fullname">
-            <HairlineInput
-              id="prof-fullname"
-              name="fullName"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              autoComplete="name"
-              required
-            />
-          </HairlineField>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <HairlineField
-              label="Correo de cuenta (identificador maestro)"
-              htmlFor="prof-email"
-            >
-              <HairlineInput
-                id="prof-email"
-                name="email"
-                value={initialProfile.email}
-                disabled
-                aria-disabled="true"
-                className="opacity-70"
-              />
-            </HairlineField>
-
-            <HairlineField label="Teléfono directo" htmlFor="prof-phone">
-              <HairlineInput
-                id="prof-phone"
-                name="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+57 310 555 0192…"
-                autoComplete="tel"
-              />
-            </HairlineField>
-          </div>
-
-          <HairlineField
-            label="Idioma y formato regional del panel"
-            htmlFor="prof-locale"
+          <FormSection
+            title="Credenciales personales"
+            description="Ajusta tu nombre de operador y canal de contacto directo dentro de tus tiendas."
+            tone="teal"
           >
-            <HairlineSelect
-              id="prof-locale"
-              name="preferredLocale"
-              value={preferredLocale}
-              onChange={(e) =>
-                setPreferredLocale(e.target.value as SupportedPanelLocale)
-              }
-              options={LOCALE_OPTIONS}
-            />
-          </HairlineField>
+            <HairlineField label="Nombre completo" htmlFor="prof-fullname" required>
+              <HairlineInput
+                id="prof-fullname"
+                name="fullName"
+                inputSize="lg"
+                leadingIcon={<User className="size-4" />}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="name"
+                required
+              />
+            </HairlineField>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <HairlineField
+                label="Correo de cuenta"
+                htmlFor="prof-email"
+                badge="Identificador maestro"
+              >
+                <HairlineInput
+                  id="prof-email"
+                  name="email"
+                  leadingIcon={<Mail className="size-4" />}
+                  value={initialProfile.email}
+                  disabled
+                  aria-disabled="true"
+                />
+              </HairlineField>
+
+              <HairlineField label="Teléfono directo" htmlFor="prof-phone">
+                <HairlineInput
+                  id="prof-phone"
+                  name="phone"
+                  type="tel"
+                  leadingIcon={<Phone className="size-4" />}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+57 310 555 0192…"
+                  autoComplete="tel"
+                />
+              </HairlineField>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Regionalización de interfaz"
+            description="Idioma y formato numérico utilizado en tu panel administrativo."
+            tone="ink"
+            surface="inset"
+          >
+            <HairlineField
+              label="Idioma y formato regional del panel"
+              htmlFor="prof-locale"
+            >
+              <HairlineSelect
+                id="prof-locale"
+                name="preferredLocale"
+                value={preferredLocale}
+                onChange={(e) =>
+                  setPreferredLocale(e.target.value as SupportedPanelLocale)
+                }
+                options={LOCALE_OPTIONS}
+              />
+            </HairlineField>
+          </FormSection>
 
           <div className="flex justify-end border-t border-[var(--border-color)] pt-5">
             <Button variant="teal" type="submit" disabled={saving}>

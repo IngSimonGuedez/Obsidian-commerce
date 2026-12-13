@@ -60,6 +60,17 @@
   --bg-card: #ffffff;
   --bg-subtle: #f7f9fa;
 
+  /* Form Surface & Focus System (Recessed Stone Well -> Illuminated White on Focus) */
+  --bg-input: #eff3f6;
+  --bg-input-focus: #ffffff;
+  --bg-input-well: #f6f8fa;
+  --border-input: #c3cdd4;
+  --border-input-hover: #8d9da8;
+  --focus-border: #067a94;
+  --focus-ring: rgba(6, 122, 148, 0.16);
+  --shadow-input-inset: inset 0 1px 2px rgba(22, 26, 28, 0.045);
+  --placeholder-ink: #626e75;
+
   --text-primary: #171b1d;
   --text-secondary: #5c6569;
   --text-muted: #6f797d;
@@ -69,6 +80,8 @@
   --accent-teal: #0787a4;
   --accent-teal-text: #06738c;
   --accent-teal-soft: #e5f4f6;
+  --btn-teal-bg: #06738c;
+  --btn-teal-text: #ffffff;
   --accent-coral: #e97870;
   --accent-coral-text: #c0443c;
   --accent-coral-soft: #fceceb;
@@ -132,6 +145,16 @@
   --bg-card: #1b2023;
   --bg-subtle: #22282c;
 
+  --bg-input: #13171a;
+  --bg-input-focus: #181e22;
+  --bg-input-well: #161b1e;
+  --border-input: #364148;
+  --border-input-hover: #53626c;
+  --focus-border: #1da9c9;
+  --focus-ring: rgba(29, 169, 201, 0.22);
+  --shadow-input-inset: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --placeholder-ink: #8a9499;
+
   --text-primary: #f1f4f5;
   --text-secondary: #9ea8ac;
   --text-muted: #8a9499;
@@ -141,6 +164,8 @@
   --accent-teal: #1da9c9;
   --accent-teal-text: #45c7e3;
   --accent-teal-soft: rgba(29, 169, 201, 0.16);
+  --btn-teal-bg: #0c7891;
+  --btn-teal-text: #ffffff;
   --accent-coral: #f08880;
   --accent-coral-text: #f7a29b;
   --accent-coral-soft: rgba(240, 136, 128, 0.16);
@@ -198,6 +223,16 @@
   --bg-card: #fbf8f2;
   --bg-subtle: #e9e1d2;
 
+  --bg-input: #ece4d4;
+  --bg-input-focus: #faf7f0;
+  --bg-input-well: #f3ede1;
+  --border-input: #b8ab95;
+  --border-input-hover: #8c7e68;
+  --focus-border: #0b7489;
+  --focus-ring: rgba(11, 116, 137, 0.16);
+  --shadow-input-inset: inset 0 1px 2px rgba(45, 36, 24, 0.05);
+  --placeholder-ink: #5d5347;
+
   --text-primary: #24201a;
   --text-secondary: #595044;
   --text-muted: #6e6355;
@@ -207,6 +242,8 @@
   --accent-teal: #0b7489;
   --accent-teal-text: #086375;
   --accent-teal-soft: #e2eeec;
+  --btn-teal-bg: #086375;
+  --btn-teal-text: #faf6ee;
   --accent-coral: #cf635b;
   --accent-coral-text: #ab4038;
   --accent-coral-soft: #f4e2de;
@@ -252,22 +289,34 @@
   --skeleton-static: rgba(45, 36, 24, 0.04);
 }
 
-* {
-  border-color: var(--border-color);
-}
+@layer base {
+  * {
+    border-color: var(--border-color);
+  }
 
-html,
-body {
-  background-color: var(--bg-main);
-  color: var(--text-primary);
-  font-family: var(--font-sans, "Inter", "Manrope", system-ui, -apple-system, sans-serif);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  html,
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans, "Inter", "Manrope", system-ui, -apple-system, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-input,
-textarea {
-  caret-color: var(--accent-teal);
+  input,
+  textarea {
+    caret-color: var(--accent-teal);
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+  }
 }
 
 .font-editorial {
@@ -280,16 +329,6 @@ textarea {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-::selection {
-  background-color: var(--selection-bg);
-  color: var(--text-primary);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent-teal);
-  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar {
@@ -359,6 +398,49 @@ textarea {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   box-shadow: var(--shadow-soft);
+}
+
+/* Tactile Form Control Surface (recessed at rest -> illuminated on focus) */
+.studio-control {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-input);
+  box-shadow: var(--shadow-input-inset);
+  color: var(--text-primary);
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.studio-control::placeholder {
+  color: var(--placeholder-ink);
+  opacity: 1;
+}
+
+.studio-control:hover:not(:disabled):not(:focus):not(:focus-within) {
+  border-color: var(--border-input-hover);
+}
+
+.studio-control:focus,
+.studio-control:focus-within,
+.studio-control:focus-visible {
+  background-color: var(--bg-input-focus);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  outline: none;
+}
+
+.studio-control input:focus,
+.studio-control input:focus-visible {
+  outline: none;
+}
+
+.studio-control:disabled {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-color);
+  box-shadow: none;
+  opacity: 0.72;
+  cursor: not-allowed;
 }
 
 .obsidian-ambient-canvas {

@@ -3,11 +3,15 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, KeyRound, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { AuthDispatchFolio } from "@/modules/identity/ui/auth-monolith-stage";
 import { Button } from "@/shared/ui/button";
-import { HairlineField, HairlineInput } from "@/shared/ui/form-controls";
+import {
+  HairlineField,
+  HairlineInput,
+  PasswordStrengthMeter,
+} from "@/shared/ui/form-controls";
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -69,9 +73,10 @@ function ResetPasswordContent() {
           </div>
         )}
 
-        <HairlineField index="01" label="Token de autorización" htmlFor="reset-token">
+        <HairlineField label="Token de autorización" htmlFor="reset-token" required>
           <HairlineInput
             id="reset-token"
+            leadingIcon={<KeyRound className="size-4" />}
             required
             value={token}
             onChange={(e) => setToken(e.target.value)}
@@ -81,19 +86,23 @@ function ResetPasswordContent() {
         </HairlineField>
 
         <HairlineField
-          index="02"
           label="Nueva contraseña (mínimo 8 caracteres)"
           htmlFor="reset-new-password"
+          required
         >
           <HairlineInput
             id="reset-new-password"
             type="password"
             autoComplete="new-password"
+            leadingIcon={<Lock className="size-4" />}
             required
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Nueva clave maestra"
           />
+          {newPassword.length > 0 ? (
+            <PasswordStrengthMeter password={newPassword} />
+          ) : null}
         </HairlineField>
 
         <Button type="submit" variant="teal" disabled={submitting}>

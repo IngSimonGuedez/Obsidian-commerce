@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (9/9)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (10/10)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       9 tareas
-Completadas: 9
+Total:       10 tareas
+Completadas: 10
 En curso:    0
 Pendientes:  0
 ```
@@ -62,4 +62,7 @@ Pendientes:  0
   - **Archivos afectados:** `src/modules/merchant-admin/ui/merchant-workspace-shell.tsx`, `DESIGN.md`
 
 - [x] **T-09** — Elevar dirección artística anti-plantilla en todo el sistema (`impeccable` + `emil-design-eng`): rediseñar Sidebar lateral por capítulos con scroll oscuro al borde izquierdo (eliminando la línea blanca de Windows entre sidebar y `<main>`), dar materialidad tonal al lienzo (`#F3F5F7` vs `#FFFFFF`) y dotar a cada pantalla (`#026`, `#028`, `#029`, `#031`–`#037`, `#063`, `#067`, `#090`–`#092`, `/s/[storeSlug]`) de composición visual propia (cinta de vitrina, vista rápida, barra diagnóstica de almacén, comprobante fiscal perforado, simulador tributario proporcional, pase de operador y hero asimétrico con collage real)
+  - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`17/17` archivos · `62/62` tests) y `next build` limpio (`55` rutas)
+
+- [x] **T-10** — Rediseño integral del sistema de formularios y jerarquía cromática (`impeccable` + WCAG AA): pozos de entrada tonales (`--bg-input` / `--border-input` -> iluminación `--bg-input-focus` con aro teal), contraste solidificado `--btn-teal-bg`/`--btn-teal-text` (>= `4.8:1` en las 3 atmósferas), agrupación por `FormSection`, cápsulas `PrefixedInput`, `PasswordStrengthMeter`, selector visual `Físico`/`Digital` con medallones en `#032`/`#033` `ProductPieceStudio`, además de `#018`–`#022`, `#027`, `#034`, `#037`, `#056`–`#062`, `#063`, `#067` y `#090`–`#092`
   - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`17/17` archivos · `62/62` tests) y `next build` limpio (`55` rutas)

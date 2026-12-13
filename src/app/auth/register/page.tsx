@@ -3,11 +3,15 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { AuthMonolithStage } from "@/modules/identity/ui/auth-monolith-stage";
 import { Button } from "@/shared/ui/button";
-import { HairlineField, HairlineInput } from "@/shared/ui/form-controls";
+import {
+  HairlineField,
+  HairlineInput,
+  PasswordStrengthMeter,
+} from "@/shared/ui/form-controls";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -88,11 +92,12 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <HairlineField index="01" label="Nombre completo" htmlFor="reg-fullname">
+        <HairlineField label="Nombre completo" htmlFor="reg-fullname" required>
           <HairlineInput
             id="reg-fullname"
             type="text"
             autoComplete="name"
+            leadingIcon={<User className="size-4" />}
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -100,11 +105,12 @@ export default function RegisterPage() {
           />
         </HairlineField>
 
-        <HairlineField index="02" label="Correo corporativo o personal" htmlFor="reg-email">
+        <HairlineField label="Correo corporativo o personal" htmlFor="reg-email" required>
           <HairlineInput
             id="reg-email"
             type="email"
             autoComplete="email"
+            leadingIcon={<Mail className="size-4" />}
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -113,15 +119,16 @@ export default function RegisterPage() {
         </HairlineField>
 
         <HairlineField
-          index="03"
           label="Contraseña (mínimo 8 caracteres)"
           htmlFor="reg-password"
+          required
         >
           <div className="relative flex items-center">
             <HairlineInput
               id="reg-password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
+              leadingIcon={<Lock className="size-4" />}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -141,6 +148,9 @@ export default function RegisterPage() {
               )}
             </button>
           </div>
+          {password.length > 0 ? (
+            <PasswordStrengthMeter password={password} />
+          ) : null}
         </HairlineField>
 
         <Button

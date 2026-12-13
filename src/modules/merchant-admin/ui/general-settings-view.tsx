@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Building2, Clock, Lock, Receipt, Save, ShieldCheck } from "lucide-react";
+import { Building2, Clock, Lock, Mail, Phone, Receipt, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { formatMinorForPreview } from "@/modules/catalog/ui/price-input-utils";
 import {
@@ -14,6 +14,7 @@ import type { StoreSettingsView } from "@/modules/tenants/store-settings.service
 import { CURRENCY_CATALOG, type CurrencyCode } from "@/shared/domain/money";
 import { Button, buttonClassName } from "@/shared/ui/button";
 import {
+  FormSection,
   HairlineField,
   HairlineInput,
   HairlineSelect,
@@ -176,177 +177,202 @@ export function GeneralSettingsView({ initialData }: GeneralSettingsViewProps) {
             </p>
           ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <HairlineField label="Nombre comercial de la tienda" htmlFor="gen-store-name">
-              <HairlineInput
-                id="gen-store-name"
-                name="storeName"
-                value={storeName}
-                disabled={!canEdit}
-                onChange={(e) => setStoreName(e.target.value)}
-                placeholder="Casa Andina…"
-                autoComplete="organization"
-                required
-              />
-            </HairlineField>
+          <FormSection
+            title="Identidad comercial y tributaria"
+            description="Titular legal visible en encabezados de comprobantes y órdenes."
+            tone="teal"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <HairlineField label="Nombre comercial de la tienda" htmlFor="gen-store-name" required>
+                <HairlineInput
+                  id="gen-store-name"
+                  name="storeName"
+                  inputSize="lg"
+                  value={storeName}
+                  disabled={!canEdit}
+                  onChange={(e) => setStoreName(e.target.value)}
+                  placeholder="Casa Andina…"
+                  autoComplete="organization"
+                  required
+                />
+              </HairlineField>
 
-            <HairlineField label="Razón social / titular legal" htmlFor="gen-legal-name">
-              <HairlineInput
-                id="gen-legal-name"
-                name="legalName"
-                value={legalName}
-                disabled={!canEdit}
-                onChange={(e) => setLegalName(e.target.value)}
-                placeholder="Casa Andina Diseño S.A.S.…"
-                autoComplete="off"
-              />
-            </HairlineField>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <HairlineField
-              label="Identificación tributaria (NIT / RFC / RUC / RUT)"
-              htmlFor="gen-tax-id"
-            >
-              <HairlineInput
-                id="gen-tax-id"
-                name="taxId"
-                value={taxId}
-                disabled={!canEdit}
-                onChange={(e) => setTaxId(e.target.value)}
-                placeholder="NIT 901.442.810-4…"
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </HairlineField>
-
-            <HairlineField label="Correo de atención comercial" htmlFor="gen-contact-email">
-              <HairlineInput
-                id="gen-contact-email"
-                name="contactEmail"
-                type="email"
-                value={contactEmail}
-                disabled={!canEdit}
-                onChange={(e) => setContactEmail(e.target.value)}
-                placeholder="hola@tucomercio.com…"
-                spellCheck={false}
-                autoComplete="email"
-              />
-            </HairlineField>
-
-            <HairlineField label="Teléfono comercial" htmlFor="gen-contact-phone">
-              <HairlineInput
-                id="gen-contact-phone"
-                name="contactPhone"
-                type="tel"
-                value={contactPhone}
-                disabled={!canEdit}
-                onChange={(e) => setContactPhone(e.target.value)}
-                placeholder="+57 310 555 0192…"
-                autoComplete="tel"
-              />
-            </HairlineField>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <HairlineField label="País de operación" htmlFor="gen-country">
-              <HairlineSelect
-                id="gen-country"
-                name="countryCode"
-                value={countryCode}
-                disabled={!canEdit}
-                onChange={(e) => handleCountryChange(e.target.value)}
-                options={COUNTRY_OPTIONS}
-              />
-            </HairlineField>
-
-            <HairlineField label="Moneda base ISO 4217" htmlFor="gen-currency">
-              <HairlineSelect
-                id="gen-currency"
-                name="defaultCurrencyCode"
-                value={defaultCurrencyCode}
-                disabled={!canEdit || currencyLocked}
-                aria-disabled={!canEdit || currencyLocked}
-                onChange={(e) =>
-                  setDefaultCurrencyCode(e.target.value as CurrencyCode)
-                }
-                options={CURRENCY_OPTIONS}
-              />
-            </HairlineField>
-
-            <HairlineField label="Zona horaria IANA" htmlFor="gen-timezone">
-              <HairlineInput
-                id="gen-timezone"
-                name="timezone"
-                value={timezone}
-                disabled={!canEdit}
-                onChange={(e) => setTimezone(e.target.value)}
-                placeholder="America/Bogota…"
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </HairlineField>
-          </div>
-
-          {currencyLocked ? (
-            <div
-              role="note"
-              className="flex items-start gap-3 rounded-xl border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/50 px-4 py-3.5 text-[12px] text-[var(--text-primary)]"
-            >
-              <Lock
-                className="mt-0.5 size-4 shrink-0 text-[var(--accent-coral-text)]"
-                aria-hidden="true"
-              />
-              <p>
-                Moneda base bloqueada en{" "}
-                <strong className="font-mono-tech">
-                  {initialData.store.defaultCurrencyCode}
-                </strong>{" "}
-                porque el comercio ya registra{" "}
-                <span className="font-mono-tech tabular-nums font-semibold">
-                  {initialData.store.paidOrdersCount}
-                </span>{" "}
-                pedido(s) pagado(s). Esto protege la integridad histórica contable hasta activar multimoneda en Fase 2.
-              </p>
+              <HairlineField label="Razón social / titular legal" htmlFor="gen-legal-name">
+                <HairlineInput
+                  id="gen-legal-name"
+                  name="legalName"
+                  value={legalName}
+                  disabled={!canEdit}
+                  onChange={(e) => setLegalName(e.target.value)}
+                  placeholder="Casa Andina Diseño S.A.S.…"
+                  autoComplete="off"
+                />
+              </HairlineField>
             </div>
-          ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <HairlineField label="Ciudad" htmlFor="gen-city">
-              <HairlineInput
-                id="gen-city"
-                name="city"
-                value={city}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <HairlineField
+                label="Identificación tributaria"
+                htmlFor="gen-tax-id"
+                badge="NIT / RFC / RUC"
+              >
+                <HairlineInput
+                  id="gen-tax-id"
+                  name="taxId"
+                  value={taxId}
+                  disabled={!canEdit}
+                  onChange={(e) => setTaxId(e.target.value)}
+                  placeholder="901.442.810-4…"
+                  spellCheck={false}
+                  autoComplete="off"
+                  className="font-mono-tech"
+                />
+              </HairlineField>
+
+              <HairlineField label="Correo de atención comercial" htmlFor="gen-contact-email">
+                <HairlineInput
+                  id="gen-contact-email"
+                  name="contactEmail"
+                  type="email"
+                  leadingIcon={<Mail className="size-4" />}
+                  value={contactEmail}
+                  disabled={!canEdit}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="hola@tucomercio.com…"
+                  spellCheck={false}
+                  autoComplete="email"
+                />
+              </HairlineField>
+
+              <HairlineField label="Teléfono comercial" htmlFor="gen-contact-phone">
+                <HairlineInput
+                  id="gen-contact-phone"
+                  name="contactPhone"
+                  type="tel"
+                  leadingIcon={<Phone className="size-4" />}
+                  value={contactPhone}
+                  disabled={!canEdit}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  placeholder="+57 310 555 0192…"
+                  autoComplete="tel"
+                />
+              </HairlineField>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Jurisdicción, moneda y reloj operativo"
+            description="Determina formato ISO 4217 de precios y huso horario de auditoría."
+            tone="ink"
+            surface="inset"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <HairlineField label="País de operación" htmlFor="gen-country">
+                <HairlineSelect
+                  id="gen-country"
+                  name="countryCode"
+                  value={countryCode}
+                  disabled={!canEdit}
+                  onChange={(e) => handleCountryChange(e.target.value)}
+                  options={COUNTRY_OPTIONS}
+                />
+              </HairlineField>
+
+              <HairlineField
+                label="Moneda base ISO 4217"
+                htmlFor="gen-currency"
+                badge={currencyLocked ? "Bloqueada" : "ISO 4217"}
+              >
+                <HairlineSelect
+                  id="gen-currency"
+                  name="defaultCurrencyCode"
+                  value={defaultCurrencyCode}
+                  disabled={!canEdit || currencyLocked}
+                  aria-disabled={!canEdit || currencyLocked}
+                  onChange={(e) =>
+                    setDefaultCurrencyCode(e.target.value as CurrencyCode)
+                  }
+                  options={CURRENCY_OPTIONS}
+                />
+              </HairlineField>
+
+              <HairlineField label="Zona horaria IANA" htmlFor="gen-timezone">
+                <HairlineInput
+                  id="gen-timezone"
+                  name="timezone"
+                  value={timezone}
+                  disabled={!canEdit}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  placeholder="America/Bogota…"
+                  spellCheck={false}
+                  autoComplete="off"
+                  className="font-mono-tech"
+                />
+              </HairlineField>
+            </div>
+
+            {currencyLocked ? (
+              <div
+                role="note"
+                className="flex items-start gap-3 rounded-xl border border-[var(--accent-coral)]/35 bg-[var(--accent-coral-soft)] px-4 py-3.5 text-[12px] text-[var(--text-primary)]"
+              >
+                <Lock
+                  className="mt-0.5 size-4 shrink-0 text-[var(--accent-coral-text)]"
+                  aria-hidden="true"
+                />
+                <p>
+                  Moneda base bloqueada en{" "}
+                  <strong className="font-mono-tech">
+                    {initialData.store.defaultCurrencyCode}
+                  </strong>{" "}
+                  porque el comercio ya registra{" "}
+                  <span className="font-mono-tech tabular-nums font-semibold">
+                    {initialData.store.paidOrdersCount}
+                  </span>{" "}
+                  pedido(s) pagado(s). Esto protege la integridad histórica contable hasta activar multimoneda en Fase 2.
+                </p>
+              </div>
+            ) : null}
+          </FormSection>
+
+          <FormSection title="Domicilio fiscal" tone="amber">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <HairlineField label="Ciudad" htmlFor="gen-city">
+                <HairlineInput
+                  id="gen-city"
+                  name="city"
+                  value={city}
+                  disabled={!canEdit}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Bogotá…"
+                  autoComplete="address-level2"
+                />
+              </HairlineField>
+
+              <HairlineField label="Estado / Departamento / Región" htmlFor="gen-region">
+                <HairlineInput
+                  id="gen-region"
+                  name="region"
+                  value={region}
+                  disabled={!canEdit}
+                  onChange={(e) => setRegion(e.target.value)}
+                  placeholder="Cundinamarca…"
+                  autoComplete="address-level1"
+                />
+              </HairlineField>
+            </div>
+
+            <HairlineField label="Dirección fiscal completa" htmlFor="gen-address">
+              <HairlineTextarea
+                id="gen-address"
+                value={fiscalAddress}
                 disabled={!canEdit}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Bogotá…"
-                autoComplete="address-level2"
+                onChange={setFiscalAddress}
+                maxLength={320}
+                placeholder="Calle 85 # 12-44, Oficina 402…"
               />
             </HairlineField>
-
-            <HairlineField label="Estado / Departamento / Región" htmlFor="gen-region">
-              <HairlineInput
-                id="gen-region"
-                name="region"
-                value={region}
-                disabled={!canEdit}
-                onChange={(e) => setRegion(e.target.value)}
-                placeholder="Cundinamarca…"
-                autoComplete="address-level1"
-              />
-            </HairlineField>
-          </div>
-
-          <HairlineField label="Dirección fiscal completa" htmlFor="gen-address">
-            <HairlineTextarea
-              id="gen-address"
-              value={fiscalAddress}
-              disabled={!canEdit}
-              onChange={setFiscalAddress}
-              maxLength={320}
-              placeholder="Calle 85 # 12-44, Oficina 402…"
-            />
-          </HairlineField>
+          </FormSection>
 
           {canEdit ? (
             <div className="flex justify-end border-t border-[var(--border-color)] pt-5">

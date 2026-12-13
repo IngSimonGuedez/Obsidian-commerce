@@ -538,6 +538,33 @@ export function InventoryKardexView({
             </div>
 
             <form onSubmit={handleApplyAdjustment} className="flex flex-col gap-5">
+              {(() => {
+                const parsed = Number.parseInt(adjustQty, 10);
+                const safeVal = Number.isInteger(parsed) ? parsed : 0;
+                const projected =
+                  adjustMode === "DELTA"
+                    ? selectedVariant.stockOnHand + safeVal
+                    : safeVal;
+                const invalid = projected < 0;
+                return (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-input-well)] px-4 py-2.5 text-[12px]">
+                    <span className="font-medium text-[var(--text-secondary)]">
+                      Proyección tras Kardex
+                    </span>
+                    <span
+                      className={cn(
+                        "font-mono-tech font-bold tabular-nums",
+                        invalid
+                          ? "text-[var(--accent-coral-text)]"
+                          : "text-[var(--accent-teal-text)]",
+                      )}
+                    >
+                      {selectedVariant.stockOnHand} → {projected} uds.
+                    </span>
+                  </div>
+                );
+              })()}
+
               <div className="grid grid-cols-2 gap-2.5">
                 {(
                   [
@@ -553,8 +580,8 @@ export function InventoryKardexView({
                     className={cn(
                       "min-h-10 rounded-xl border px-3 text-[12px] font-semibold transition-colors cursor-pointer",
                       adjustMode === m.id
-                        ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)]"
-                        : "border-[var(--border-color)] text-[var(--text-secondary)]",
+                        ? "border-[var(--bg-header)] bg-[var(--bg-header)] text-white shadow-xs"
+                        : "border-[var(--border-input)] bg-[var(--bg-input-well)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                     )}
                   >
                     {m.label}

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { AuthDispatchFolio } from "@/modules/identity/ui/auth-monolith-stage";
 import { Button } from "@/shared/ui/button";
 import { HairlineField, HairlineInput } from "@/shared/ui/form-controls";
@@ -93,10 +93,11 @@ export default function ForgotPasswordPage() {
             Ingresa el correo asociado a tu cuenta. Por privacidad, nunca revelamos si una dirección existe públicamente.
           </p>
 
-          <HairlineField index="01" label="Correo registrado" htmlFor="forgot-email">
+          <HairlineField label="Correo registrado" htmlFor="forgot-email" required>
             <HairlineInput
               id="forgot-email"
               type="email"
+              leadingIcon={<Mail className="size-4" />}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}

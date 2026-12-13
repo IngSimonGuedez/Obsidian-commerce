@@ -2,11 +2,16 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Laptop, ShieldAlert, ShieldCheck, Smartphone } from "lucide-react";
+import { KeyRound, Laptop, Lock, ShieldAlert, ShieldCheck, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import type { ActiveSessionView } from "@/modules/identity/account.service";
 import { Button } from "@/shared/ui/button";
-import { HairlineField, HairlineInput } from "@/shared/ui/form-controls";
+import {
+  FormSection,
+  HairlineField,
+  HairlineInput,
+  PasswordStrengthMeter,
+} from "@/shared/ui/form-controls";
 import { SplitConfirmDialog } from "@/shared/ui/split-confirm-dialog";
 import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
@@ -233,60 +238,76 @@ export function AccountSecurityView({
           onSubmit={(e) => void handlePasswordChange(e)}
           className="split-card p-6 sm:p-8 flex flex-col gap-6"
         >
-          <div className="border-b border-[var(--border-color)] pb-4">
-            <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
-              Rotación de contraseña
-            </h2>
-            <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-              Al cambiar tu contraseña se invalidan automáticamente todas las sesiones abiertas en otros dispositivos.
-            </p>
-          </div>
+          <FormSection
+            title="Rotación de contraseña"
+            description="Al cambiar tu contraseña se invalidan automáticamente todas las sesiones abiertas en otros dispositivos."
+            tone="teal"
+            badge={
+              <span className="rounded-full bg-[var(--bg-header)] px-3 py-1 font-mono-tech text-[10px] font-semibold text-[#7FE0F5]">
+                scrypt KDF
+              </span>
+            }
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <HairlineField label="Contraseña actual" htmlFor="sec-current-pw" required>
+                <HairlineInput
+                  id="sec-current-pw"
+                  name="currentPassword"
+                  type="password"
+                  leadingIcon={<Lock className="size-4" />}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </HairlineField>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <HairlineField label="Contraseña actual" htmlFor="sec-current-pw">
-              <HairlineInput
-                id="sec-current-pw"
-                name="currentPassword"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
+              <HairlineField
+                label="Nueva contraseña (mín. 8 caracteres)"
+                htmlFor="sec-new-pw"
                 required
-              />
-            </HairlineField>
+              >
+                <HairlineInput
+                  id="sec-new-pw"
+                  name="newPassword"
+                  type="password"
+                  leadingIcon={<KeyRound className="size-4" />}
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </HairlineField>
 
-            <HairlineField
-              label="Nueva contraseña (mín. 8 caracteres)"
-              htmlFor="sec-new-pw"
-            >
-              <HairlineInput
-                id="sec-new-pw"
-                name="newPassword"
-                type="password"
-                minLength={8}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                autoComplete="new-password"
+              <HairlineField
+                label="Confirmar nueva contraseña"
+                htmlFor="sec-confirm-pw"
                 required
-              />
-            </HairlineField>
+                error={
+                  confirmPassword.length > 0 && confirmPassword !== newPassword
+                    ? "Las contraseñas no coinciden"
+                    : undefined
+                }
+              >
+                <HairlineInput
+                  id="sec-confirm-pw"
+                  name="confirmPassword"
+                  type="password"
+                  leadingIcon={<KeyRound className="size-4" />}
+                  minLength={8}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </HairlineField>
+            </div>
 
-            <HairlineField
-              label="Confirmar nueva contraseña"
-              htmlFor="sec-confirm-pw"
-            >
-              <HairlineInput
-                id="sec-confirm-pw"
-                name="confirmPassword"
-                type="password"
-                minLength={8}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </HairlineField>
-          </div>
+            {newPassword.length > 0 ? (
+              <PasswordStrengthMeter password={newPassword} />
+            ) : null}
+          </FormSection>
 
           <div className="flex justify-end pt-1">
             <Button variant="teal" size="sm" type="submit" disabled={rotating}>

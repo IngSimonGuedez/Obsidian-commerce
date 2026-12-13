@@ -15,6 +15,7 @@ import type {
 } from "@/shared/db/schema";
 import { Button } from "@/shared/ui/button";
 import {
+  FormSection,
   HairlineField,
   HairlineInput,
   HairlineSelect,
@@ -312,60 +313,59 @@ export function SupportTicketsView({
               onSubmit={(e) => void handleCreateTicket(e)}
               className="split-card p-6 sm:p-8 flex flex-col gap-6"
             >
-              <div className="border-b border-[var(--border-color)] pb-4">
-                <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
-                  Abrir nuevo expediente
-                </h2>
-                <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                  Tu solicitud quedará asociada de forma automática al `store_id` de este comercio.
-                </p>
-              </div>
+              <FormSection
+                title="Abrir nuevo expediente"
+                description="Tu solicitud quedará asociada de forma automática al store_id de este comercio."
+                tone="teal"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <HairlineField label="Área de consulta" htmlFor="tkt-category">
+                    <HairlineSelect
+                      id="tkt-category"
+                      value={category}
+                      onChange={(e) =>
+                        setCategory(e.target.value as SupportTicketCategory)
+                      }
+                      options={CATEGORY_OPTIONS}
+                    />
+                  </HairlineField>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <HairlineField label="Área de consulta" htmlFor="tkt-category">
-                  <HairlineSelect
-                    id="tkt-category"
-                    value={category}
-                    onChange={(e) =>
-                      setCategory(e.target.value as SupportTicketCategory)
-                    }
-                    options={CATEGORY_OPTIONS}
+                  <HairlineField label="Prioridad operativa" htmlFor="tkt-priority">
+                    <HairlineSelect
+                      id="tkt-priority"
+                      value={priority}
+                      onChange={(e) =>
+                        setPriority(e.target.value as SupportTicketPriority)
+                      }
+                      options={PRIORITY_OPTIONS}
+                    />
+                  </HairlineField>
+                </div>
+
+                <HairlineField label="Asunto" htmlFor="tkt-subject" required>
+                  <HairlineInput
+                    id="tkt-subject"
+                    name="subject"
+                    inputSize="lg"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Configuración de retención fiscal en comprobantes…"
+                    autoComplete="off"
+                    required
                   />
                 </HairlineField>
 
-                <HairlineField label="Prioridad operativa" htmlFor="tkt-priority">
-                  <HairlineSelect
-                    id="tkt-priority"
-                    value={priority}
-                    onChange={(e) =>
-                      setPriority(e.target.value as SupportTicketPriority)
-                    }
-                    options={PRIORITY_OPTIONS}
+                <HairlineField label="Descripción detallada" htmlFor="tkt-body">
+                  <HairlineTextarea
+                    id="tkt-body"
+                    rows={4}
+                    value={initialMessage}
+                    onChange={setInitialMessage}
+                    maxLength={2000}
+                    placeholder="Incluye los pasos realizados o el comportamiento observado…"
                   />
                 </HairlineField>
-              </div>
-
-              <HairlineField label="Asunto" htmlFor="tkt-subject">
-                <HairlineInput
-                  id="tkt-subject"
-                  name="subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Configuración de retención fiscal en comprobantes…"
-                  autoComplete="off"
-                  required
-                />
-              </HairlineField>
-
-              <HairlineField label="Descripción detallada" htmlFor="tkt-body">
-                <HairlineTextarea
-                  id="tkt-body"
-                  value={initialMessage}
-                  onChange={setInitialMessage}
-                  maxLength={2000}
-                  placeholder="Incluye los pasos realizados o el comportamiento observado…"
-                />
-              </HairlineField>
+              </FormSection>
 
               <div className="flex justify-end">
                 <Button variant="teal" type="submit" disabled={creating}>

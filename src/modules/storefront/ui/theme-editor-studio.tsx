@@ -41,6 +41,7 @@ import {
   HairlineInput,
   HairlineSelect,
   HairlineTextarea,
+  PrefixedInput,
 } from "@/shared/ui/form-controls";
 import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
@@ -530,7 +531,7 @@ export function ThemeEditorStudio({
                     >
                       {item.label}
                     </label>
-                    <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 h-10">
+                    <div className="studio-control flex items-center gap-2.5 rounded-xl px-2.5 h-11">
                       <input
                         id={`color-${item.key}`}
                         type="color"
@@ -544,7 +545,7 @@ export function ThemeEditorStudio({
                           }));
                           setHasUnpublished(true);
                         }}
-                        className="size-6 shrink-0 rounded border-0 bg-transparent cursor-pointer"
+                        className="size-6 shrink-0 rounded-md border border-black/15 bg-transparent cursor-pointer"
                       />
                       <input
                         aria-label={`Hex ${item.label}`}
@@ -560,7 +561,7 @@ export function ThemeEditorStudio({
                           }));
                           setHasUnpublished(true);
                         }}
-                        className="w-full bg-transparent font-mono-tech text-[12px] uppercase text-[var(--text-primary)] focus:outline-none"
+                        className="w-full bg-transparent font-mono-tech text-[12px] font-semibold uppercase text-[var(--text-primary)] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -819,7 +820,7 @@ export function ThemeEditorStudio({
                 {draft.navigation.map((item, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2.5 items-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-2.5"
+                    className="grid grid-cols-12 gap-2.5 items-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-input-well)] p-2.5"
                   >
                     <input
                       aria-label={`Etiqueta enlace ${idx + 1}`}
@@ -834,7 +835,7 @@ export function ThemeEditorStudio({
                         }));
                         setHasUnpublished(true);
                       }}
-                      className="col-span-5 h-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 text-[12px] text-[var(--text-primary)]"
+                      className="studio-control col-span-5 h-9 rounded-lg px-2.5 text-[12px] font-medium"
                     />
                     <input
                       aria-label={`Ruta enlace ${idx + 1}`}
@@ -849,7 +850,7 @@ export function ThemeEditorStudio({
                         }));
                         setHasUnpublished(true);
                       }}
-                      className="col-span-6 h-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 font-mono-tech text-[11px] text-[var(--text-primary)]"
+                      className="studio-control col-span-6 h-9 rounded-lg px-2.5 font-mono-tech text-[11px]"
                     />
                     <div className="col-span-1 flex justify-end">
                       {canEdit && draft.navigation.length > 1 ? (
@@ -921,9 +922,10 @@ export function ThemeEditorStudio({
                     />
                   </HairlineField>
 
-                  <HairlineField label="Slug URL (/pages/...)" htmlFor="pg-slug">
-                    <HairlineInput
+                  <HairlineField label="Slug URL" htmlFor="pg-slug">
+                    <PrefixedInput
                       id="pg-slug"
+                      prefixText="/pages/"
                       required
                       disabled={!canEdit || pageIsSystem}
                       value={pageSlug}
