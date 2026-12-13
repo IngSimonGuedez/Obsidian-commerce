@@ -148,16 +148,21 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".06",
     label: "Diseño de tienda",
     defaultRelativePath: "/storefront/editor",
-    availableInEpic004: false,
-    roadmapTag: "Épica 006",
+    availableInEpic004: true,
     children: [
       {
         id: "theme-editor",
-        label: "Editor visual y SEO",
+        label: "Editor visual y temas",
         catalogRef: "#056–#062",
         relativePath: "/storefront/editor",
-        availableInEpic004: false,
-        roadmapTag: "Épica 006",
+        availableInEpic004: true,
+      },
+      {
+        id: "storefront-pages-seo",
+        label: "Páginas legales y SEO",
+        catalogRef: "#059 / #076",
+        relativePath: "/storefront/editor?tab=seo",
+        availableInEpic004: true,
       },
     ],
   },
@@ -279,6 +284,10 @@ export function resolveActiveSectionId(
     sub.startsWith("/inventory")
   ) {
     return "catalog";
+  }
+
+  if (sub.startsWith("/storefront")) {
+    return "storefront";
   }
 
   if (

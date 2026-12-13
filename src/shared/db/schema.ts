@@ -489,6 +489,54 @@ export const inventoryMovements = pgTable(
 );
 
 /**
+ * Multi-tenant storefront theme configuration (`draft_config` vs `published_config`) — Epic 006 (`#056`–`#062`, `#076`).
+ */
+export const storefrontThemes = pgTable(
+  "storefront_themes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    draftConfig: jsonb("draft_config")
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    publishedConfig: jsonb("published_config")
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    hasUnpublishedChanges: boolean("has_unpublished_changes")
+      .notNull()
+      .default(false),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("storefront_themes_store_uq").on(table.storeId)],
+);
+
+/**
+ * Editable informational & legal storefront pages scoped per `store_id` (`#059`, `#113`–`#115`).
+ */
+export const storefrontPages = pgTable(
+  "storefront_pages",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    slug: varchar("slug", { length: 100 }).notNull(),
+    title: varchar("title", { length: 180 }).notNull(),
+    bodyMarkdown: text("body_markdown").notNull().default(""),
+    isPublished: boolean("is_published").notNull().default(true),
+    isSystemLegal: boolean("is_system_legal").notNull().default(false),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("storefront_pages_store_slug_uq").on(table.storeId, table.slug),
+    index("storefront_pages_store_idx").on(table.storeId),
+  ],
+);
+
+/**
  * Immutable audit trail for critical tenant and superadmin mutations.
  */
 export const auditLogs = pgTable(

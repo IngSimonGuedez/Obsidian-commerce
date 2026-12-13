@@ -392,13 +392,23 @@ export function MerchantWorkspaceShell({
             <p className="text-[11px] text-[#858E91] truncate">
               {activeStore.name} · {activeStore.countryCode}
             </p>
-            <Link
-              href="/stores"
-              className="mt-0.5 inline-flex items-center justify-between rounded-lg bg-[var(--bg-header)] px-2.5 py-1.5 text-[11px] font-semibold text-[#C8D0D3] hover:text-white transition-colors"
-            >
-              <span>Portafolio de tiendas</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </Link>
+            <div className="mt-0.5 flex flex-col gap-1">
+              <Link
+                href={`/s/${activeStore.slug}`}
+                target="_blank"
+                className="inline-flex items-center justify-between rounded-lg bg-[#0787A4]/20 px-2.5 py-1.5 text-[11px] font-semibold text-[#5BD2EC] hover:bg-[#0787A4]/30 transition-colors"
+              >
+                <span>Ver tienda pública</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/stores"
+                className="inline-flex items-center justify-between rounded-lg bg-[var(--bg-header)] px-2.5 py-1.5 text-[11px] font-semibold text-[#C8D0D3] hover:text-white transition-colors"
+              >
+                <span>Portafolio de tiendas</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </aside>
