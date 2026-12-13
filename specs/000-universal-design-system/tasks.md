@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO Y AUDITADO (5/5)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADA — SPLIT ENTERPRISE FASE 1 (6/6)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       5 tareas
-Completadas: 5
+Total:       6 tareas
+Completadas: 6
 En curso:    0
 Pendientes:  0
 ```
@@ -47,3 +47,10 @@ Pendientes:  0
 
 - [x] **T-05** — Implementar tokens semánticos `@theme inline` WCAG AA para Modo Oscuro OBSIDIAN, Modo Claro Arquitectónico y Modo Protector de Vista (pergamino cálido sin luz azul), hidratación sin parpadeo SSR, control `AtmosphericModeSwitcher` con teclado (`radiogroup`), integración en las 14+1 vistas del sistema + `Ctrl + K` + `Toaster`, limpieza de colores fijos y suite de tests automatizados
   - **Archivos afectados:** `src/app/globals.css`, `src/app/layout.tsx`, `src/shared/theme/theme-provider.tsx`, `src/shared/ui/atmospheric-mode-switcher.tsx`, `src/modules/merchant-admin/ui/*`, `src/modules/identity/ui/auth-monolith-stage.tsx`, `src/modules/tenants/ui/*`, `src/shared/layout/merchant-shell.tsx`, `src/shared/showcase/design-system-showcase.tsx`, `src/shared/ui/{charts,command-palette,form-controls,architectural-drawer,split-confirm-dialog}.tsx`, `tests/unit/visual-modes.test.tsx`
+
+---
+
+## Bloque 6: Rediseño Integral — Modern Enterprise Split Dashboard (`#161A1C` Header + `#FFFFFF` Workspace)
+
+- [x] **T-06** — Reemplazar `DESIGN.md`, tokens globales (con `Split Estándar` como tema predeterminado + `Oscuro` + `Protector de Vista`), fuente `Inter`, `MerchantWorkspaceShell` (barra horizontal oscura con muesca `▼` y desplegable compacto de 10 módulos), Dashboard `#028` (resumen financiero oscuro + 4 KPIs superpuestos + gráficas duales) y Catálogo `#031`–`#037` (rail de categorías teal, tabla limpia, estudio, variantes y Kardex) validado con `impeccable` + `emil-design-eng` + `web-design-guidelines`
+  - **Validación ejecutada:** `tsc --noEmit` (0 errores), Vitest (`14/14` archivos · `53/53` tests) y `next build` limpio (`42` rutas) preservando PostgreSQL, APIs y las 20 piezas demo

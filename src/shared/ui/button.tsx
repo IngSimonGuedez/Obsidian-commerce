@@ -1,7 +1,15 @@
 import React from "react";
 import { cn } from "@/shared/lib/cn";
 
-export type ButtonVariant = "turquoise" | "architectural" | "ghost" | "amber-line";
+export type ButtonVariant =
+  | "turquoise"
+  | "architectural"
+  | "ghost"
+  | "amber-line"
+  | "white-pill"
+  | "teal"
+  | "teal-soft"
+  | "dark-pill";
 export type ButtonSize = "sm" | "md" | "icon";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -11,19 +19,27 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   turquoise:
-    "bg-obsidian-turquoise text-obsidian-ink font-medium hover:brightness-105",
+    "bg-[var(--accent-teal)] text-white font-semibold hover:brightness-105",
+  teal:
+    "bg-[var(--accent-teal)] text-white font-semibold hover:brightness-105",
+  "teal-soft":
+    "bg-[var(--accent-teal-soft)] text-[var(--accent-teal-text)] font-semibold hover:brightness-95",
+  "white-pill":
+    "bg-white text-[#171B1D] font-semibold hover:bg-[#F3F5F6] shadow-xs",
+  "dark-pill":
+    "bg-[#161A1C] text-white font-semibold hover:bg-[#23292C]",
   architectural:
-    "bg-transparent text-obsidian-smoke border border-obsidian-blue-gray hover:border-obsidian-mid hover:bg-obsidian-graphite/70 font-normal",
+    "bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] font-medium",
   ghost:
-    "bg-transparent text-obsidian-secondary hover:text-obsidian-smoke hover:bg-obsidian-graphite/50 border border-transparent font-normal",
+    "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] border border-transparent font-medium",
   "amber-line":
-    "bg-transparent text-obsidian-amber border border-obsidian-amber/45 hover:border-obsidian-amber hover:bg-obsidian-amber/10 font-normal",
+    "bg-[var(--accent-coral-soft)] text-[var(--accent-coral-text)] border border-[var(--accent-coral)]/35 hover:border-[var(--accent-coral)] font-semibold",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
   sm: "min-h-9 px-4 text-xs rounded-full gap-1.5",
-  md: "min-h-11 px-5 text-[13px] rounded-full gap-2",
-  icon: "size-10 rounded-full p-0 justify-center",
+  md: "min-h-10 px-5 text-[13px] rounded-full gap-2",
+  icon: "size-9 rounded-lg p-0 justify-center",
 };
 
 export function buttonClassName({
@@ -36,7 +52,7 @@ export function buttonClassName({
   className?: string;
 } = {}): string {
   return cn(
-    "obsidian-pressable inline-flex items-center justify-center whitespace-nowrap select-none cursor-pointer tracking-[-0.01em] disabled:opacity-40 disabled:pointer-events-none",
+    "obsidian-pressable inline-flex items-center justify-center whitespace-nowrap select-none cursor-pointer tracking-[-0.01em] disabled:opacity-45 disabled:pointer-events-none",
     variantClasses[variant],
     sizeClasses[size],
     className,
@@ -44,11 +60,21 @@ export function buttonClassName({
 }
 
 /**
- * Restrained architectural pill controls aligned with OBSIDIAN Art Direction
- * and WCAG touch-target minimums.
+ * Clean enterprise pill controls following the Split Dark Header + Clean White system
+ * with Emil Kowalski 150ms tactile scale feedback.
  */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "architectural", size = "md", type = "button", children, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "architectural",
+      size = "md",
+      type = "button",
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     return (
       <button
         ref={ref}

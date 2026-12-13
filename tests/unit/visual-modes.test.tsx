@@ -8,30 +8,30 @@ import {
 } from "@/shared/theme/theme-provider";
 import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 
-describe("Global 3-Mode Visual Atmosphere Engine (Obsidian, Light & Eye-Care)", () => {
+describe("Global 3-Mode Visual Atmosphere Engine (Split Estándar, Oscuro & Protector)", () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.style.colorScheme = "";
   });
 
-  it("defaults to obsidian dark mode and switches cleanly to Claro and Protector de Vista with DOM + localStorage persistence", () => {
+  it("defaults to Split Estándar (light) mode and switches cleanly to Oscuro and Protector de Vista with DOM + localStorage persistence", () => {
     render(
       <ThemeProvider>
         <AtmosphericModeSwitcher />
       </ThemeProvider>,
     );
 
-    expect(document.documentElement.getAttribute("data-theme")).toBe("obsidian");
-    expect(document.documentElement.style.colorScheme).toBe("dark");
-
-    const lightRadio = screen.getByRole("radio", { name: /Claro Arquitectónico/i });
-    fireEvent.click(lightRadio);
-
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.style.colorScheme).toBe("light");
-    expect(window.localStorage.getItem(VISUAL_MODE_STORAGE_KEY)).toBe("light");
-    expect(lightRadio).toHaveAttribute("aria-checked", "true");
+
+    const darkRadio = screen.getByRole("radio", { name: /Oscuro Completo/i });
+    fireEvent.click(darkRadio);
+
+    expect(document.documentElement.getAttribute("data-theme")).toBe("obsidian");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(window.localStorage.getItem(VISUAL_MODE_STORAGE_KEY)).toBe("obsidian");
+    expect(darkRadio).toHaveAttribute("aria-checked", "true");
 
     const eyecareRadio = screen.getByRole("radio", { name: /Protector de Vista/i });
     fireEvent.click(eyecareRadio);
@@ -49,20 +49,20 @@ describe("Global 3-Mode Visual Atmosphere Engine (Obsidian, Light & Eye-Care)", 
       </ThemeProvider>,
     );
 
-    const obsidianRadio = screen.getByRole("radio", { name: /Oscuro OBSIDIAN/i });
-    fireEvent.keyDown(obsidianRadio, { key: "ArrowRight" });
-    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    const splitRadio = screen.getByRole("radio", { name: /Split Estándar/i });
+    fireEvent.keyDown(splitRadio, { key: "ArrowRight" });
+    expect(document.documentElement.getAttribute("data-theme")).toBe("obsidian");
 
-    const lightRadio = screen.getByRole("radio", { name: /Claro Arquitectónico/i });
-    fireEvent.keyDown(lightRadio, { key: "ArrowRight" });
+    const darkRadio = screen.getByRole("radio", { name: /Oscuro Completo/i });
+    fireEvent.keyDown(darkRadio, { key: "ArrowRight" });
     expect(document.documentElement.getAttribute("data-theme")).toBe("eyecare");
 
     const eyecareRadio = screen.getByRole("radio", { name: /Protector de Vista/i });
     fireEvent.keyDown(eyecareRadio, { key: "ArrowRight" });
-    expect(document.documentElement.getAttribute("data-theme")).toBe("obsidian");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("hydrates saved Protector de Vista preference and updates Scene .04 Manifesto mineral swatches", () => {
+  it("hydrates saved Protector de Vista preference and updates Scene .04 Manifesto swatches", () => {
     window.localStorage.setItem(VISUAL_MODE_STORAGE_KEY, "eyecare");
 
     render(
@@ -72,7 +72,7 @@ describe("Global 3-Mode Visual Atmosphere Engine (Obsidian, Light & Eye-Care)", 
     );
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("eyecare");
-    expect(screen.getByText("#EAE2D3")).toBeInTheDocument();
-    expect(screen.getByText("Pergamino Travertino")).toBeInTheDocument();
+    expect(screen.getByText("#F4EFE4")).toBeInTheDocument();
+    expect(screen.getByText("Pergamino Lino")).toBeInTheDocument();
   });
 });

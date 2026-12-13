@@ -14,23 +14,24 @@ const MODE_ICONS: Record<
   VisualAtmosphereMode,
   React.ComponentType<{ className?: string }>
 > = {
-  obsidian: Moon,
   light: Sun,
+  obsidian: Moon,
   eyecare: Eye,
 };
 
 export interface AtmosphericModeSwitcherProps {
   variant?: "rail" | "compact";
+  tone?: "surface" | "dark-header";
   className?: string;
 }
 
 /**
- * Architectural 3-Stop Optical Aperture Rail (`Oscuro` · `Claro` · `Protector de Vista`).
- * Accessible `radiogroup` with roving keyboard navigation (`ArrowLeft` / `ArrowRight`)
- * and zero layout shift across all SaaS environments.
+ * 3-Atmosphere Optical Switcher (`Split Estándar` · `Oscuro` · `Protector de Vista`).
+ * Accessible `radiogroup` with roving arrow-key navigation and native dark-header integration.
  */
 export function AtmosphericModeSwitcher({
   variant = "rail",
+  tone = "surface",
   className,
 }: AtmosphericModeSwitcherProps) {
   const { mode, setMode } = useVisualAtmosphere();
@@ -60,12 +61,17 @@ export function AtmosphericModeSwitcher({
     }
   };
 
+  const isDarkHeader = tone === "dark-header";
+
   return (
     <div
       role="radiogroup"
       aria-label="Atmósfera visual del sistema"
       className={cn(
-        "inline-flex items-center border border-[var(--hairline-strong)] bg-obsidian-deep/85 p-0.5",
+        "inline-flex items-center rounded-full p-0.5 border",
+        isDarkHeader
+          ? "border-[var(--border-dark)] bg-[var(--bg-header-secondary)]"
+          : "border-[var(--border-strong)] bg-[var(--bg-subtle)]",
         className,
       )}
     >
@@ -89,28 +95,36 @@ export function AtmosphericModeSwitcher({
             onClick={() => setMode(itemMode)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "obsidian-pressable inline-flex min-h-8 items-center justify-center gap-1.5 px-2.5 text-[11px] tracking-[-0.01em] cursor-pointer border transition-colors",
-              active
-                ? itemMode === "eyecare"
-                  ? "border-[var(--frame-amber)] bg-obsidian-graphite text-obsidian-smoke font-medium"
-                  : "border-obsidian-blue-gray bg-obsidian-graphite text-obsidian-smoke font-medium"
-                : "border-transparent text-obsidian-muted hover:text-obsidian-smoke",
+              "obsidian-pressable inline-flex min-h-7 items-center justify-center gap-1.5 rounded-full px-2.5 text-[11px] tracking-[-0.01em] cursor-pointer transition-colors",
+              isDarkHeader
+                ? active
+                  ? "bg-white text-[#171B1D] font-semibold"
+                  : "text-[#98A2A6] hover:text-white"
+                : active
+                  ? "bg-[var(--bg-card)] text-[var(--text-primary)] font-semibold shadow-xs"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
             )}
           >
             <Icon
               className={cn(
-                "size-3.5 shrink-0 stroke-[1.6]",
+                "size-3.5 shrink-0 stroke-[1.75]",
                 active
-                  ? itemMode === "eyecare"
-                    ? "text-obsidian-amber"
-                    : "text-obsidian-turquoise"
-                  : "text-obsidian-muted",
+                  ? isDarkHeader
+                    ? itemMode === "eyecare"
+                      ? "text-[#9A5B1F]"
+                      : "text-[#0787A4]"
+                    : itemMode === "eyecare"
+                      ? "text-[var(--accent-peach-text)]"
+                      : "text-[var(--accent-teal)]"
+                  : isDarkHeader
+                    ? "text-[#98A2A6]"
+                    : "text-[var(--text-muted)]",
               )}
               aria-hidden="true"
             />
             <span
               className={cn(
-                variant === "compact" ? "hidden md:inline" : "hidden sm:inline",
+                variant === "compact" ? "hidden xl:inline" : "hidden sm:inline",
               )}
             >
               {spec.shortLabel}

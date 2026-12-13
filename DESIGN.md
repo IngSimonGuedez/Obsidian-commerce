@@ -1,121 +1,78 @@
 ---
-name: "OBSIDIAN — Dark Cinematic Art Direction"
-description: "Dark cinematic minimalism, contemporary editorial design, sculptural tonal geometry, and restrained architectural composition for a global Ecommerce SaaS."
+name: "OBSIDIAN — Modern Enterprise Split Dashboard"
+description: "Split Dark Header (#161A1C) + Clean White Workspace (#FFFFFF) with overlapping KPI cards, restrained Teal (#0787A4) / Coral (#E97870) / Peach (#F6D4B5) data signals, and 3 calibrated visual atmospheres."
 colors:
-  obsidian-charcoal: "#181B20"
-  obsidian-deep: "#13161B"
-  graphite: "#20242B"
-  slate-blue: "#282F3A"
-  blue-gray: "#343D49"
-  mid-gray: "#4C5560"
-  smoke-white: "#D9DEE5"
-  text-secondary: "#929CA9"
-  text-muted: "#65707D"
-  turquoise-controlled: "#19C8C0"
-  turquoise-ink: "#0B1516"
-  amber-soft: "#D6A36F"
+  page-frame: "#D8DADD"
+  workspace-white: "#FFFFFF"
+  header-charcoal: "#161A1C"
+  header-surface: "#202526"
+  surface-subtle: "#F8F9F9"
+  text-primary: "#171B1D"
+  text-secondary: "#5B6468"
+  text-muted: "#6C767A"
+  text-inverse: "#FFFFFF"
+  accent-teal: "#0787A4"
+  accent-teal-soft: "#E5F4F6"
+  accent-coral: "#E97870"
+  accent-coral-soft: "#FCECEB"
+  accent-peach: "#F6D4B5"
+  border-default: "#ECEEEF"
+  border-dark: "#2E3436"
 typography:
   display:
-    fontFamily: "Manrope, Geist, system-ui, sans-serif"
-    fontSize: "2.5rem"
-    fontWeight: 300
-    lineHeight: 1.12
+    fontFamily: "Inter, Manrope, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1.15
     letterSpacing: "-0.03em"
-  editorial:
-    fontFamily: "Instrument Serif, Georgia, serif"
-    fontSize: "2.625rem"
-    fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.015em"
   headline:
-    fontFamily: "Manrope, Geist, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 500
-    lineHeight: 1.3
+    fontFamily: "Inter, Manrope, system-ui, sans-serif"
+    fontSize: "1.3125rem"
+    fontWeight: 700
+    lineHeight: 1.25
     letterSpacing: "-0.02em"
   body:
-    fontFamily: "Manrope, Geist, system-ui, sans-serif"
+    fontFamily: "Inter, Manrope, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.6
-    letterSpacing: "0em"
+    lineHeight: 1.55
   mono:
-    fontFamily: "Geist Mono, monospace"
+    fontFamily: "Geist Mono, ui-monospace, monospace"
     fontSize: "0.75rem"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.4
-    letterSpacing: "0.02em"
 rounded:
-  none: "0px"
-  sm: "6px"
+  sm: "8px"
   md: "12px"
   lg: "16px"
+  xl: "20px"
   pill: "9999px"
-spacing:
-  xs: "6px"
-  sm: "12px"
-  md: "24px"
-  lg: "40px"
-  xl: "64px"
-components:
-  cta-turquoise:
-    backgroundColor: "{colors.turquoise-controlled}"
-    textColor: "{colors.turquoise-ink}"
-    rounded: "{rounded.pill}"
-    padding: "10px 22px"
-  button-architectural:
-    backgroundColor: "{colors.graphite}"
-    textColor: "{colors.smoke-white}"
-    rounded: "{rounded.pill}"
-    padding: "10px 20px"
-  surface-monolith:
-    backgroundColor: "{colors.graphite}"
-    textColor: "{colors.smoke-white}"
-    rounded: "{rounded.lg}"
-    padding: "24px"
 ---
 
 ## Overview
 
-**OBSIDIAN — Dark Cinematic Art Direction** rejects conventional AI-generated SaaS templates in favor of **dark cinematic minimalism, contemporary editorial design, sculptural tonal geometry, and calm architectural authority**. Identity stays cohesive across all 5 SaaS environments while **spatial composition evolves purposefully from screen to screen**.
+**OBSIDIAN — Modern Enterprise Split Dashboard** pairs a focused **deep charcoal command header (`#161A1C`)** with a crisp, high-legibility **clean white workspace (`#FFFFFF`)**. Rather than neon gradients or heavy dark-on-dark slabs, visual authority comes from the sharp tonal split between header and workspace, **four white KPI cards straddling the header transition**, clean `1px #ECEEEF` borders, and disciplined data color semantics.
 
-## Colors
+## Color Strategy (65% White · 25% Charcoal · 7% Cool Gray · 3% Data Accents)
 
-- **Mineral Tonal Ground (Never `#000000`):** Deep Charcoal `#181B20` (with `#13161B` recessed shadow wells), Graphite `#20242B` sculptural planes and monolith surfaces, Slate Blue `#282F3A` directional ambient light, Blue-Gray `#343D49` structural hairlines, and Mid Gray `#4C5560` dividers.
-- **Editorial Text Hierarchy:** Smoke White `#D9DEE5` (softened high-readability foreground without harsh halation), Secondary `#929CA9`, and Muted `#65707D` coordinates and timestamps.
-- **Restrained Dual Signals (< 8% viewport coverage):**
-  - **Controlled Turquoise (`#19C8C0`):** Precision operational signal—`2px` vertical active nav rail, `24px` horizontal lead rule, single focal pill CTA (`Ver reportes →`), active underline indicator, and fine `1.5px` analytical curves.
-  - **Soft Warm Amber (`#D6A36F`):** Editorial warmth—second-line headline counterpoint, `1px` bronze architectural frames, and secondary attention threads/nodes.
+- **Default Atmosphere (`light` — Split Estándar):** `#161A1C` top header, `#FFFFFF` workspace and cards, `#D8DADD` subtle outer frame, `#ECEEEF` dividers, `#171B1D` ink.
+- **Full Dark Atmosphere (`obsidian` — Oscuro Completo):** `#111416` header, `#161A1C` workspace, `#1D2225` cards, `#2B3236` borders, calibrated high-contrast `#1CA9C9` teal & `#F08A82` coral.
+- **Eye-Care Atmosphere (`eyecare` — Protector de Vista):** `#23201C` warm espresso header, `#F4EFE4` low-blue-light linen workspace, `#FAF7F0` vellum cards, `#E3DACB` warm borders, `#0B7489` jade-teal & `#D0635B` warm coral.
+- **Semantic Accents:**
+  - **Teal (`#0787A4` / soft `#E5F4F6`):** Positive trends, primary operational data, active category filter pill, published toggle, primary chart line.
+  - **Coral (`#E97870` / soft `#FCECEB`):** Negative deltas, returns, out-of-stock warnings, secondary comparison chart line, delete icon.
+  - **Peach (`#F6D4B5` / soft `#FDF3E7`):** Tertiary analytics breakdown (wholesale/processing/total value highlight).
 
-## Typography
+## Layout & Navigation
 
-- **Architectural Sans (`Manrope`):** Expressive light (`300`) display statements paired with crisp medium (`500`) labels and titles.
-- **Editorial Voice (`Instrument Serif`):** Selective italic/regular counterpoint on warm `#D6A36F` phrases and storefront editorial showcases.
-- **Tabular Precision (`Geist Mono`):** Strictly reserved for `tabular-nums` figures, `.01 / .02` margin coordinates, and `#ORD` identifiers.
+- **Horizontal Dark Top Navbar (`76px`, `#161A1C`):** `OBSIDIAN` brand mark on left; 5 primary horizontal links (`Dashboard`, `Productos`, `Pedidos`, `Analítica`, `Configuración`) where the active tab sits inside a recessed `#202526` pill with a bottom pointer caret (`▼`); compact `10 Módulos` dropdown revealing all 10 SaaS sections; right utility cluster (`Ctrl + K`, 3-atmosphere switcher, Store selector pill, Notifications bell with coral count badge, Operator avatar menu).
+- **Split Transition Overlap:** Hero dark band displays financial metrics or page title + primary white pill CTA (`+ Nueva pieza`), while 4 white KPI cards (`rounded-[16px]`) overlap the dark-to-white seam (`-mt-14`) with soft `0 2px 12px rgba(20,30,35,0.04)` elevation.
+- **Contextual White Left Rail:** Product catalog uses a `240px` white `Categorías` filter card (solid `#0787A4` active item); Orders and Analytics use a `240px` structured `Filtros` card.
 
-## Layout
+## Motion & Craft Guardrails (`impeccable` + `emil-design-eng` + `web-design-guidelines`)
 
-- **Asymmetry & Negative Space:** Begin every screen by establishing a clear focal anchor and generous empty space. Allow primary greetings, editorial headlines, and summary figures to sit **directly on the `#181B20` background** without card wrappers.
-- **Evolving Screen Compositions:** Never repeat the exact same multi-card grid across Overview, Ledger/Orders, and Studio/Product Editor.
-
-## Elevation & Depth
-
-- Depth arises from **sculptural large-scale SVG tonal arcs (`#1C2027` over `#15181D`)**, **soft upper-left studio ambient lighting (`#282F3A` falloff)**, **low-contrast embossed monumental numerals (`01`, `02` at ~3% contrast)**, and **elevated dark-on-dark slabs** casting soft directional shadows (`0 28px 60px rgba(0,0,0,0.45)`). Zero neon glows or heavy glassmorphism.
-
-## Shapes
-
-- Tonal monolith surfaces use calm `16px` corners (`1px` ultra-subtle `rgba(217,222,229,0.06)` edge); architectural callout frames (`1px solid rgba(214,163,111,0.32)`) and bottom-hairline inputs use crisp `0px` architectural lines; primary focal actions use compact `9999px` pills.
-
-## Components
-
-- **Hairline Rail Navigation:** Matte `#13161B` sidebar with a `2px` `#19C8C0` left edge indicator on the active item, sculptural tonal arc at the base, and quiet `Sistema en línea` status block.
-- **Underline & Dash Indices:** Filter bars and temporal selectors (`7D`, `30D`, `90D`, `1A` or `— Todos`) use `2px` `#19C8C0` underlines or `16px` horizontal editorial dashes instead of boxy button groups.
-- **Frameless Ledger & Thread Timelines:** Tables use calm `6px` colored presence dots + muted labels instead of loud candy pills; activity feeds use a vertical thread connecting `#19C8C0` and `#D6A36F` nodes.
-- **Elevated Graphite Form Slab:** Product/resource creation uses bottom-border hairline fields (`border-b border-[#343D49]`) on a floating `#20242B` slab paired with a `1px` `#D6A36F` framed live editorial preview.
-
-## Do's and Don'ts
-
-- **Do** let headlines, numbers, and editorial statements live directly on the background canvas.
-- **Do** design a distinct spatial composition for each screen while preserving the mineral palette and typographic voice.
-- **Don't** place 4 glowing colored KPI boxes at the top of every page or wrap inputs inside boxes inside cards.
-- **Don't** use neon effects, multicolor gradients, floating decorative icons, or candy-colored status lozenges.
+- Keyboard shortcuts (`Ctrl + K`) open in `0ms` with zero entrance animation.
+- Buttons carry subtle tactile press feedback (`scale(0.98)`) with `150ms cubic-bezier(0.23, 1, 0.32, 1)`.
+- Dropdowns and popovers animate from their trigger (`transform-origin: top`).
+- All numeric figures, SKUs, prices, and percentages use `tabular-nums`.
+- Zero neon glow, zero glassmorphism blur clutter, zero decorative 3D blobs, zero SVG background clutter.

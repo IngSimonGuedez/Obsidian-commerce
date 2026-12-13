@@ -35,23 +35,6 @@ export function AuthMonolithStage({
 }: AuthMonolithStageProps) {
   return (
     <div className="relative min-h-screen grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-      {/* Sculptural Tonal Arcs in Background */}
-      <svg
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="none"
-        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-        aria-hidden="true"
-      >
-        <path
-          d="M -60 900 C 120 520, 480 390, 920 430 L 920 900 Z"
-          fill="var(--arc-sculpt-primary)"
-        />
-        <path
-          d="M 520 -40 C 460 210, 650 380, 1020 420 L 1020 -40 Z"
-          fill="var(--arc-sculpt-secondary)"
-        />
-      </svg>
-
       {/* Left 7-Column Naked Editorial Architecture */}
       <section className="relative z-10 lg:col-span-7 flex flex-col justify-between px-7 py-8 sm:px-14 sm:py-12">
         <span

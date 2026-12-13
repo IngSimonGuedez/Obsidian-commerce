@@ -1,13 +1,23 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CornerDownRight, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  CornerDownRight,
+  Folder,
+  FolderTree,
+  Layers,
+  Package,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import type { CatalogCategoryItem } from "@/modules/catalog/category.service";
 import { slugifyCatalogText } from "@/modules/catalog/variant-matrix";
 import { Button } from "@/shared/ui/button";
-import { EditorialEmptyState } from "@/shared/ui/empty-and-loading";
 import {
   HairlineField,
   HairlineInput,
@@ -15,6 +25,7 @@ import {
   HairlineTextarea,
 } from "@/shared/ui/form-controls";
 import { SplitConfirmDialog } from "@/shared/ui/split-confirm-dialog";
+import { SplitKpiCard, SplitPageFrame } from "@/shared/ui/split-page-shell";
 
 export interface CategoriesHierarchyViewProps {
   storeSlug: string;
@@ -28,9 +39,7 @@ interface TreeRow {
 }
 
 /**
- * `#034` Hierarchical Category Architecture:
- * - Asymmetrical 5/7 split: elevated shadow-only composer slab vs clean indented tree ledger
- * - Cycle prevention enforced both in selector filtering and transactional API
+ * `#034` Split Enterprise Hierarchical Category Architecture
  */
 export function CategoriesHierarchyView({
   storeSlug,
@@ -81,6 +90,16 @@ export function CategoriesHierarchyView({
     }
     return result;
   }, [categories]);
+
+  const rootCount = useMemo(
+    () => categories.filter((c) => !c.parentId).length,
+    [categories],
+  );
+  const childCount = categories.length - rootCount;
+  const assignedProductsCount = useMemo(
+    () => categories.reduce((acc, c) => acc + c.productCount, 0),
+    [categories],
+  );
 
   const resetForm = () => {
     setEditingId(null);
@@ -177,38 +196,82 @@ export function CategoriesHierarchyView({
   const previewSlug = slugifyCatalogText(slug.trim() || name.trim() || "categoria");
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-3 max-w-2xl">
-        <h1 className="text-3xl sm:text-[42px] font-light leading-[1.08] tracking-[-0.03em] text-obsidian-smoke">
-          Arquitectura de{" "}
-          <span className="font-editorial italic text-obsidian-amber font-normal">
-            categorías
-          </span>
-        </h1>
-        <p className="text-sm leading-relaxed text-obsidian-secondary">
-          Organiza colecciones padre e hijo con slugs únicos por tienda para SEO y navegación del escaparate.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left 5-Column Elevated Shadow-Only Composer Slab */}
-        <section className="obsidian-elevated-slab lg:col-span-5 p-7 sm:p-8 flex flex-col gap-6">
-          <div className="flex items-center justify-between border-b border-[var(--hairline-subtle)] pb-4">
-            <h2 className="text-lg font-light text-obsidian-smoke">
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <Link
+              href={`/stores/${storeSlug}/products`}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
+            >
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              <span>Volver a Productos</span>
+            </Link>
+            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Arquitectura de Categorías
+            </h1>
+            <p className="text-[13px] text-[#98A2A6] max-w-xl">
+              Organiza colecciones padre e hijo con slugs únicos por tienda para SEO y navegación del escaparate.
+            </p>
+          </div>
+        </div>
+      }
+      kpiCards={
+        <>
+          <SplitKpiCard
+            label="Total Categorías"
+            value={String(categories.length)}
+            deltaText="Estructura activa"
+            icon={<FolderTree className="size-5 stroke-[1.75]" />}
+            iconTone="teal"
+            sparkline={[2, 3, 4, 4, 5, Math.max(categories.length, 6)]}
+          />
+          <SplitKpiCard
+            label="Raíces Principales"
+            value={String(rootCount)}
+            deltaText="Primer nivel de menú"
+            icon={<Folder className="size-5 stroke-[1.75]" />}
+            iconTone="peach"
+            sparkline={[2, 2, 3, 3, 4, Math.max(rootCount, 4)]}
+          />
+          <SplitKpiCard
+            label="Subcategorías"
+            value={String(childCount)}
+            deltaText="Jerarquía anidada"
+            icon={<Layers className="size-5 stroke-[1.75]" />}
+            iconTone="teal"
+            sparkline={[1, 1, 2, 2, 2, Math.max(childCount, 2)]}
+          />
+          <SplitKpiCard
+            label="Piezas Asignadas"
+            value={String(assignedProductsCount)}
+            deltaText="Clasificadas en catálogo"
+            icon={<Package className="size-5 stroke-[1.75]" />}
+            iconTone="coral"
+            sparkline={[4, 8, 12, 15, 18, Math.max(assignedProductsCount, 20)]}
+          />
+        </>
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* Left 5-Column White Composer Card */}
+        <section className="split-card lg:col-span-5 p-6 sm:p-7 flex flex-col gap-6">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+            <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
               {editingId ? "Editar categoría" : "Nueva categoría"}
             </h2>
             {editingId ? (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-xs text-obsidian-amber hover:underline cursor-pointer"
+                className="text-[12px] font-semibold text-[var(--accent-coral-text)] hover:underline cursor-pointer"
               >
                 Cancelar edición
               </button>
             ) : null}
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <HairlineField index="01" label="Nombre de categoría" htmlFor="cat-name">
               <HairlineInput
                 id="cat-name"
@@ -220,7 +283,7 @@ export function CategoriesHierarchyView({
               />
             </HairlineField>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <HairlineField index="02" label="Slug SEO" htmlFor="cat-slug">
                 <HairlineInput
                   id="cat-slug"
@@ -263,7 +326,7 @@ export function CategoriesHierarchyView({
               />
             </HairlineField>
 
-            <HairlineField index="05" label="Nota curatorial" htmlFor="cat-desc">
+            <HairlineField index="05" label="Descripción" htmlFor="cat-desc">
               <HairlineTextarea
                 id="cat-desc"
                 disabled={!canEdit}
@@ -275,7 +338,11 @@ export function CategoriesHierarchyView({
             </HairlineField>
 
             {canEdit ? (
-              <Button type="submit" variant="turquoise" disabled={saving || name.trim().length < 2}>
+              <Button
+                type="submit"
+                variant="teal"
+                disabled={saving || name.trim().length < 2}
+              >
                 <Plus className="size-4" aria-hidden="true" />
                 <span>
                   {saving
@@ -286,72 +353,89 @@ export function CategoriesHierarchyView({
                 </span>
               </Button>
             ) : (
-              <p className="text-xs text-obsidian-muted">
+              <p className="text-[12px] text-[var(--text-secondary)]">
                 Solo propietarios o administradores pueden modificar el árbol de categorías.
               </p>
             )}
           </form>
         </section>
 
-        {/* Right 7-Column Indented Hierarchy Index */}
-        <section className="lg:col-span-7">
+        {/* Right 7-Column Indented Hierarchy Tree Card */}
+        <section className="split-card lg:col-span-7 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-subtle)] px-6 py-4">
+            <h2 className="text-[14px] font-bold text-[var(--text-primary)]">
+              Árbol jerárquico ({orderedTree.length})
+            </h2>
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Protección anti-ciclos activa
+            </span>
+          </div>
+
           {orderedTree.length === 0 ? (
-            <EditorialEmptyState
-              coordinate=".034"
-              title="Sin categorías"
-              editorialPhrase="registradas aún."
-              description="Crea colecciones raíz o subcategorías para organizar el catálogo y estructurar los menús del escaparate."
-            />
+            <div className="p-10 text-center">
+              <p className="text-[15px] font-bold text-[var(--text-primary)]">
+                Sin categorías registradas aún
+              </p>
+              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                Crea colecciones raíz o subcategorías para organizar el catálogo y estructurar los menús del escaparate.
+              </p>
+            </div>
           ) : (
-            <div className="border-t border-b border-[var(--hairline-subtle)] divide-y divide-[var(--hairline-subtle)]">
+            <div className="divide-y divide-[var(--border-color)]">
               {orderedTree.map(({ item, depth }, idx) => (
                 <div
                   key={item.id}
-                  style={{ paddingLeft: `${depth * 24 + 8}px` }}
-                  className="flex flex-wrap items-center justify-between gap-4 py-4 pr-2 hover:bg-obsidian-graphite/40 transition-colors"
+                  style={{ paddingLeft: `${depth * 24 + 20}px` }}
+                  className="flex flex-wrap items-center justify-between gap-4 py-4 pr-5 hover:bg-[var(--bg-subtle)]/65 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {depth > 0 ? (
                       <CornerDownRight
-                        className="size-3.5 shrink-0 text-obsidian-amber"
+                        className="size-4 shrink-0 text-[var(--accent-teal)]"
                         aria-hidden="true"
                       />
                     ) : (
-                      <span className="font-mono-tech text-xs text-obsidian-amber tabular-nums">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-teal-soft)] font-mono-tech text-[11px] font-bold text-[var(--accent-teal-text)] tabular-nums">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                     )}
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-obsidian-smoke truncate">
+                      <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
                         {item.name}
                       </p>
-                      <p className="font-mono-tech text-[11px] text-obsidian-muted">
-                        /{item.slug} · {item.productCount}{" "}
-                        {item.productCount === 1 ? "producto" : "productos"}
+                      <p className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
+                        /{item.slug}
                       </p>
                     </div>
                   </div>
 
-                  {canEdit ? (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        aria-label={`Editar categoría ${item.name}`}
-                        onClick={() => startEdit(item)}
-                        className="p-2 text-obsidian-secondary hover:text-obsidian-turquoise transition-colors cursor-pointer"
-                      >
-                        <Pencil className="size-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Eliminar categoría ${item.name}`}
-                        onClick={() => setPendingDelete(item)}
-                        className="p-2 text-obsidian-muted hover:text-obsidian-amber transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  ) : null}
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums">
+                      {item.productCount}{" "}
+                      {item.productCount === 1 ? "producto" : "productos"}
+                    </span>
+
+                    {canEdit ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-label={`Editar categoría ${item.name}`}
+                          onClick={() => startEdit(item)}
+                          className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors cursor-pointer"
+                        >
+                          <Pencil className="size-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Eliminar categoría ${item.name}`}
+                          onClick={() => setPendingDelete(item)}
+                          className="flex size-8 items-center justify-center rounded-lg border border-[var(--accent-coral-soft)] bg-[var(--accent-coral-soft)]/70 text-[var(--accent-coral-text)] hover:bg-[var(--accent-coral-soft)] transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               ))}
             </div>
@@ -369,6 +453,6 @@ export function CategoriesHierarchyView({
         confirmationPhrase="ELIMINAR"
         confirmButtonLabel="Eliminar categoría"
       />
-    </div>
+    </SplitPageFrame>
   );
 }

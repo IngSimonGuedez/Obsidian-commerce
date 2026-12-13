@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
+import { Geist_Mono, Instrument_Serif, Inter, Manrope } from "next/font/google";
 import {
   ObsidianToaster,
   THEME_INIT_SCRIPT,
@@ -7,10 +7,17 @@ import {
 } from "@/shared/theme/theme-provider";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
 const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -24,15 +31,15 @@ const instrumentSerif = Instrument_Serif({
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "OBSIDIAN — Commerce Architecture & Art Direction",
+  title: "OBSIDIAN — Modern Enterprise Ecommerce SaaS",
   description:
-    "Ecommerce SaaS Multi-tenant · Dark Cinematic Minimalism, Architectural Alabaster & Warm Eye-Care",
+    "Plataforma Ecommerce SaaS Multi-tenant · Split Dark Header & Clean Analytics Workspace",
 };
 
 export default function RootLayout({
@@ -44,7 +51,7 @@ export default function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${manrope.variable} ${instrumentSerif.variable} ${geistMono.variable}`}
+      className={`${inter.variable} ${manrope.variable} ${instrumentSerif.variable} ${geistMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

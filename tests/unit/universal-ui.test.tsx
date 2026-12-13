@@ -58,9 +58,9 @@ describe("OBSIDIAN — Dark Cinematic Art Direction & Original Components", () =
     const manifestoNav = screen.getAllByRole("button", { name: /Dirección OBSIDIAN/i })[0];
     fireEvent.click(manifestoNav);
 
-    expect(screen.getByText("#181B20")).toBeInTheDocument();
-    expect(screen.getByText("#19C8C0")).toBeInTheDocument();
-    expect(screen.getByText("#D6A36F")).toBeInTheDocument();
+    expect(screen.getByText("#161A1C")).toBeInTheDocument();
+    expect(screen.getByText("#0787A4")).toBeInTheDocument();
+    expect(screen.getByText("#E97870")).toBeInTheDocument();
   });
 
   it("validates Scene .05 VariantMatrixEditor stock counters and PlanArchitectureMatrix billing toggle", () => {

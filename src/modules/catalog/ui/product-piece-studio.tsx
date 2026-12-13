@@ -42,6 +42,7 @@ import {
   HairlineSelect,
   HairlineTextarea,
 } from "@/shared/ui/form-controls";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 type StudioChapter = "identity" | "media" | "pricing";
@@ -74,10 +75,9 @@ export interface ProductPieceStudioProps {
 }
 
 /**
- * `#032`/`#033` Unified Product Piece Studio:
- * - Left 7 columns: shadow-only elevated graphite slab with chaptered configuration
- *   (Identity, Hybrid Media / Digital Deliverable, Pricing & 3-Axis Variant Matrix)
- * - Right 5 columns: 1px bronze-framed live buyer showcase preview
+ * `#032`/`#033` Split Enterprise Product Editor & Live Storefront Preview:
+ * - Dark `#161A1C` header with status pills and white-pill primary save button
+ * - Clean white 7/5 split workspace (chaptered form card + live buyer card preview)
  */
 export function ProductPieceStudio({
   storeSlug,
@@ -111,7 +111,6 @@ export function ProductPieceStudio({
     initialProduct?.allowBackorder ?? false,
   );
 
-  // Digital deliverable fields
   const [digitalAssetKey, setDigitalAssetKey] = useState(
     initialProduct?.digitalAssetKey ?? "",
   );
@@ -124,7 +123,6 @@ export function ProductPieceStudio({
       : "",
   );
 
-  // Gallery images (up to 8)
   const [images, setImages] = useState<EditableImageRow[]>(
     initialProduct?.images.map((img) => ({
       url: img.url,
@@ -136,7 +134,6 @@ export function ProductPieceStudio({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingDigital, setUploadingDigital] = useState(false);
 
-  // Option axes & variants (up to 3 axes / 60 combinations)
   const [optionAxes, setOptionAxes] = useState<
     Array<{ name: string; valuesRaw: string }>
   >(
@@ -469,82 +466,85 @@ export function ProductPieceStudio({
   const previewSlug = slugifyCatalogText(slug.trim() || title.trim() || "nueva-pieza");
 
   return (
-    <div className="flex flex-col gap-9">
-      {/* Studio Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Link
-            href={`/stores/${storeSlug}/products`}
-            className="inline-flex items-center gap-2 text-xs text-obsidian-muted hover:text-obsidian-turquoise transition-colors"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>Volver al catálogo</span>
-          </Link>
-          <h1 className="text-3xl sm:text-[40px] font-light tracking-[-0.03em] text-obsidian-smoke">
-            {isEditing ? initialProduct.title : "Estudio de nueva"}{" "}
-            {!isEditing ? (
-              <span className="font-editorial italic text-obsidian-amber font-normal">
-                pieza
-              </span>
-            ) : null}
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {(["DRAFT", "ACTIVE", "ARCHIVED"] as const).map((st) => {
-            const active = status === st;
-            const labels: Record<ProductStatus, string> = {
-              DRAFT: "Borrador",
-              ACTIVE: "Activo",
-              ARCHIVED: "Archivado",
-            };
-            return (
-              <button
-                key={st}
-                type="button"
-                disabled={!canEdit}
-                aria-pressed={active}
-                onClick={() => setStatus(st)}
-                className={cn(
-                  "min-h-9 px-3.5 text-xs border transition-colors cursor-pointer",
-                  active
-                    ? "border-obsidian-turquoise bg-obsidian-graphite text-obsidian-smoke font-medium"
-                    : "border-[var(--hairline-strong)] text-obsidian-muted hover:text-obsidian-smoke",
-                )}
-              >
-                {labels[st]}
-              </button>
-            );
-          })}
-
-          {canEdit ? (
-            <Button
-              type="button"
-              variant="turquoise"
-              disabled={saving || title.trim().length < 2}
-              onClick={(e) => void handleSubmit(e as unknown as React.FormEvent)}
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2">
+            <Link
+              href={`/stores/${storeSlug}/products`}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
             >
-              <Save className="size-4" aria-hidden="true" />
-              <span>{saving ? "Guardando..." : "Guardar pieza"}</span>
-            </Button>
-          ) : null}
-        </div>
-      </div>
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              <span>Volver al catálogo</span>
+            </Link>
+            <h1 className="text-[26px] sm:text-[32px] font-bold leading-tight tracking-[-0.03em] text-white">
+              {isEditing ? initialProduct.title : "Nueva pieza de catálogo"}
+            </h1>
+          </div>
 
-      {/* Asymmetrical 7/5 Studio Split */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center rounded-full border border-[var(--border-dark)] bg-[var(--bg-header-secondary)] p-1">
+              {(["DRAFT", "ACTIVE", "ARCHIVED"] as const).map((st) => {
+                const active = status === st;
+                const labels: Record<ProductStatus, string> = {
+                  DRAFT: "Borrador",
+                  ACTIVE: "Activo",
+                  ARCHIVED: "Archivado",
+                };
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    disabled={!canEdit}
+                    aria-pressed={active}
+                    onClick={() => setStatus(st)}
+                    className={cn(
+                      "rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer",
+                      active
+                        ? "bg-[var(--accent-teal)] text-white font-semibold"
+                        : "text-[#98A2A6] hover:text-white",
+                    )}
+                  >
+                    {labels[st]}
+                  </button>
+                );
+              })}
+            </div>
+
+            {canEdit ? (
+              <Button
+                type="button"
+                variant="white-pill"
+                disabled={saving || title.trim().length < 2}
+                onClick={(e) => void handleSubmit(e as unknown as React.FormEvent)}
+              >
+                <Save className="size-4" aria-hidden="true" />
+                <span>{saving ? "Guardando..." : "Guardar pieza"}</span>
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      }
+    >
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start"
+        className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start"
       >
-        {/* Left 7-Column Elevated Shadow-Only Graphite Studio */}
-        <section className="obsidian-elevated-slab xl:col-span-7 p-7 sm:p-10 flex flex-col gap-8">
-          {/* Underline Chapter Selector */}
-          <div className="flex flex-wrap items-center gap-6 border-b border-[var(--hairline-subtle)] pb-4">
+        {/* Left 7-Column Clean White Studio Card */}
+        <section className="split-card xl:col-span-7 p-6 sm:p-8 flex flex-col gap-7">
+          {/* Chapter Tabs */}
+          <div className="flex flex-wrap items-center gap-5 border-b border-[var(--border-color)] pb-3.5">
             {(
               [
                 { id: "identity", label: "01 Identidad y Tipo" },
-                { id: "media", label: `02 Galería (${images.length}/${MAX_IMAGES_PER_PRODUCT})` },
-                { id: "pricing", label: `03 Precios y Variantes (${variants.length})` },
+                {
+                  id: "media",
+                  label: `02 Galería (${images.length}/${MAX_IMAGES_PER_PRODUCT})`,
+                },
+                {
+                  id: "pricing",
+                  label: `03 Precios y Variantes (${variants.length})`,
+                },
               ] as const
             ).map((tab) => {
               const active = chapter === tab.id;
@@ -554,15 +554,15 @@ export function ProductPieceStudio({
                   type="button"
                   onClick={() => setChapter(tab.id)}
                   className={cn(
-                    "relative pb-1 text-xs transition-colors cursor-pointer",
+                    "relative pb-1 text-[13px] transition-colors cursor-pointer",
                     active
-                      ? "text-obsidian-smoke font-medium"
-                      : "text-obsidian-muted hover:text-obsidian-secondary",
+                      ? "font-bold text-[var(--text-primary)]"
+                      : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
                   {tab.label}
                   {active ? (
-                    <span className="absolute -bottom-[17px] left-0 right-0 h-[2px] bg-obsidian-turquoise" />
+                    <span className="absolute -bottom-[15px] left-0 right-0 h-[2.5px] rounded-full bg-[var(--accent-teal)]" />
                   ) : null}
                 </button>
               );
@@ -570,8 +570,8 @@ export function ProductPieceStudio({
           </div>
 
           {chapter === "identity" && (
-            <div className="flex flex-col gap-7">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {(
                   [
                     {
@@ -595,14 +595,18 @@ export function ProductPieceStudio({
                       aria-pressed={active}
                       onClick={() => setProductKind(kind.id)}
                       className={cn(
-                        "p-4 text-left border transition-colors cursor-pointer",
+                        "rounded-xl p-4 text-left border transition-colors cursor-pointer",
                         active
-                          ? "border-obsidian-turquoise bg-obsidian-bg text-obsidian-smoke"
-                          : "border-[var(--hairline-strong)] text-obsidian-secondary hover:text-obsidian-smoke",
+                          ? "border-[var(--accent-teal)] bg-[var(--accent-teal-soft)]/50 text-[var(--text-primary)]"
+                          : "border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]",
                       )}
                     >
-                      <p className="text-sm font-medium">{kind.title}</p>
-                      <p className="mt-1 text-xs text-obsidian-muted">{kind.hint}</p>
+                      <p className="text-[13px] font-bold text-[var(--text-primary)]">
+                        {kind.title}
+                      </p>
+                      <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
+                        {kind.hint}
+                      </p>
                     </button>
                   );
                 })}
@@ -684,15 +688,15 @@ export function ProductPieceStudio({
           )}
 
           {chapter === "media" && (
-            <div className="flex flex-col gap-7">
+            <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-obsidian-secondary">
+                  <span className="text-[12px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
                     Galería de producto ({images.length} / {MAX_IMAGES_PER_PRODUCT})
                   </span>
                   {canEdit ? (
-                    <label className="inline-flex min-h-9 items-center gap-2 border border-obsidian-blue-gray px-3.5 text-xs text-obsidian-smoke hover:border-obsidian-turquoise transition-colors cursor-pointer">
-                      <UploadCloud className="size-3.5 text-obsidian-turquoise" aria-hidden="true" />
+                    <label className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] px-4 text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-teal)] transition-colors cursor-pointer">
+                      <UploadCloud className="size-3.5 text-[var(--accent-teal)]" aria-hidden="true" />
                       <span>{uploadingImage ? "Subiendo..." : "Subir imagen (máx. 5 MB)"}</span>
                       <input
                         type="file"
@@ -716,7 +720,7 @@ export function ProductPieceStudio({
                       />
                     </div>
                     <Button
-                      variant="architectural"
+                      variant="teal-soft"
                       size="sm"
                       onClick={handleAttachExternalImage}
                     >
@@ -731,15 +735,15 @@ export function ProductPieceStudio({
                     {images.map((img, idx) => (
                       <div
                         key={`${img.url}-${idx}`}
-                        className="relative border border-[var(--hairline-subtle)] bg-obsidian-deep p-1.5 flex flex-col gap-1.5"
+                        className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-1.5 flex flex-col gap-1.5"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={img.url}
                           alt={img.altText || title || "Imagen"}
-                          className="h-24 w-full object-cover"
+                          className="h-24 w-full rounded-lg object-cover"
                         />
-                        <div className="flex items-center justify-between text-[10px] font-mono-tech text-obsidian-muted">
+                        <div className="flex items-center justify-between px-1 text-[10px] font-semibold text-[var(--text-secondary)]">
                           <span>{idx === 0 ? "PORTADA" : `#${idx + 1}`}</span>
                           {canEdit ? (
                             <button
@@ -750,7 +754,7 @@ export function ProductPieceStudio({
                                   prev.filter((_, itemIdx) => itemIdx !== idx),
                                 )
                               }
-                              className="text-obsidian-amber hover:underline cursor-pointer"
+                              className="text-[var(--accent-coral-text)] hover:underline cursor-pointer"
                             >
                               Quitar
                             </button>
@@ -760,25 +764,25 @@ export function ProductPieceStudio({
                     ))}
                   </div>
                 ) : (
-                  <p className="border border-[var(--hairline-subtle)] bg-obsidian-deep/50 px-4 py-6 text-xs text-obsidian-muted">
+                  <p className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] px-4 py-6 text-[12px] text-[var(--text-secondary)]">
                     Aún no hay imágenes cargadas. Puedes subir archivos PNG/JPG/WebP/AVIF desde tu equipo o enlazar una URL HTTPS.
                   </p>
                 )}
               </div>
 
               {productKind === "DIGITAL" ? (
-                <div className="border-t border-[var(--hairline-subtle)] pt-6 flex flex-col gap-5">
+                <div className="border-t border-[var(--border-color)] pt-6 flex flex-col gap-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-light text-obsidian-smoke">
+                      <h3 className="text-[15px] font-bold text-[var(--text-primary)]">
                         Entregable digital seguro (CB-03)
                       </h3>
-                      <p className="text-xs text-obsidian-muted">
+                      <p className="text-[12px] text-[var(--text-secondary)]">
                         Obligatorio para publicar en estado ACTIVE. Almacenamiento privado fuera de la carpeta pública.
                       </p>
                     </div>
                     {canEdit ? (
-                      <label className="inline-flex min-h-9 items-center gap-2 border border-[var(--frame-amber)] px-3.5 text-xs text-obsidian-amber hover:bg-obsidian-amber/10 transition-colors cursor-pointer">
+                      <label className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--accent-teal-soft)] px-4 text-[12px] font-semibold text-[var(--accent-teal-text)] hover:opacity-90 transition-opacity cursor-pointer">
                         <UploadCloud className="size-3.5" aria-hidden="true" />
                         <span>
                           {uploadingDigital ? "Subiendo..." : "Subir archivo privado"}
@@ -795,7 +799,7 @@ export function ProductPieceStudio({
                   </div>
 
                   {digitalAssetKey ? (
-                    <p className="font-mono-tech text-xs text-obsidian-turquoise">
+                    <p className="font-mono-tech text-[12px] font-medium text-[var(--accent-teal-text)]">
                       Archivo privado vinculado: {digitalAssetKey}
                     </p>
                   ) : null}
@@ -840,9 +844,9 @@ export function ProductPieceStudio({
           )}
 
           {chapter === "pricing" && (
-            <div className="flex flex-col gap-7">
+            <div className="flex flex-col gap-6">
               {productKind === "PHYSICAL" ? (
-                <div className="flex flex-wrap items-center gap-6 border-b border-[var(--hairline-subtle)] pb-5">
+                <div className="flex flex-wrap items-center gap-6 border-b border-[var(--border-color)] pb-5">
                   <ArchitecturalToggle
                     checked={trackInventory}
                     onCheckedChange={(v) => canEdit && setTrackInventory(v)}
@@ -856,15 +860,15 @@ export function ProductPieceStudio({
                 </div>
               ) : null}
 
-              {/* Option Axes Builder (up to 3 axes / 60 combinations) */}
+              {/* Option Axes Builder */}
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-medium text-obsidian-smoke">
+                    <h3 className="text-[14px] font-bold text-[var(--text-primary)]">
                       Ejes de variantes (máx. {MAX_PRODUCT_OPTION_AXES} · hasta{" "}
                       {MAX_VARIANTS_PER_PRODUCT} combinaciones)
                     </h3>
-                    <p className="text-xs text-obsidian-muted">
+                    <p className="text-[12px] text-[var(--text-secondary)]">
                       Separa valores con coma (ej. Carbón, Arena) y genera combinaciones automáticamente.
                     </p>
                   </div>
@@ -886,7 +890,7 @@ export function ProductPieceStudio({
                         </Button>
                       ) : null}
                       <Button
-                        variant="amber-line"
+                        variant="teal-soft"
                         size="sm"
                         onClick={handleRebuildVariantsFromAxes}
                       >
@@ -900,7 +904,7 @@ export function ProductPieceStudio({
                 {optionAxes.map((axis, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end"
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5"
                   >
                     <div className="sm:col-span-4">
                       <HairlineInput
@@ -944,7 +948,7 @@ export function ProductPieceStudio({
                               prev.filter((_, i) => i !== idx),
                             )
                           }
-                          className="p-2 text-obsidian-muted hover:text-obsidian-amber cursor-pointer"
+                          className="p-2 text-[var(--accent-coral-text)] hover:opacity-75 cursor-pointer"
                         >
                           <Trash2 className="size-3.5" aria-hidden="true" />
                         </button>
@@ -955,26 +959,24 @@ export function ProductPieceStudio({
               </div>
 
               {/* Variants Editable Matrix */}
-              <div className="overflow-x-auto border-t border-[var(--hairline-subtle)] pt-4">
-                <table className="w-full border-collapse text-left text-xs">
+              <div className="overflow-x-auto rounded-xl border border-[var(--border-color)]">
+                <table className="w-full border-collapse text-left text-[12px]">
                   <thead>
-                    <tr className="border-b border-[var(--hairline-strong)] font-mono-tech text-[10px] uppercase tracking-[0.14em] text-obsidian-muted">
-                      <th className="py-2.5 pr-3 font-normal">Variante</th>
-                      <th className="py-2.5 pr-3 font-normal">SKU</th>
-                      <th className="py-2.5 pr-3 font-normal">
-                        Precio ({currencyCode})
-                      </th>
-                      <th className="py-2.5 pr-3 font-normal">Antes</th>
-                      <th className="py-2.5 font-normal">Stock</th>
+                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                      <th className="py-2.5 px-3">Variante</th>
+                      <th className="py-2.5 px-3">SKU</th>
+                      <th className="py-2.5 px-3">Precio ({currencyCode})</th>
+                      <th className="py-2.5 px-3">Antes</th>
+                      <th className="py-2.5 px-3">Stock</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--hairline-subtle)]">
+                  <tbody className="divide-y divide-[var(--border-color)]">
                     {variants.map((v, idx) => (
                       <tr key={`${v.sku}-${idx}`}>
-                        <td className="py-2.5 pr-3 text-obsidian-smoke">
+                        <td className="py-2.5 px-3 font-medium text-[var(--text-primary)]">
                           {v.title}
                         </td>
-                        <td className="py-2.5 pr-3">
+                        <td className="py-2.5 px-3">
                           <input
                             aria-label={`SKU variante ${v.title}`}
                             disabled={!canEdit}
@@ -986,10 +988,10 @@ export function ProductPieceStudio({
                                 ),
                               )
                             }
-                            className="w-32 border-b border-obsidian-blue-gray bg-transparent py-1 font-mono-tech text-xs uppercase text-obsidian-smoke focus:border-obsidian-turquoise focus:outline-none"
+                            className="w-36 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] uppercase text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
                           />
                         </td>
-                        <td className="py-2.5 pr-3">
+                        <td className="py-2.5 px-3">
                           <input
                             aria-label={`Precio variante ${v.title}`}
                             disabled={!canEdit}
@@ -1003,10 +1005,10 @@ export function ProductPieceStudio({
                                 ),
                               )
                             }
-                            className="w-24 border-b border-obsidian-blue-gray bg-transparent py-1 font-mono-tech text-xs text-obsidian-smoke focus:border-obsidian-turquoise focus:outline-none"
+                            className="w-24 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
                           />
                         </td>
-                        <td className="py-2.5 pr-3">
+                        <td className="py-2.5 px-3">
                           <input
                             aria-label={`Precio comparación ${v.title}`}
                             disabled={!canEdit}
@@ -1024,10 +1026,10 @@ export function ProductPieceStudio({
                               )
                             }
                             placeholder="—"
-                            className="w-24 border-b border-obsidian-blue-gray bg-transparent py-1 font-mono-tech text-xs text-obsidian-smoke focus:border-obsidian-turquoise focus:outline-none"
+                            className="w-24 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
                           />
                         </td>
-                        <td className="py-2.5">
+                        <td className="py-2.5 px-3">
                           <input
                             aria-label={`Stock variante ${v.title}`}
                             type="number"
@@ -1043,7 +1045,7 @@ export function ProductPieceStudio({
                                 ),
                               )
                             }
-                            className="w-20 border-b border-obsidian-blue-gray bg-transparent py-1 font-mono-tech text-xs text-obsidian-smoke focus:border-obsidian-turquoise focus:outline-none"
+                            className="w-20 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
                           />
                         </td>
                       </tr>
@@ -1055,16 +1057,16 @@ export function ProductPieceStudio({
           )}
         </section>
 
-        {/* Right 5-Column Bronze-Framed Buyer Showcase Preview */}
-        <aside className="xl:col-span-5 border border-[var(--frame-amber)] bg-obsidian-deep/80 p-8 flex flex-col justify-between gap-8">
-          <div className="flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-[0.16em] text-obsidian-muted">
+        {/* Right 5-Column Clean White Buyer Showcase Preview */}
+        <aside className="split-card xl:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-6 xl:sticky xl:top-24">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
             <span>Vista en escaparate · {productKind}</span>
-            <span className="text-obsidian-amber">
+            <span className="rounded-full bg-[var(--accent-teal-soft)] px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--accent-teal-text)]">
               {leadVariant?.sku || "OBS-SKU"}
             </span>
           </div>
 
-          <div className="flex h-56 w-full items-center justify-center overflow-hidden bg-obsidian-surface">
+          <div className="flex h-60 w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)]">
             {images[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -1073,61 +1075,46 @@ export function ProductPieceStudio({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <svg viewBox="0 0 260 180" className="h-44 w-60" aria-hidden="true">
-                <circle cx="152" cy="78" r="50" fill="var(--obsidian-slate)" />
-                <rect
-                  x="76"
-                  y="62"
-                  width="64"
-                  height="88"
-                  fill="var(--obsidian-bg)"
-                  stroke="var(--obsidian-blue-gray)"
-                />
-                <line
-                  x1="54"
-                  y1="150"
-                  x2="206"
-                  y2="150"
-                  stroke="var(--obsidian-amber)"
-                  strokeOpacity="0.45"
-                />
-              </svg>
+              <div className="flex flex-col items-center gap-2 text-[var(--text-muted)]">
+                <ImagePlus className="size-8 stroke-[1.5]" aria-hidden="true" />
+                <span className="text-[12px]">Sin portada asignada</span>
+              </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-3">
-            <p className="font-editorial italic text-xl text-obsidian-amber">
+          <div className="flex flex-col gap-2.5">
+            <p className="text-[12px] font-semibold text-[var(--accent-teal-text)]">
               {subtitle.trim() || brandName.trim() || "Edición del catálogo"}
             </p>
             <h2
               data-testid="studio-preview-title"
-              className="text-2xl font-light tracking-[-0.025em] text-obsidian-smoke"
+              className="text-[22px] font-bold tracking-[-0.025em] text-[var(--text-primary)]"
             >
               {title.trim() || "Nueva pieza sin título"}
             </h2>
-            <p className="font-mono-tech text-[11px] text-obsidian-muted">
+            <p className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
               /products/{previewSlug}
             </p>
             {description.trim() ? (
-              <p className="text-xs leading-relaxed text-obsidian-secondary line-clamp-3">
+              <p className="text-[13px] leading-relaxed text-[var(--text-secondary)] line-clamp-3">
                 {description}
               </p>
             ) : null}
 
-            <div className="mt-3 flex items-baseline justify-between border-t border-[var(--hairline-subtle)] pt-4">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-obsidian-muted">
+            <div className="mt-3 flex items-baseline justify-between border-t border-[var(--border-color)] pt-4">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 {variants.length}{" "}
                 {variants.length === 1 ? "presentación" : "variantes"}
               </span>
               <div className="flex items-baseline gap-2.5">
                 {leadCompareMinor !== null && leadCompareMinor > leadPriceMinor ? (
-                  <span className="font-mono-tech text-xs text-obsidian-muted line-through tabular-nums">
+                  <span className="text-[13px] text-[var(--text-muted)] line-through tabular-nums">
                     {formatMinorForPreview(leadCompareMinor, currencyCode)}
                   </span>
                 ) : null}
                 <span
                   data-testid="studio-preview-price"
-                  className="font-mono-tech text-xl text-obsidian-smoke tabular-nums"
+                  className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums"
                 >
                   {formatMinorForPreview(leadPriceMinor, currencyCode)}
                 </span>
@@ -1136,6 +1123,6 @@ export function ProductPieceStudio({
           </div>
         </aside>
       </form>
-    </div>
+    </SplitPageFrame>
   );
 }

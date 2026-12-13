@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { Toaster } from "sonner";
 
-export type VisualAtmosphereMode = "obsidian" | "light" | "eyecare";
+export type VisualAtmosphereMode = "light" | "obsidian" | "eyecare";
 
 export const VISUAL_MODE_STORAGE_KEY = "obsidian_visual_mode";
 
@@ -33,77 +33,77 @@ export const VISUAL_ATMOSPHERE_CATALOG: Record<
   VisualAtmosphereMode,
   VisualAtmosphereDefinition
 > = {
+  light: {
+    id: "light",
+    shortLabel: "Split",
+    fullLabel: "Split Estándar",
+    description: "Cabecera carbón (#161A1C) y área de trabajo blanca limpia (#FFFFFF).",
+    colorScheme: "light",
+    swatches: [
+      { name: "Cabecera Carbón", hex: "#161A1C", role: "Navegación y resumen financiero" },
+      { name: "Superficie Header", hex: "#202526", role: "Pestaña activa y selectores oscuros" },
+      { name: "Lienzo Blanco", hex: "#FFFFFF", role: "Área principal y tarjetas KPI" },
+      { name: "Marco Exterior", hex: "#D8DADD", role: "Contraste perimetral discreto" },
+      { name: "Borde Suave", hex: "#ECEEEF", role: "Divisores de tarjetas y tablas" },
+      { name: "Tinta Primaria", hex: "#171B1D", role: "Titulares y cifras en negrita" },
+      { name: "Texto Secundario", hex: "#5C6569", role: "Etiquetas y subtítulos WCAG AA" },
+      { name: "Teal Analítico", hex: "#0787A4", role: "Datos positivos, toggles y línea 1" },
+      { name: "Coral Señal", hex: "#E97870", role: "Devoluciones, alertas y línea 2" },
+    ],
+  },
   obsidian: {
     id: "obsidian",
     shortLabel: "Oscuro",
-    fullLabel: "Oscuro OBSIDIAN",
-    description: "Carbón mineral cinematográfico (#181B20) y contraste silencioso.",
+    fullLabel: "Oscuro Completo",
+    description: "Entorno nocturno carbón (#161A1C) con tarjetas oscuras (#1C2124) y teal calibrado.",
     colorScheme: "dark",
     swatches: [
-      { name: "Carbón Profundo", hex: "#181B20", role: "Base ground · nunca negro puro" },
-      { name: "Grafito", hex: "#20242B", role: "Monolitos y losas elevadas" },
-      { name: "Azul Pizarra", hex: "#282F3A", role: "Luz ambiental direccional" },
-      { name: "Gris Azulado", hex: "#343D49", role: "Hairlines y trazos activos" },
-      { name: "Gris Medio", hex: "#4C5560", role: "Coordenadas y ejes discretos" },
-      { name: "Blanco Humo", hex: "#D9DEE5", role: "Titulares y cifras principales" },
-      { name: "Texto Secundario", hex: "#9AA4B1", role: "Lectura editorial WCAG AA" },
-      { name: "Turquesa Controlado", hex: "#19C8C0", role: "Señal precisa de foco (<5%)" },
-      { name: "Ámbar Suave", hex: "#D6A36F", role: "Contrapunto cálido y marcos 1px" },
-    ],
-  },
-  light: {
-    id: "light",
-    shortLabel: "Claro",
-    fullLabel: "Claro Arquitectónico",
-    description: "Galería de alabastro (#F3F5F7), papel técnico y bronce bruñido.",
-    colorScheme: "light",
-    swatches: [
-      { name: "Alabastro Mineral", hex: "#F3F5F7", role: "Lienzo galería · cero blanco clínico" },
-      { name: "Papel Arquitectónico", hex: "#FBFCFD", role: "Losas elevadas y monolitos" },
-      { name: "Piedra Caliza", hex: "#E1E6EC", role: "Planos activos y relieves sutiles" },
-      { name: "Trazo Pizarra Claro", hex: "#C4CDD8", role: "Hairlines estructurales 1px" },
-      { name: "Acero Medio", hex: "#94A0AE", role: "Divisores y bordes activos" },
-      { name: "Tinta Obsidiana", hex: "#161A20", role: "Titulares y cifras principales" },
-      { name: "Grafito Editorial", hex: "#434D5B", role: "Lectura secundaria WCAG AA" },
-      { name: "Teal Mineral Profundo", hex: "#0B7A75", role: "Señal operativa AA (5.2:1)" },
-      { name: "Bronce Bruñido", hex: "#945D27", role: "Acento serif y marcos 1px" },
+      { name: "Cabecera Profunda", hex: "#101315", role: "Barra superior de navegación" },
+      { name: "Lienzo Carbón", hex: "#161A1C", role: "Base operativa nocturna" },
+      { name: "Tarjeta Oscura", hex: "#1C2124", role: "KPIs, gráficas y paneles" },
+      { name: "Superficie Sutil", hex: "#22282C", role: "Encabezados de tabla y filtros" },
+      { name: "Borde Carbón", hex: "#293034", role: "Divisores limpios de 1px" },
+      { name: "Tinta Blanca", hex: "#F1F4F5", role: "Titulares y montos clave" },
+      { name: "Gris Neutro", hex: "#9EA8AC", role: "Lectura secundaria WCAG AA" },
+      { name: "Teal Nocturno", hex: "#1DA9C9", role: "Datos positivos de alto contraste" },
+      { name: "Coral Nocturno", hex: "#F08880", role: "Alertas y línea secundaria" },
     ],
   },
   eyecare: {
     id: "eyecare",
     shortLabel: "Protector",
     fullLabel: "Protector de Vista",
-    description: "Pergamino travertino cálido (#EAE2D3) con reducción de luz azul.",
+    description: "Split cálido con cabecera espresso (#23201C) y papel lino sin luz azul (#F4EFE4).",
     colorScheme: "light",
     swatches: [
-      { name: "Pergamino Travertino", hex: "#EAE2D3", role: "Lienzo cálido · baja emisión azul" },
-      { name: "Vitela Natural", hex: "#F2ECE1", role: "Losas de lectura prolongada" },
-      { name: "Lino Arena", hex: "#D8CEBC", role: "Superficies de descanso ocular" },
-      { name: "Trazo Arcilla", hex: "#C1B49E", role: "Hairlines orgánicos de 1px" },
-      { name: "Piedra Sepia", hex: "#9A8C76", role: "Bordes y coordenadas suaves" },
-      { name: "Tinta Sombra Cálida", hex: "#26211B", role: "Lectura sin deslumbramiento" },
-      { name: "Nogal Tostado", hex: "#52483C", role: "Texto secundario teñido al matiz" },
-      { name: "Jade Botánico", hex: "#126E63", role: "Foco calmado sin pico azul" },
-      { name: "Ocre Siena", hex: "#8C5620", role: "Contrapunto editorial cálido" },
+      { name: "Cabecera Espresso", hex: "#23201C", role: "Barra superior cálida" },
+      { name: "Pergamino Lino", hex: "#F4EFE4", role: "Lienzo cálido sin brillo azul" },
+      { name: "Vitela Natural", hex: "#FAF7F0", role: "Tarjetas KPI de lectura larga" },
+      { name: "Arena Sutil", hex: "#ECE5D8", role: "Cabeceras de tabla y cajas" },
+      { name: "Borde Arcilla", hex: "#E3DACB", role: "Líneas estructurales suaves" },
+      { name: "Tinta Sombra", hex: "#24201A", role: "Lectura de alto confort visual" },
+      { name: "Nogal Suave", hex: "#595044", role: "Subtítulos teñidos al matiz" },
+      { name: "Teal Calmado", hex: "#0B7489", role: "Señal positiva sin pico azul" },
+      { name: "Coral Terracota", hex: "#CF635B", role: "Alertas y línea comparativa" },
     ],
   },
 };
 
 export const VISUAL_MODE_ORDER: readonly VisualAtmosphereMode[] = [
-  "obsidian",
   "light",
+  "obsidian",
   "eyecare",
 ];
 
 export function isVisualAtmosphereMode(value: unknown): value is VisualAtmosphereMode {
-  return value === "obsidian" || value === "light" || value === "eyecare";
+  return value === "light" || value === "obsidian" || value === "eyecare";
 }
 
 /**
  * Synchronous pre-hydration script injected into `<head>` so SSR pages never flash
- * dark before switching to `light` or `eyecare`.
+ * wrong colors before switching to `light` (default Split), `obsidian`, or `eyecare`.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var k="${VISUAL_MODE_STORAGE_KEY}";var v=localStorage.getItem(k);var m=(v==="light"||v==="eyecare"||v==="obsidian")?v:"obsidian";var r=document.documentElement;r.setAttribute("data-theme",m);r.style.colorScheme=(m==="obsidian"?"dark":"light");}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k="${VISUAL_MODE_STORAGE_KEY}";var v=localStorage.getItem(k);var m=(v==="light"||v==="eyecare"||v==="obsidian")?v:"light";var r=document.documentElement;r.setAttribute("data-theme",m);r.style.colorScheme=(m==="obsidian"?"dark":"light");}catch(e){}})();`;
 
 function applyAtmosphereToDom(mode: VisualAtmosphereMode): void {
   if (typeof document === "undefined") return;
@@ -129,7 +129,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const attr = document.documentElement.getAttribute("data-theme");
       if (isVisualAtmosphereMode(attr)) return attr;
     }
-    return "obsidian";
+    return "light";
   });
 
   useEffect(() => {
@@ -137,11 +137,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const stored = window.localStorage.getItem(VISUAL_MODE_STORAGE_KEY);
       const resolved: VisualAtmosphereMode = isVisualAtmosphereMode(stored)
         ? stored
-        : "obsidian";
+        : "light";
       setModeState(resolved);
       applyAtmosphereToDom(resolved);
     } catch {
-      applyAtmosphereToDom("obsidian");
+      applyAtmosphereToDom("light");
     }
 
     const handleStorage = (event: StorageEvent) => {
@@ -199,13 +199,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/**
- * Safe hook returning the active visual atmosphere; falls back gracefully in isolated unit tests
- * if rendered outside `<ThemeProvider>` while still updating `<html data-theme="...">`.
- */
 export function useVisualAtmosphere(): VisualAtmosphereContextValue {
   const ctx = useContext(VisualAtmosphereContext);
-  const [fallbackMode, setFallbackMode] = useState<VisualAtmosphereMode>("obsidian");
+  const [fallbackMode, setFallbackMode] = useState<VisualAtmosphereMode>("light");
 
   const setFallback = useCallback((next: VisualAtmosphereMode) => {
     setFallbackMode(next);
@@ -241,9 +237,6 @@ export function useVisualAtmosphere(): VisualAtmosphereContextValue {
   };
 }
 
-/**
- * Theme-reactive Sonner Toaster synchronized with the active visual atmosphere.
- */
 export function ObsidianToaster() {
   const { definition } = useVisualAtmosphere();
 
@@ -253,9 +246,9 @@ export function ObsidianToaster() {
       position="bottom-right"
       toastOptions={{
         style: {
-          background: "var(--obsidian-graphite)",
-          border: "1px solid var(--hairline-strong)",
-          color: "var(--obsidian-smoke)",
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-strong)",
+          color: "var(--text-primary)",
         },
       }}
     />

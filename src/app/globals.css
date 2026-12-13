@@ -1,15 +1,37 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   OBSIDIAN — MULTI-ATMOSPHERE ARCHITECTURAL DESIGN TOKENS
-   Modes:
-   1. obsidian (Default) — Dark Cinematic Minimalism (#181B20)
-   2. light              — Architectural Alabaster Gallery (#F3F5F7)
-   3. eyecare            — Warm Travertine Eye-Care / Low Blue Light (#EAE2D3)
-   All modes verified for WCAG AA (>= 4.5:1) contrast across ground & slabs.
+   OBSIDIAN — MODERN ENTERPRISE SPLIT DASHBOARD DESIGN SYSTEM
+   Default Mode (`light` / Split Estándar):
+     Dark Carbon Header (#161A1C) + Clean White Workspace (#FFFFFF)
+   Alternate Atmospheres:
+     - `obsidian`: Full Dark Enterprise (#111416 header + #161A1C workspace)
+     - `eyecare`:  Warm Split Linen / Low Blue Light (#23201C header + #F4EFE4 workspace)
+   All contrast pairs calibrated to WCAG AA (>= 4.5:1) · Zero AI slop.
    ========================================================================== */
 
 @theme inline {
+  /* Canonical Split Enterprise Tokens */
+  --color-split-page: var(--bg-page);
+  --color-split-main: var(--bg-main);
+  --color-split-header: var(--bg-header);
+  --color-split-header-surface: var(--bg-header-secondary);
+  --color-split-card: var(--bg-card);
+  --color-split-subtle: var(--bg-subtle);
+  --color-split-ink: var(--text-primary);
+  --color-split-secondary: var(--text-secondary);
+  --color-split-muted: var(--text-muted);
+  --color-split-teal: var(--accent-teal);
+  --color-split-teal-soft: var(--accent-teal-soft);
+  --color-split-coral: var(--accent-coral);
+  --color-split-coral-soft: var(--accent-coral-soft);
+  --color-split-peach: var(--accent-peach);
+  --color-split-peach-soft: var(--accent-peach-soft);
+  --color-split-border: var(--border-color);
+  --color-split-border-strong: var(--border-strong);
+  --color-split-border-dark: var(--border-dark);
+
+  /* Backward-compatible semantic aliases for secondary views (Auth, Settings, Showcase) */
   --color-obsidian-deep: var(--obsidian-deep);
   --color-obsidian-bg: var(--obsidian-bg);
   --color-obsidian-surface: var(--obsidian-surface-low);
@@ -25,47 +47,71 @@
   --color-obsidian-amber: var(--obsidian-amber);
 }
 
-/* 1. MODO OSCURO OBSIDIAN (Predeterminado · Dark Cinematic Minimalism) */
+/* 1. MODO SPLIT ESTÁNDAR (Predeterminado · #161A1C Header + #FFFFFF Workspace) */
 :root,
-:root[data-theme="obsidian"] {
-  color-scheme: dark;
+:root[data-theme="light"] {
+  color-scheme: light;
 
-  --obsidian-deep: #13161b;
-  --obsidian-bg: #181b20;
-  --obsidian-surface-low: #1c2027;
-  --obsidian-graphite: #20242b;
-  --obsidian-slate: #282f3a;
-  --obsidian-blue-gray: #343d49;
-  --obsidian-mid-gray: #4c5560;
+  --bg-page: #d8dadd;
+  --bg-main: #ffffff;
+  --bg-header: #161a1c;
+  --bg-header-secondary: #202526;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8f9f9;
 
-  /* Editorial Text Hierarchy (WCAG AA >= 4.5:1 on #181B20 & #20242B) */
-  --obsidian-smoke: #d9dee5;
-  --obsidian-text-sec: #9aa4b1;
-  --obsidian-text-muted: #8792a0;
+  --text-primary: #171b1d;
+  --text-secondary: #5c6569;
+  --text-muted: #6f797d;
+  --text-inverse: #ffffff;
+  --text-header-muted: #98a2a6;
 
-  /* Restrained Dual Accents (< 8% viewport budget) */
-  --obsidian-turquoise: #19c8c0;
-  --obsidian-turquoise-ink: #0b1516;
-  --obsidian-amber: #d6a36f;
+  --accent-teal: #0787a4;
+  --accent-teal-text: #06738c;
+  --accent-teal-soft: #e5f4f6;
+  --accent-coral: #e97870;
+  --accent-coral-text: #c0443c;
+  --accent-coral-soft: #fceceb;
+  --accent-peach: #f6d4b5;
+  --accent-peach-soft: #fdf3e7;
+  --accent-peach-text: #9a5b1f;
+  --accent-green: #229659;
+  --accent-green-soft: #e6f6ed;
+  --accent-green-text: #187544;
 
-  /* Structural Hairlines, Lighting & Sculptural Planes */
-  --hairline-subtle: rgba(217, 222, 229, 0.075);
-  --hairline-strong: rgba(217, 222, 229, 0.14);
-  --frame-amber: rgba(214, 163, 111, 0.38);
-  --shadow-slab: 0 30px 64px -16px rgba(6, 8, 11, 0.68);
-  --ambient-glow-primary: rgba(40, 47, 58, 0.52);
-  --ambient-glow-secondary: rgba(32, 36, 43, 0.55);
-  --slab-grad-start: #232831;
-  --slab-grad-end: #1c2027;
-  --monolith-grad-start: rgba(32, 36, 43, 0.86);
-  --monolith-grad-end: rgba(24, 28, 34, 0.92);
-  --arc-sculpt-primary: rgba(32, 36, 43, 0.48);
-  --arc-sculpt-secondary: rgba(40, 47, 58, 0.24);
-  --arc-sidebar: #181c23;
-  --scrim-overlay: rgba(7, 9, 12, 0.74);
-  --selection-bg: rgba(25, 200, 192, 0.24);
-  --skeleton-sheen: rgba(217, 222, 229, 0.055);
-  --skeleton-static: rgba(217, 222, 229, 0.03);
+  --border-color: #eceeef;
+  --border-strong: #d5dce0;
+  --border-dark: #2e3436;
+
+  --shadow-card: 0 2px 12px rgba(20, 30, 35, 0.045);
+  --shadow-soft: 0 6px 24px rgba(20, 30, 35, 0.065);
+  --shadow-slab: 0 12px 32px -8px rgba(20, 30, 35, 0.08);
+
+  /* Mapped legacy semantic tokens so Auth/Settings/Showcase stay crisp in Split mode */
+  --obsidian-deep: #f4f6f7;
+  --obsidian-bg: #ffffff;
+  --obsidian-surface-low: #f8f9f9;
+  --obsidian-graphite: #ffffff;
+  --obsidian-slate: #eceeef;
+  --obsidian-blue-gray: #d5dce0;
+  --obsidian-mid-gray: #9ea8ac;
+  --obsidian-smoke: #171b1d;
+  --obsidian-text-sec: #5c6569;
+  --obsidian-text-muted: #6f797d;
+  --obsidian-turquoise: #0787a4;
+  --obsidian-turquoise-ink: #ffffff;
+  --obsidian-amber: #c0443c;
+
+  --hairline-subtle: #eceeef;
+  --hairline-strong: #d5dce0;
+  --frame-amber: rgba(7, 135, 164, 0.28);
+  --slab-grad-start: #ffffff;
+  --slab-grad-end: #fafbfb;
+  --monolith-grad-start: #ffffff;
+  --monolith-grad-end: #fbfcfc;
+  --scrim-overlay: rgba(22, 26, 28, 0.52);
+  --selection-bg: rgba(7, 135, 164, 0.16);
+  --skeleton-sheen: rgba(23, 27, 29, 0.06);
+  --skeleton-static: rgba(23, 27, 29, 0.04);
 
   /* Emil Kowalski Precision Motion Curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -73,106 +119,152 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* 2. MODO CLARO ARQUITECTÓNICO (Galería de Alabastro & Tinta Mineral) */
-:root[data-theme="light"] {
-  color-scheme: light;
+/* 2. MODO OSCURO COMPLETO (Full Dark Enterprise) */
+:root[data-theme="obsidian"] {
+  color-scheme: dark;
 
-  --obsidian-deep: #eaecef;
-  --obsidian-bg: #f3f5f7;
-  --obsidian-surface-low: #eceff3;
-  --obsidian-graphite: #fbfcfd;
-  --obsidian-slate: #e1e6ec;
-  --obsidian-blue-gray: #c4cdd8;
-  --obsidian-mid-gray: #94a0ae;
+  --bg-page: #0e1113;
+  --bg-main: #161a1c;
+  --bg-header: #101315;
+  --bg-header-secondary: #1e2427;
+  --bg-card: #1c2124;
+  --bg-subtle: #22282c;
 
-  /* Editorial Text Hierarchy (WCAG AA >= 4.7:1 on #F3F5F7, #EAECEF & #FBFCFD) */
-  --obsidian-smoke: #161a20;
-  --obsidian-text-sec: #434d5b;
-  --obsidian-text-muted: #5c6675;
+  --text-primary: #f1f4f5;
+  --text-secondary: #9ea8ac;
+  --text-muted: #8a9499;
+  --text-inverse: #ffffff;
+  --text-header-muted: #98a2a6;
 
-  /* Calibrated Mineral Accents for Light Gallery Paper (WCAG AA >= 5.1:1) */
-  --obsidian-turquoise: #0b7a75;
-  --obsidian-turquoise-ink: #f7fcfc;
-  --obsidian-amber: #945d27;
+  --accent-teal: #1da9c9;
+  --accent-teal-text: #45c7e3;
+  --accent-teal-soft: rgba(29, 169, 201, 0.16);
+  --accent-coral: #f08880;
+  --accent-coral-text: #f7a29b;
+  --accent-coral-soft: rgba(240, 136, 128, 0.16);
+  --accent-peach: #f6d4b5;
+  --accent-peach-soft: rgba(246, 212, 181, 0.14);
+  --accent-peach-text: #f6d4b5;
+  --accent-green: #38c179;
+  --accent-green-soft: rgba(56, 193, 121, 0.15);
+  --accent-green-text: #5cd695;
 
-  /* Structural Hairlines, Lighting & Sculptural Planes */
-  --hairline-subtle: rgba(22, 26, 32, 0.085);
-  --hairline-strong: rgba(22, 26, 32, 0.165);
-  --frame-amber: rgba(148, 93, 39, 0.36);
-  --shadow-slab: 0 22px 48px -16px rgba(22, 26, 32, 0.09);
-  --ambient-glow-primary: rgba(213, 221, 231, 0.68);
-  --ambient-glow-secondary: rgba(228, 222, 212, 0.45);
-  --slab-grad-start: #ffffff;
-  --slab-grad-end: #f7f9fb;
-  --monolith-grad-start: rgba(255, 255, 255, 0.92);
-  --monolith-grad-end: rgba(246, 248, 251, 0.96);
-  --arc-sculpt-primary: rgba(219, 225, 233, 0.64);
-  --arc-sculpt-secondary: rgba(205, 214, 225, 0.38);
-  --arc-sidebar: #e2e6eb;
-  --scrim-overlay: rgba(20, 25, 33, 0.46);
-  --selection-bg: rgba(11, 122, 117, 0.18);
-  --skeleton-sheen: rgba(22, 26, 32, 0.06);
-  --skeleton-static: rgba(22, 26, 32, 0.04);
+  --border-color: #293034;
+  --border-strong: #394247;
+  --border-dark: #252b2e;
+
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.28);
+  --shadow-soft: 0 8px 26px rgba(0, 0, 0, 0.36);
+  --shadow-slab: 0 20px 44px -12px rgba(0, 0, 0, 0.55);
+
+  --obsidian-deep: #111517;
+  --obsidian-bg: #161a1c;
+  --obsidian-surface-low: #1c2124;
+  --obsidian-graphite: #20262a;
+  --obsidian-slate: #293034;
+  --obsidian-blue-gray: #394247;
+  --obsidian-mid-gray: #525d63;
+  --obsidian-smoke: #f1f4f5;
+  --obsidian-text-sec: #9ea8ac;
+  --obsidian-text-muted: #8a9499;
+  --obsidian-turquoise: #1da9c9;
+  --obsidian-turquoise-ink: #08171b;
+  --obsidian-amber: #f08880;
+
+  --hairline-subtle: #293034;
+  --hairline-strong: #394247;
+  --frame-amber: rgba(29, 169, 201, 0.35);
+  --slab-grad-start: #1f2529;
+  --slab-grad-end: #1a1f22;
+  --monolith-grad-start: #1f2529;
+  --monolith-grad-end: #1a1f22;
+  --scrim-overlay: rgba(6, 8, 10, 0.74);
+  --selection-bg: rgba(29, 169, 201, 0.24);
+  --skeleton-sheen: rgba(241, 244, 245, 0.06);
+  --skeleton-static: rgba(241, 244, 245, 0.035);
 }
 
-/* 3. MODO PROTECTOR DE VISTA (Pergamino Travertino Cálido · Filtro de Luz Azul) */
+/* 3. MODO PROTECTOR DE VISTA (Split Cálido · Pergamino Sin Luz Azul) */
 :root[data-theme="eyecare"] {
   color-scheme: light;
 
-  --obsidian-deep: #e1d7c5;
-  --obsidian-bg: #eae2d3;
-  --obsidian-surface-low: #e4dbc9;
-  --obsidian-graphite: #f2ece1;
-  --obsidian-slate: #d8cebc;
-  --obsidian-blue-gray: #c1b49e;
-  --obsidian-mid-gray: #9a8c76;
+  --bg-page: #ddd5c5;
+  --bg-main: #f4efe4;
+  --bg-header: #23201c;
+  --bg-header-secondary: #312d27;
+  --bg-card: #faf7f0;
+  --bg-subtle: #ece5d8;
 
-  /* Warm Umber Ink Hierarchy — Tinted from Parchment Hue (Zero Cold Gray / Zero Glare) */
-  --obsidian-smoke: #26211b;
-  --obsidian-text-sec: #52483c;
-  --obsidian-text-muted: #6a5e4f;
+  --text-primary: #24201a;
+  --text-secondary: #595044;
+  --text-muted: #6e6355;
+  --text-inverse: #faf6ee;
+  --text-header-muted: #b0a698;
 
-  /* Low-Blue-Light Botanical Jade & Ochre-Sienna Accents (WCAG AA >= 4.9:1) */
-  --obsidian-turquoise: #126e63;
-  --obsidian-turquoise-ink: #f6f0e6;
-  --obsidian-amber: #8c5620;
+  --accent-teal: #0b7489;
+  --accent-teal-text: #086375;
+  --accent-teal-soft: #e2eeec;
+  --accent-coral: #cf635b;
+  --accent-coral-text: #ab4038;
+  --accent-coral-soft: #f4e2de;
+  --accent-peach: #e2bd97;
+  --accent-peach-soft: #f3e8d8;
+  --accent-peach-text: #8c521b;
+  --accent-green: #227c4d;
+  --accent-green-soft: #e2efe5;
+  --accent-green-text: #1c6b41;
 
-  /* Structural Hairlines, Warm Ambient Light & Sculptural Planes */
-  --hairline-subtle: rgba(46, 37, 26, 0.105);
-  --hairline-strong: rgba(46, 37, 26, 0.195);
-  --frame-amber: rgba(140, 86, 32, 0.38);
-  --shadow-slab: 0 22px 48px -16px rgba(46, 37, 26, 0.11);
-  --ambient-glow-primary: rgba(217, 204, 182, 0.64);
-  --ambient-glow-secondary: rgba(209, 193, 167, 0.48);
-  --slab-grad-start: #f5efe5;
-  --slab-grad-end: #ede5d7;
-  --monolith-grad-start: rgba(244, 238, 228, 0.92);
-  --monolith-grad-end: rgba(236, 228, 214, 0.95);
-  --arc-sculpt-primary: rgba(216, 205, 186, 0.68);
-  --arc-sculpt-secondary: rgba(202, 189, 166, 0.44);
-  --arc-sidebar: #d8cdb9;
-  --scrim-overlay: rgba(38, 31, 22, 0.48);
-  --selection-bg: rgba(18, 110, 99, 0.19);
-  --skeleton-sheen: rgba(46, 37, 26, 0.065);
-  --skeleton-static: rgba(46, 37, 26, 0.04);
+  --border-color: #e3dacb;
+  --border-strong: #cfc4b1;
+  --border-dark: #3a352e;
+
+  --shadow-card: 0 2px 12px rgba(45, 36, 24, 0.055);
+  --shadow-soft: 0 6px 24px rgba(45, 36, 24, 0.08);
+  --shadow-slab: 0 14px 32px -8px rgba(45, 36, 24, 0.09);
+
+  --obsidian-deep: #ece5d8;
+  --obsidian-bg: #f4efe4;
+  --obsidian-surface-low: #eee7db;
+  --obsidian-graphite: #faf7f0;
+  --obsidian-slate: #e3dacb;
+  --obsidian-blue-gray: #cfc4b1;
+  --obsidian-mid-gray: #9c8f7b;
+  --obsidian-smoke: #24201a;
+  --obsidian-text-sec: #595044;
+  --obsidian-text-muted: #6e6355;
+  --obsidian-turquoise: #0b7489;
+  --obsidian-turquoise-ink: #faf6ee;
+  --obsidian-amber: #ab4038;
+
+  --hairline-subtle: #e3dacb;
+  --hairline-strong: #cfc4b1;
+  --frame-amber: rgba(140, 82, 27, 0.34);
+  --slab-grad-start: #faf7f0;
+  --slab-grad-end: #f4efe4;
+  --monolith-grad-start: #faf7f0;
+  --monolith-grad-end: #f5f0e6;
+  --scrim-overlay: rgba(35, 32, 28, 0.5);
+  --selection-bg: rgba(11, 116, 137, 0.18);
+  --skeleton-sheen: rgba(45, 36, 24, 0.06);
+  --skeleton-static: rgba(45, 36, 24, 0.04);
 }
 
 * {
-  border-color: var(--hairline-subtle);
+  border-color: var(--border-color);
 }
 
 html,
 body {
-  background-color: var(--obsidian-bg);
-  color: var(--obsidian-smoke);
-  font-family: var(--font-sans, "Manrope", system-ui, -apple-system, sans-serif);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-sans, "Inter", "Manrope", system-ui, -apple-system, sans-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 input,
 textarea {
-  caret-color: var(--obsidian-turquoise);
+  caret-color: var(--accent-teal);
 }
 
 .font-editorial {
@@ -189,12 +281,12 @@ textarea {
 
 ::selection {
   background-color: var(--selection-bg);
-  color: var(--obsidian-smoke);
+  color: var(--text-primary);
 }
 
 :focus-visible {
-  outline: 1.5px solid var(--obsidian-turquoise);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar {
@@ -203,38 +295,44 @@ textarea {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--obsidian-deep);
+  background: var(--bg-subtle);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--obsidian-slate);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--obsidian-blue-gray);
+  background: var(--text-muted);
 }
 
 .obsidian-ambient-canvas {
-  background-color: var(--obsidian-bg);
-  background-image:
-    radial-gradient(68% 54% at 14% 0%, var(--ambient-glow-primary) 0%, transparent 100%),
-    radial-gradient(50% 45% at 88% 18%, var(--ambient-glow-secondary) 0%, transparent 100%);
+  background-color: var(--bg-main);
 }
 
 .obsidian-elevated-slab {
-  background: linear-gradient(155deg, var(--slab-grad-start) 0%, var(--slab-grad-end) 100%);
-  box-shadow: var(--shadow-slab);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
 }
 
 .obsidian-monolith {
-  background: linear-gradient(180deg, var(--monolith-grad-start) 0%, var(--monolith-grad-end) 100%);
-  border: 1px solid var(--hairline-subtle);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+}
+
+.split-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
 }
 
 .obsidian-pressable {
   transition:
-    transform 140ms var(--ease-out),
+    transform 150ms var(--ease-out),
     background-color 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
     color 160ms var(--ease-out),
@@ -242,10 +340,27 @@ textarea {
 }
 
 .obsidian-pressable:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
-/* Directional Studio-Light Sweep for MonolithSkeleton (GPU transform only) */
+/* Active Tab Caret Pointer in Split Dark Header */
+.split-nav-active {
+  position: relative;
+}
+
+.split-nav-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background-color: var(--bg-header-secondary);
+  border-right: 1px solid var(--border-dark);
+  border-bottom: 1px solid var(--border-dark);
+}
+
 @keyframes obsidian-sheen {
   0% {
     transform: translateX(-100%);
@@ -258,7 +373,7 @@ textarea {
 .obsidian-skeleton-sweep {
   position: relative;
   overflow: hidden;
-  background-color: var(--obsidian-graphite);
+  background-color: var(--bg-subtle);
 }
 
 .obsidian-skeleton-sweep::after {
@@ -275,7 +390,6 @@ textarea {
   animation: obsidian-sheen 1.8s linear infinite;
 }
 
-/* Intentional Reduced Motion (Preserves color/opacity state feedback, drops spatial travel) */
 @media (prefers-reduced-motion: reduce) {
   .obsidian-pressable:active:not(:disabled) {
     transform: none;

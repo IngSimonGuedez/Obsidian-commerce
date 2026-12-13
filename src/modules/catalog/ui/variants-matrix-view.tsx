@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Pencil, Search, X } from "lucide-react";
+import { ArrowLeft, Check, Pencil, Plus, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   editableStringToMinorUnits,
@@ -12,7 +12,8 @@ import {
 } from "@/modules/catalog/ui/price-input-utils";
 import type { ProductStatus } from "@/shared/db/schema";
 import type { CurrencyCode } from "@/shared/domain/money";
-import { EditorialEmptyState } from "@/shared/ui/empty-and-loading";
+import { buttonClassName } from "@/shared/ui/button";
+import { SplitPageFrame } from "@/shared/ui/split-page-shell";
 import { cn } from "@/shared/lib/cn";
 
 export interface StoreVariantRow {
@@ -40,8 +41,7 @@ export interface VariantsMatrixViewProps {
 }
 
 /**
- * `#036` Cross-Store Variant & SKU Precision Matrix:
- * - High-density tabular ledger with monospace SKU search and row-level inline price/SKU editing.
+ * `#036` Split Enterprise Cross-Store Variant & SKU Precision Matrix
  */
 export function VariantsMatrixView({
   storeSlug,
@@ -143,190 +143,227 @@ export function VariantsMatrixView({
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-3 max-w-2xl">
-          <h1 className="text-3xl sm:text-[42px] font-light leading-[1.08] tracking-[-0.03em] text-obsidian-smoke">
-            Matriz de{" "}
-            <span className="font-editorial italic text-obsidian-amber font-normal">
-              variantes y SKUs
-            </span>
-          </h1>
-          <p className="text-sm leading-relaxed text-obsidian-secondary">
-            Edición rápida de precios en {currencyCode}, códigos SKU únicos por tienda y umbrales de alerta sin abandonar la tabla.
-          </p>
+    <SplitPageFrame
+      headerContent={
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <Link
+              href={`/stores/${storeSlug}/products`}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors"
+            >
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              <span>Volver a Productos</span>
+            </Link>
+            <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight tracking-[-0.03em] text-white">
+              Matriz de Variantes y SKUs
+            </h1>
+            <p className="text-[13px] text-[#98A2A6] max-w-xl">
+              Edición rápida de precios en {currencyCode}, códigos SKU únicos por tienda y umbrales de alerta sin abandonar la tabla.
+            </p>
+          </div>
+
+          {canEdit ? (
+            <Link
+              href={`/stores/${storeSlug}/products/new`}
+              className={buttonClassName({ variant: "white-pill" })}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              <span>Nueva pieza</span>
+            </Link>
+          ) : null}
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        {/* Search Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="relative w-full max-w-md">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Filtrar variantes por SKU o producto"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filtrar por SKU, producto o combinación…"
+              className="h-10 w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] pl-10 pr-4 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-teal)] focus:outline-none"
+            />
+          </div>
+
+          <span className="text-[12px] font-medium text-[var(--text-secondary)] tabular-nums">
+            {filtered.length} {filtered.length === 1 ? "variante" : "variantes"}
+          </span>
         </div>
 
-        <div className="relative w-full max-w-xs">
-          <Search
-            className="pointer-events-none absolute left-0 top-1/2 size-3.5 -translate-y-1/2 text-obsidian-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            aria-label="Filtrar variantes por SKU o producto"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filtrar SKU o variante…"
-            className="w-full border-0 border-b border-obsidian-blue-gray bg-transparent py-2 pl-6 text-xs text-obsidian-smoke placeholder:text-obsidian-muted focus:border-obsidian-turquoise focus:outline-none"
-          />
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <EditorialEmptyState
-          coordinate=".036"
-          title="Sin variantes"
-          editorialPhrase="coincidentes."
-          description="Crea un producto con ejes de color, talla o material en el Estudio de Pieza para generar su matriz combinatoria automáticamente."
-          actionLabel="Abrir Estudio de Pieza"
-          onAction={() => router.push(`/stores/${storeSlug}/products/new`)}
-        />
-      ) : (
-        <div className="overflow-x-auto border-t border-[var(--hairline-subtle)]">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-[var(--hairline-strong)] font-mono-tech text-[11px] uppercase tracking-[0.14em] text-obsidian-muted">
-                <th className="py-3.5 pr-4 font-normal">SKU</th>
-                <th className="py-3.5 pr-4 font-normal">Pieza / Combinación</th>
-                <th className="py-3.5 pr-4 font-normal">Precio ({currencyCode})</th>
-                <th className="py-3.5 pr-4 font-normal">Antes</th>
-                <th className="py-3.5 pr-4 font-normal">Umbral alerta</th>
-                <th className="py-3.5 pr-4 font-normal">Stock</th>
-                <th className="py-3.5 text-right font-normal">Ajuste</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--hairline-subtle)]">
-              {filtered.map((row) => {
-                const isEditing = editingRowId === row.id;
-                return (
-                  <tr
-                    key={row.id}
-                    className={cn(
-                      "transition-colors",
-                      isEditing
-                        ? "bg-obsidian-graphite/70"
-                        : "hover:bg-obsidian-graphite/35",
-                    )}
-                  >
-                    <td className="py-3.5 pr-4 font-mono-tech">
-                      {isEditing ? (
-                        <input
-                          aria-label="Editar SKU"
-                          value={draftSku}
-                          onChange={(e) => setDraftSku(e.target.value)}
-                          className="w-36 border-b border-obsidian-turquoise bg-transparent py-1 text-xs uppercase text-obsidian-smoke focus:outline-none"
-                        />
-                      ) : (
-                        <span className="text-obsidian-smoke">{row.sku}</span>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 pr-4">
-                      <Link
-                        href={`/stores/${storeSlug}/products/${row.productId}`}
-                        className="font-medium text-obsidian-smoke hover:text-obsidian-turquoise"
-                      >
-                        {row.productTitle}
-                      </Link>
-                      <p className="text-[11px] text-obsidian-muted">
-                        {row.variantTitle}
-                      </p>
-                    </td>
-
-                    <td className="py-3.5 pr-4 font-mono-tech tabular-nums">
-                      {isEditing ? (
-                        <input
-                          aria-label="Editar precio"
-                          value={draftPrice}
-                          onChange={(e) => setDraftPrice(e.target.value)}
-                          className="w-28 border-b border-obsidian-turquoise bg-transparent py-1 text-xs text-obsidian-smoke focus:outline-none"
-                        />
-                      ) : (
-                        <span className="text-obsidian-smoke">
-                          {row.formattedPrice}
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 pr-4 font-mono-tech tabular-nums text-obsidian-muted">
-                      {isEditing ? (
-                        <input
-                          aria-label="Editar precio comparación"
-                          value={draftCompare}
-                          onChange={(e) => setDraftCompare(e.target.value)}
-                          placeholder="—"
-                          className="w-24 border-b border-obsidian-blue-gray bg-transparent py-1 text-xs text-obsidian-smoke focus:border-obsidian-turquoise focus:outline-none"
-                        />
-                      ) : row.compareAtPriceMinor !== null ? (
-                        formatMinorForPreview(row.compareAtPriceMinor, currencyCode)
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-
-                    <td className="py-3.5 pr-4 font-mono-tech tabular-nums text-obsidian-secondary">
-                      {isEditing ? (
-                        <input
-                          aria-label="Editar umbral de stock bajo"
-                          type="number"
-                          min={0}
-                          value={draftThreshold}
-                          onChange={(e) => setDraftThreshold(e.target.value)}
-                          className="w-16 border-b border-obsidian-blue-gray bg-transparent py-1 text-xs text-obsidian-smoke focus:border-obsidian-turquoise focus:outline-none"
-                        />
-                      ) : (
-                        `<= ${row.lowStockThreshold}`
-                      )}
-                    </td>
-
-                    <td className="py-3.5 pr-4 font-mono-tech tabular-nums text-obsidian-secondary">
-                      {row.stockOnHand}
-                    </td>
-
-                    <td className="py-3.5 text-right">
-                      {canEdit ? (
-                        isEditing ? (
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              type="button"
-                              aria-label="Guardar cambios de variante"
-                              disabled={saving}
-                              onClick={() => void handleSaveRow(row.id)}
-                              className="p-1.5 text-obsidian-turquoise hover:opacity-80 cursor-pointer"
-                            >
-                              <Check className="size-4" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label="Cancelar edición de variante"
-                              onClick={() => setEditingRowId(null)}
-                              className="p-1.5 text-obsidian-muted hover:text-obsidian-amber cursor-pointer"
-                            >
-                              <X className="size-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            aria-label={`Editar variante ${row.sku}`}
-                            onClick={() => startEdit(row)}
-                            className="p-1.5 text-obsidian-secondary hover:text-obsidian-turquoise transition-colors cursor-pointer"
-                          >
-                            <Pencil className="size-3.5" aria-hidden="true" />
-                          </button>
-                        )
-                      ) : (
-                        <span className="text-obsidian-muted">Solo lectura</span>
-                      )}
-                    </td>
+        {filtered.length === 0 ? (
+          <div className="split-card p-12 text-center flex flex-col items-center gap-3">
+            <p className="text-[16px] font-bold text-[var(--text-primary)]">
+              Sin variantes coincidentes
+            </p>
+            <p className="text-[13px] text-[var(--text-secondary)] max-w-md">
+              Crea un producto con ejes de color, talla o material en el Estudio de Pieza para generar su matriz combinatoria automáticamente.
+            </p>
+            <Link
+              href={`/stores/${storeSlug}/products/new`}
+              className={buttonClassName({ variant: "teal" })}
+            >
+              Abrir Estudio de Pieza
+            </Link>
+          </div>
+        ) : (
+          <div className="split-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+                    <th className="py-3.5 px-4">SKU</th>
+                    <th className="py-3.5 px-4">Pieza / Combinación</th>
+                    <th className="py-3.5 px-4">Precio ({currencyCode})</th>
+                    <th className="py-3.5 px-4">Antes</th>
+                    <th className="py-3.5 px-4">Umbral alerta</th>
+                    <th className="py-3.5 px-4">Stock</th>
+                    <th className="py-3.5 px-4 text-right">Ajuste</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-color)]">
+                  {filtered.map((row) => {
+                    const isEditing = editingRowId === row.id;
+                    return (
+                      <tr
+                        key={row.id}
+                        className={cn(
+                          "transition-colors",
+                          isEditing
+                            ? "bg-[var(--accent-teal-soft)]/35"
+                            : "hover:bg-[var(--bg-subtle)]/65",
+                        )}
+                      >
+                        <td className="py-3.5 px-4 font-mono-tech text-[12px]">
+                          {isEditing ? (
+                            <input
+                              aria-label="Editar SKU"
+                              value={draftSku}
+                              onChange={(e) => setDraftSku(e.target.value)}
+                              className="w-36 border-b border-[var(--accent-teal)] bg-transparent py-1 text-[12px] uppercase text-[var(--text-primary)] focus:outline-none"
+                            />
+                          ) : (
+                            <span className="font-semibold text-[var(--text-primary)]">
+                              {row.sku}
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <Link
+                            href={`/stores/${storeSlug}/products/${row.productId}`}
+                            className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-teal)]"
+                          >
+                            {row.productTitle}
+                          </Link>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            {row.variantTitle}
+                          </p>
+                        </td>
+
+                        <td className="py-3.5 px-4 font-bold tabular-nums">
+                          {isEditing ? (
+                            <input
+                              aria-label="Editar precio"
+                              value={draftPrice}
+                              onChange={(e) => setDraftPrice(e.target.value)}
+                              className="w-28 border-b border-[var(--accent-teal)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:outline-none"
+                            />
+                          ) : (
+                            <span className="text-[var(--text-primary)]">
+                              {row.formattedPrice}
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 tabular-nums text-[var(--text-secondary)]">
+                          {isEditing ? (
+                            <input
+                              aria-label="Editar precio comparación"
+                              value={draftCompare}
+                              onChange={(e) => setDraftCompare(e.target.value)}
+                              placeholder="—"
+                              className="w-24 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
+                            />
+                          ) : row.compareAtPriceMinor !== null ? (
+                            formatMinorForPreview(row.compareAtPriceMinor, currencyCode)
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 tabular-nums text-[var(--text-secondary)]">
+                          {isEditing ? (
+                            <input
+                              aria-label="Editar umbral de stock bajo"
+                              type="number"
+                              min={0}
+                              value={draftThreshold}
+                              onChange={(e) => setDraftThreshold(e.target.value)}
+                              className="w-16 border-b border-[var(--border-strong)] bg-transparent py-1 font-mono-tech text-[12px] text-[var(--text-primary)] focus:border-[var(--accent-teal)] focus:outline-none"
+                            />
+                          ) : (
+                            `<= ${row.lowStockThreshold}`
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 font-bold tabular-nums text-[var(--accent-teal-text)]">
+                          {row.stockOnHand}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          {canEdit ? (
+                            isEditing ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  aria-label="Guardar cambios de variante"
+                                  disabled={saving}
+                                  onClick={() => void handleSaveRow(row.id)}
+                                  className="flex size-8 items-center justify-center rounded-lg bg-[var(--accent-teal)] text-white hover:opacity-90 cursor-pointer"
+                                >
+                                  <Check className="size-4" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label="Cancelar edición de variante"
+                                  onClick={() => setEditingRowId(null)}
+                                  className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-coral-text)] cursor-pointer"
+                                >
+                                  <X className="size-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                aria-label={`Editar variante ${row.sku}`}
+                                onClick={() => startEdit(row)}
+                                className="inline-flex size-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] transition-colors cursor-pointer"
+                              >
+                                <Pencil className="size-3.5" aria-hidden="true" />
+                              </button>
+                            )
+                          ) : (
+                            <span className="text-[12px] text-[var(--text-muted)]">
+                              Solo lectura
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    </SplitPageFrame>
   );
 }

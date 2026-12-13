@@ -50,7 +50,6 @@ const NAV_ITEMS: NavItem[] = [
  * Architectural Obsidian App Shell:
  * - Sharp flush active selection with leading turquoise dash (`—`), passing Impeccable craft-floor
  * - WCAG AA contrast across all sidebar labels and coordinates
- * - Sweeping sculptural background tonal arcs
  */
 export function MerchantShell({
   activeSurface,
@@ -73,17 +72,6 @@ export function MerchantShell({
 
   const renderSidebar = () => (
     <div className="relative flex h-full flex-col justify-between overflow-hidden bg-obsidian-deep border-r border-[var(--hairline-subtle)] px-4 py-6">
-      <svg
-        viewBox="0 0 240 260"
-        className="pointer-events-none absolute bottom-0 left-0 w-full opacity-90"
-        aria-hidden="true"
-      >
-        <path
-          d="M -20 260 C 10 150, 120 110, 240 135 L 240 260 Z"
-          fill="var(--arc-sidebar)"
-        />
-      </svg>
-
       <div className="relative z-10 flex flex-col gap-9">
         {/* Isometric Faceted Monolith Brand Mark */}
         <div className="flex items-center justify-between px-2">
@@ -186,23 +174,6 @@ export function MerchantShell({
 
   return (
     <div className="relative min-h-screen flex overflow-x-clip">
-      {/* Monumental Sculptural Background Arcs */}
-      <svg
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="none"
-        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
-        aria-hidden="true"
-      >
-        <path
-          d="M 860 -40 C 760 220, 960 430, 1480 470 L 1480 -40 Z"
-          fill="var(--arc-sculpt-primary)"
-        />
-        <path
-          d="M 980 -40 C 920 160, 1110 300, 1480 320 L 1480 -40 Z"
-          fill="var(--arc-sculpt-secondary)"
-        />
-      </svg>
-
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-[240px] shrink-0 sticky top-0 h-screen z-20">
         {renderSidebar()}
