@@ -90,6 +90,11 @@ export type ReturnRequestStatus =
   | "APPROVED_REFUNDED"
   | "REJECTED";
 export type SaasCouponDiscountType = "PERCENTAGE" | "FIXED_USD";
+export type SaasCmsEntryType = "BLOG_POST" | "CASE_STUDY";
+export type SaasCmsEntryStatus = "DRAFT" | "PUBLISHED";
+export type CatalogCsvDuplicateStrategy =
+  | "REJECT_DUPLICATES"
+  | "SKIP_EXISTING";
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -1417,3 +1422,82 @@ export const saasPlatformCoupons = pgTable("saas_platform_coupons", {
     .defaultNow()
     .notNull(),
 });
+
+/**
+ * Global Commercial CMS Entries governed by Superadmin (`#132`) feeding
+ * public Case Studies (`#007` `/customers`) and Blog Articles (`#009` `/blog`).
+ */
+export const saasCmsEntries = pgTable(
+  "saas_cms_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    entryType: varchar("entry_type", { length: 24 })
+      .$type<SaasCmsEntryType>()
+      .notNull()
+      .default("BLOG_POST"),
+    slug: varchar("slug", { length: 160 }).notNull().unique(),
+    title: varchar("title", { length: 200 }).notNull(),
+    excerpt: varchar("excerpt", { length: 360 }).notNull(),
+    bodyMarkdown: text("body_markdown").notNull(),
+    category: varchar("category", { length: 80 }).notNull(),
+    authorName: varchar("author_name", { length: 120 }).notNull(),
+    readingMinutes: integer("reading_minutes").notNull().default(5),
+    companyName: varchar("company_name", { length: 140 }),
+    countryCode: varchar("country_code", { length: 2 }),
+    headlineMetric: varchar("headline_metric", { length: 120 }),
+    quoteAuthorRole: varchar("quote_author_role", { length: 140 }),
+    coverImageUrl: text("cover_image_url"),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    status: varchar("status", { length: 20 })
+      .$type<SaasCmsEntryStatus>()
+      .notNull()
+      .default("DRAFT"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("saas_cms_entries_type_status_idx").on(
+      table.entryType,
+      table.status,
+      table.publishedAt,
+    ),
+  ],
+);
+
+/**
+ * Per-store bulk CSV catalog import execution log (`#038` · Epic 011 `RF-02`).
+ */
+export const catalogImportJobs = pgTable(
+  "catalog_import_jobs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    actorUserId: uuid("actor_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    filename: varchar("filename", { length: 180 }).notNull(),
+    duplicateStrategy: varchar("duplicate_strategy", { length: 24 })
+      .$type<CatalogCsvDuplicateStrategy>()
+      .notNull()
+      .default("REJECT_DUPLICATES"),
+    totalRows: integer("total_rows").notNull().default(0),
+    importedCount: integer("imported_count").notNull().default(0),
+    skippedCount: integer("skipped_count").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("catalog_import_jobs_store_created_idx").on(
+      table.storeId,
+      table.createdAt,
+    ),
+  ],
+);

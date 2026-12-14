@@ -12,6 +12,8 @@ export type CommercialNavKey =
   | "features"
   | "how-it-works"
   | "pricing"
+  | "customers"
+  | "blog"
   | "faq"
   | "contact"
   | "legal";
@@ -31,6 +33,8 @@ const NAV_LINKS: ReadonlyArray<{
   { key: "features", label: "Funcionalidades", href: "/features" },
   { key: "how-it-works", label: "Cómo funciona", href: "/how-it-works" },
   { key: "pricing", label: "Precios", href: "/pricing" },
+  { key: "customers", label: "Casos de éxito", href: "/customers" },
+  { key: "blog", label: "Blog", href: "/blog" },
   { key: "faq", label: "Preguntas frecuentes", href: "/faq" },
   { key: "contact", label: "Contacto", href: "/contact" },
 ];
@@ -210,6 +214,18 @@ export function CommercialSiteShell({
                 className="text-[var(--text-header-muted)] hover:text-white transition-colors"
               >
                 Planes y precios USD
+              </Link>
+              <Link
+                href="/customers"
+                className="text-[var(--text-header-muted)] hover:text-white transition-colors"
+              >
+                Casos de éxito
+              </Link>
+              <Link
+                href="/blog"
+                className="text-[var(--text-header-muted)] hover:text-white transition-colors"
+              >
+                Recursos y blog
               </Link>
               <Link
                 href="/design-system"

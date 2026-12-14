@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Activity,
   ArrowUpRight,
   CreditCard,
   DollarSign,
+  FileText,
   Headphones,
   Layers,
   LayoutDashboard,
@@ -17,6 +19,7 @@ import {
   ShieldCheck,
   Store,
   Tag,
+  TrendingUp,
   Users,
   X,
 } from "lucide-react";
@@ -91,10 +94,28 @@ const SUPERADMIN_CHAPTERS: ReadonlyArray<{
         icon: DollarSign,
       },
       {
+        id: "transactions",
+        label: "Transacciones y webhooks",
+        href: "/admin/transactions",
+        icon: Activity,
+      },
+      {
+        id: "finance-reports",
+        label: "Informes financieros",
+        href: "/admin/finance-reports",
+        icon: TrendingUp,
+      },
+      {
         id: "coupons",
         label: "Cupones SaaS",
         href: "/admin/coupons",
         icon: Tag,
+      },
+      {
+        id: "cms",
+        label: "CMS de la plataforma",
+        href: "/admin/cms",
+        icon: FileText,
       },
       {
         id: "settings",

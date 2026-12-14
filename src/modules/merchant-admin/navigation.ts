@@ -87,6 +87,13 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/inventory",
         availableInEpic004: true,
       },
+      {
+        id: "products-import-export",
+        label: "Importar y exportar CSV",
+        catalogRef: "#038",
+        relativePath: "/products/import-export",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -249,16 +256,42 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".07",
     label: "Analítica",
     defaultRelativePath: "/analytics/sales",
-    availableInEpic004: false,
-    roadmapTag: "Fase 2 · 011",
+    availableInEpic004: true,
     children: [
       {
-        id: "sales-reports",
-        label: "Reportes y conversión",
-        catalogRef: "#071–#075",
+        id: "analytics-sales",
+        label: "Resumen de ventas",
+        catalogRef: "#071",
         relativePath: "/analytics/sales",
-        availableInEpic004: false,
-        roadmapTag: "Fase 2 · 011",
+        availableInEpic004: true,
+      },
+      {
+        id: "analytics-products",
+        label: "Reportes de productos",
+        catalogRef: "#072",
+        relativePath: "/analytics/products",
+        availableInEpic004: true,
+      },
+      {
+        id: "analytics-orders",
+        label: "Reportes de pedidos",
+        catalogRef: "#073",
+        relativePath: "/analytics/orders",
+        availableInEpic004: true,
+      },
+      {
+        id: "analytics-customers",
+        label: "Reportes de clientes",
+        catalogRef: "#074",
+        relativePath: "/analytics/customers",
+        availableInEpic004: true,
+      },
+      {
+        id: "analytics-conversions",
+        label: "Análisis de conversiones",
+        catalogRef: "#075",
+        relativePath: "/analytics/conversions",
+        availableInEpic004: true,
       },
     ],
   },
@@ -313,6 +346,13 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         label: "Impuestos",
         catalogRef: "#067",
         relativePath: "/settings/taxes",
+        availableInEpic004: true,
+      },
+      {
+        id: "help-center",
+        label: "Centro de ayuda",
+        catalogRef: "#089",
+        relativePath: "/support",
         availableInEpic004: true,
       },
       {
@@ -411,6 +451,10 @@ export function resolveActiveSectionId(
 
   if (sub.startsWith("/storefront")) {
     return "storefront";
+  }
+
+  if (sub.startsWith("/analytics")) {
+    return "analytics";
   }
 
   if (sub.startsWith("/billing")) {
