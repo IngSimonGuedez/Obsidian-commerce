@@ -62,6 +62,12 @@ export type SaasBillingProvider =
   | "STRIPE_BILLING"
   | "MERCADO_PAGO_SUBSCRIPTIONS";
 export type SaasInvoiceStatus = "PAID" | "PAST_DUE" | "VOID";
+export type CommercialLeadTopic =
+  | "SALES_INQUIRY"
+  | "ENTERPRISE_MIGRATION"
+  | "PARTNERSHIPS"
+  | "COMPLIANCE_LEGAL";
+export type CommercialLeadStatus = "NEW" | "CONTACTED" | "ARCHIVED";
 
 export interface ShippingAddressSnapshot {
   addressLine1: string;
@@ -1030,5 +1036,48 @@ export const auditLogs = pgTable(
   (table) => [
     index("audit_logs_store_idx").on(table.storeId),
     index("audit_logs_created_at_idx").on(table.createdAt),
+  ],
+);
+
+/**
+ * Public commercial SaaS contact & enterprise inquiry leads (`#010` · Epic 002 `RF-02` / `CB-01`).
+ */
+export const commercialLeads = pgTable(
+  "commercial_leads",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    referenceCode: varchar("reference_code", { length: 32 }).notNull().unique(),
+    fullName: varchar("full_name", { length: 160 }).notNull(),
+    workEmail: varchar("work_email", { length: 255 }).notNull(),
+    companyName: varchar("company_name", { length: 160 }).notNull(),
+    countryCode: varchar("country_code", { length: 2 }).notNull().default("CO"),
+    monthlyVolumeBand: varchar("monthly_volume_band", { length: 48 })
+      .notNull()
+      .default("NEW_LAUNCH"),
+    topic: varchar("topic", { length: 36 })
+      .$type<CommercialLeadTopic>()
+      .notNull()
+      .default("SALES_INQUIRY"),
+    message: text("message").notNull(),
+    requesterFingerprint: varchar("requester_fingerprint", {
+      length: 128,
+    }).notNull(),
+    status: varchar("status", { length: 24 })
+      .$type<CommercialLeadStatus>()
+      .notNull()
+      .default("NEW"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("commercial_leads_fingerprint_created_idx").on(
+      table.requesterFingerprint,
+      table.createdAt,
+    ),
+    index("commercial_leads_email_created_idx").on(
+      table.workEmail,
+      table.createdAt,
+    ),
   ],
 );

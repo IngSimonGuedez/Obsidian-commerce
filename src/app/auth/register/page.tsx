@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles, User } from "lucide-react";
 import { toast } from "sonner";
 import { AuthMonolithStage } from "@/modules/identity/ui/auth-monolith-stage";
 import { Button } from "@/shared/ui/button";
@@ -12,6 +12,34 @@ import {
   HairlineInput,
   PasswordStrengthMeter,
 } from "@/shared/ui/form-controls";
+
+const PLAN_LABELS: Record<string, string> = {
+  free: "Free (US$ 0.00)",
+  starter: "Starter (14 días sin tarjeta)",
+  professional: "Professional (14 días sin tarjeta)",
+  enterprise: "Enterprise (14 días sin tarjeta)",
+};
+
+function SelectedPlanNotice() {
+  const sp = useSearchParams();
+  const rawPlan = sp.get("plan")?.toLowerCase() ?? "";
+  const rawInterval = sp.get("interval")?.toLowerCase() ?? "monthly";
+  const label = PLAN_LABELS[rawPlan];
+
+  if (!label) return null;
+
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-teal)]/35 bg-[var(--accent-teal-soft)] px-4 py-2.5 text-[12px] font-semibold text-[var(--accent-teal-text)]">
+      <span className="inline-flex items-center gap-1.5">
+        <Sparkles className="size-3.5 shrink-0" />
+        <span>Plan preseleccionado: {label}</span>
+      </span>
+      <span className="font-mono-tech text-[11px] uppercase">
+        {rawInterval === "yearly" ? "Anual -20%" : "Mensual"}
+      </span>
+    </div>
+  );
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -82,7 +110,11 @@ export default function RegisterPage() {
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-7" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
+        <Suspense fallback={null}>
+          <SelectedPlanNotice />
+        </Suspense>
+
         {errorMsg && (
           <div
             role="alert"
@@ -105,7 +137,11 @@ export default function RegisterPage() {
           />
         </HairlineField>
 
-        <HairlineField label="Correo corporativo o personal" htmlFor="reg-email" required>
+        <HairlineField
+          label="Correo corporativo o personal"
+          htmlFor="reg-email"
+          required
+        >
           <HairlineInput
             id="reg-email"
             type="email"
@@ -137,7 +173,9 @@ export default function RegisterPage() {
             />
             <button
               type="button"
-              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              aria-label={
+                showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+              }
               onClick={() => setShowPassword((s) => !s)}
               className="absolute right-1 flex size-9 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
@@ -160,7 +198,9 @@ export default function RegisterPage() {
           className="w-full mt-2"
         >
           <span>
-            {submitting ? "Creando cuenta..." : "Continuar al estudio de tienda"}
+            {submitting
+              ? "Creando cuenta..."
+              : "Continuar al estudio de tienda"}
           </span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Button>
