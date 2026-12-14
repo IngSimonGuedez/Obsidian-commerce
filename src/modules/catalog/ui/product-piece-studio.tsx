@@ -490,8 +490,8 @@ export function ProductPieceStudio({
   return (
     <SplitPageFrame
       headerContent={
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1">
             <Link
               href={`/stores/${storeSlug}/products`}
               className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#98A2A6] hover:text-white transition-colors w-fit"
@@ -499,7 +499,7 @@ export function ProductPieceStudio({
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>Volver al catálogo</span>
             </Link>
-            <h1 className="text-[28px] sm:text-[36px] font-bold leading-tight tracking-[-0.03em] text-white">
+            <h1 className="text-[24px] sm:text-[30px] font-bold leading-tight tracking-[-0.03em] text-white">
               {isEditing ? (
                 initialProduct.title
               ) : (

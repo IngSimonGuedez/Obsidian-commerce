@@ -175,27 +175,27 @@ export function SplitPageFrame({
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-76px)]">
-      {/* Dark Carbon Upper Hero Band with subtle architectural drafting lines */}
+      {/* Unified Header-Matched Upper Hero Band */}
       <section
         className={cn(
-          "split-hero-surface text-[var(--text-inverse)] px-5 sm:px-8 lg:px-10 pt-8 border-b border-[var(--border-dark)]",
-          hasOverlap ? "pb-20" : "pb-11",
+          "split-hero-surface text-[var(--text-inverse)] px-5 sm:px-8 lg:px-10 pt-5",
+          hasOverlap ? "pb-14" : "pb-6",
         )}
       >
         <div className="mx-auto w-full max-w-[1320px]">{headerContent}</div>
       </section>
 
       {/* Main Architectural Stone Workspace */}
-      <div className="flex-1 bg-[var(--bg-main)] px-5 sm:px-8 lg:px-10 pb-16">
+      <div className="flex-1 bg-[var(--bg-main)] px-5 sm:px-8 lg:px-10 pb-14">
         <div className="mx-auto w-full max-w-[1320px]">
           {kpiCards ? (
-            <div className="-mt-12 mb-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 relative z-10">
+            <div className="-mt-9 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 relative z-10">
               {kpiCards}
             </div>
           ) : overlapContent ? (
-            <div className="-mt-12 mb-8 relative z-10">{overlapContent}</div>
+            <div className="-mt-9 mb-6 relative z-10">{overlapContent}</div>
           ) : (
-            <div className="pt-8" />
+            <div className="pt-6" />
           )}
 
           {children}

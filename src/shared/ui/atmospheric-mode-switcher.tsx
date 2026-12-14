@@ -36,6 +36,46 @@ export function AtmosphericModeSwitcher({
 }: AtmosphericModeSwitcherProps) {
   const { mode, setMode } = useVisualAtmosphere();
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const isDarkHeader = tone === "dark-header";
+
+  if (variant === "compact") {
+    const currentIndex = VISUAL_MODE_ORDER.indexOf(mode);
+    const nextMode =
+      VISUAL_MODE_ORDER[(currentIndex + 1) % VISUAL_MODE_ORDER.length];
+    const currentSpec = VISUAL_ATMOSPHERE_CATALOG[mode];
+    const nextSpec = VISUAL_ATMOSPHERE_CATALOG[nextMode];
+    const CurrentIcon = MODE_ICONS[mode];
+
+    const iconTint =
+      mode === "eyecare"
+        ? "text-[#F6D4B5]"
+        : mode === "obsidian"
+          ? "text-[#7FE0F5]"
+          : isDarkHeader
+            ? "text-[#DCE2E5]"
+            : "text-[var(--accent-teal)]";
+
+    return (
+      <button
+        type="button"
+        onClick={() => setMode(nextMode)}
+        aria-label={`Atmósfera actual: ${currentSpec.fullLabel}. Pulsar para cambiar a ${nextSpec.fullLabel}.`}
+        title={`Tema: ${currentSpec.fullLabel} · Clic para cambiar a ${nextSpec.shortLabel}`}
+        className={cn(
+          "obsidian-pressable inline-flex size-9 shrink-0 items-center justify-center rounded-full border cursor-pointer transition-colors",
+          isDarkHeader
+            ? "border-[var(--border-dark)] bg-[var(--bg-header-secondary)] hover:border-[#495256] hover:text-white"
+            : "border-[var(--border-strong)] bg-[var(--bg-subtle)] hover:border-[var(--accent-teal)]",
+          className,
+        )}
+      >
+        <CurrentIcon
+          className={cn("size-4 stroke-[1.8]", iconTint)}
+          aria-hidden="true"
+        />
+      </button>
+    );
+  }
 
   const handleKeyDown = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -60,8 +100,6 @@ export function AtmosphericModeSwitcher({
       buttonRefs.current[nextIndex]?.focus();
     }
   };
-
-  const isDarkHeader = tone === "dark-header";
 
   return (
     <div
@@ -122,13 +160,7 @@ export function AtmosphericModeSwitcher({
               )}
               aria-hidden="true"
             />
-            <span
-              className={cn(
-                variant === "compact" ? "hidden xl:inline" : "hidden sm:inline",
-              )}
-            >
-              {spec.shortLabel}
-            </span>
+            <span className="inline">{spec.shortLabel}</span>
           </button>
         );
       })}

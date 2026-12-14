@@ -54,11 +54,31 @@
 
   --bg-page: #d8dadd;
   --bg-main: #f3f5f7;
-  --bg-sidebar: #111416;
+  --bg-sidebar: #e6eaee;
   --bg-header: #161a1c;
   --bg-header-secondary: #202528;
   --bg-card: #ffffff;
   --bg-subtle: #f7f9fa;
+
+  /* Light Pewter Sidebar Tokens (Soft Stone — distinct from white cards) */
+  --sidebar-border: #d0d7dd;
+  --sidebar-tile-bg: #dce2e7;
+  --sidebar-tile-border: #c5ced5;
+  --sidebar-ink: #171b1d;
+  --sidebar-muted: #4b565c;
+  --sidebar-section-label: #586369;
+  --sidebar-hover-bg: rgba(22, 26, 28, 0.065);
+  --sidebar-active-bg: #161a1c;
+  --sidebar-active-ink: #ffffff;
+  --sidebar-active-icon-bg: rgba(103, 213, 238, 0.18);
+  --sidebar-active-icon: #67d5ee;
+  --sidebar-sub-border: #c4ccd3;
+  --sidebar-sub-active-bg: #ffffff;
+  --sidebar-sub-active-ink: #06738c;
+  --sidebar-cta-bg: #161a1c;
+  --sidebar-cta-ink: #ffffff;
+  --sidebar-scroll-thumb: rgba(23, 27, 29, 0.22);
+  --sidebar-scroll-thumb-hover: rgba(23, 27, 29, 0.38);
 
   /* Form Surface & Focus System (Recessed Stone Well -> Illuminated White on Focus) */
   --bg-input: #eff3f6;
@@ -140,10 +160,29 @@
   --bg-page: #0e1113;
   --bg-main: #14181a;
   --bg-sidebar: #0d1012;
-  --bg-header: #101315;
+  --bg-header: #121619;
   --bg-header-secondary: #1b2124;
   --bg-card: #1b2023;
   --bg-subtle: #22282c;
+
+  --sidebar-border: #20262b;
+  --sidebar-tile-bg: #161b1f;
+  --sidebar-tile-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ink: #f1f4f5;
+  --sidebar-muted: #98a3a8;
+  --sidebar-section-label: #6b777d;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-active-bg: #1d2429;
+  --sidebar-active-ink: #ffffff;
+  --sidebar-active-icon-bg: rgba(29, 169, 201, 0.2);
+  --sidebar-active-icon: #67d5ee;
+  --sidebar-sub-border: rgba(255, 255, 255, 0.1);
+  --sidebar-sub-active-bg: rgba(255, 255, 255, 0.07);
+  --sidebar-sub-active-ink: #ffffff;
+  --sidebar-cta-bg: #ffffff;
+  --sidebar-cta-ink: #161a1c;
+  --sidebar-scroll-thumb: rgba(255, 255, 255, 0.16);
+  --sidebar-scroll-thumb-hover: rgba(255, 255, 255, 0.3);
 
   --bg-input: #13171a;
   --bg-input-focus: #181e22;
@@ -217,11 +256,30 @@
 
   --bg-page: #ddd5c5;
   --bg-main: #efe9dc;
-  --bg-sidebar: #1c1915;
+  --bg-sidebar: #e4dcc8;
   --bg-header: #23201c;
   --bg-header-secondary: #312d27;
   --bg-card: #fbf8f2;
   --bg-subtle: #e9e1d2;
+
+  --sidebar-border: #ccc2ad;
+  --sidebar-tile-bg: #dcd3bc;
+  --sidebar-tile-border: #c1b59d;
+  --sidebar-ink: #24201a;
+  --sidebar-muted: #52493d;
+  --sidebar-section-label: #625749;
+  --sidebar-hover-bg: rgba(36, 32, 26, 0.06);
+  --sidebar-active-bg: #23201c;
+  --sidebar-active-ink: #faf6ee;
+  --sidebar-active-icon-bg: rgba(136, 216, 230, 0.18);
+  --sidebar-active-icon: #88d8e6;
+  --sidebar-sub-border: #c5baa3;
+  --sidebar-sub-active-bg: #faf7f0;
+  --sidebar-sub-active-ink: #086375;
+  --sidebar-cta-bg: #23201c;
+  --sidebar-cta-ink: #faf6ee;
+  --sidebar-scroll-thumb: rgba(36, 32, 26, 0.22);
+  --sidebar-scroll-thumb-hover: rgba(36, 32, 26, 0.38);
 
   --bg-input: #ece4d4;
   --bg-input-focus: #faf7f0;
@@ -349,11 +407,11 @@
   background: var(--text-muted);
 }
 
-/* Left-hand dark architectural scrollbar for the lateral sidebar (zero white gutter between sidebar & main) */
+/* Left-hand architectural scrollbar for the lateral sidebar (zero gutter between sidebar & main) */
 .sidebar-scroll-left {
   direction: rtl;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: var(--sidebar-scroll-thumb) transparent;
 }
 
 .sidebar-scroll-left > * {
@@ -369,22 +427,17 @@
 }
 
 .sidebar-scroll-left::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--sidebar-scroll-thumb);
   border-radius: 9999px;
 }
 
 .sidebar-scroll-left:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--sidebar-scroll-thumb-hover);
 }
 
-/* Subtle architectural drafting grid for dark hero bands (3% luminance, zero blur/slop) */
+/* Unified Header + Hero Surface (identical charcoal/espresso ground across header & hero) */
 .split-hero-surface {
   background-color: var(--bg-header);
-  background-image:
-    radial-gradient(circle at 88% 12%, rgba(7, 135, 164, 0.12), transparent 42%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-  background-size: 100% 100%, 44px 44px, 44px 44px;
 }
 
 .split-card {

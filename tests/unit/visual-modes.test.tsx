@@ -75,4 +75,25 @@ describe("Global 3-Mode Visual Atmosphere Engine (Split Estándar, Oscuro & Prot
     expect(screen.getByText("#F4EFE4")).toBeInTheDocument();
     expect(screen.getByText("Pergamino Lino")).toBeInTheDocument();
   });
+
+  it("renders variant='compact' as a single icon button that cycles light -> obsidian -> eyecare -> light", () => {
+    render(
+      <ThemeProvider>
+        <AtmosphericModeSwitcher variant="compact" tone="dark-header" />
+      </ThemeProvider>,
+    );
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(1);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+
+    fireEvent.click(buttons[0]);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("obsidian");
+
+    fireEvent.click(buttons[0]);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("eyecare");
+
+    fireEvent.click(buttons[0]);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
 });
