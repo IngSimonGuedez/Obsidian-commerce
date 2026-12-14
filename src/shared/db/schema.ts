@@ -68,6 +68,36 @@ export type CommercialLeadTopic =
   | "PARTNERSHIPS"
   | "COMPLIANCE_LEGAL";
 export type CommercialLeadStatus = "NEW" | "CONTACTED" | "ARCHIVED";
+export type CouponDiscountType = "PERCENTAGE" | "FIXED_AMOUNT";
+export type PromotionRuleType =
+  | "MIN_SUBTOTAL_PERCENT"
+  | "FREE_SHIPPING_THRESHOLD"
+  | "VOLUME_QUANTITY_PERCENT";
+export type AbandonedCartRecoveryStatus =
+  | "OPEN"
+  | "REMINDER_SENT"
+  | "RECOVERED";
+export type CustomerSegmentCode =
+  | "ALL_CUSTOMERS"
+  | "VIP"
+  | "REPEAT"
+  | "FIRST_TIME"
+  | "AT_RISK";
+export type CampaignStatus = "DRAFT" | "SENT";
+export type ProductReviewStatus = "PENDING" | "APPROVED" | "HIDDEN";
+export type ReturnRequestStatus =
+  | "REQUESTED"
+  | "APPROVED_REFUNDED"
+  | "REJECTED";
+export type SaasCouponDiscountType = "PERCENTAGE" | "FIXED_USD";
+
+export interface BuyerSavedAddress extends ShippingAddressSnapshot {
+  id: string;
+  label: string;
+  recipientName: string;
+  phone?: string;
+  isDefault: boolean;
+}
 
 export interface ShippingAddressSnapshot {
   addressLine1: string;
@@ -661,6 +691,11 @@ export const storeCustomers = pgTable(
     phone: varchar("phone", { length: 48 }),
     passwordHash: text("password_hash"),
     defaultShippingAddress: jsonb("default_shipping_address").$type<ShippingAddressSnapshot | null>(),
+    savedAddresses: jsonb("saved_addresses")
+      .$type<BuyerSavedAddress[]>()
+      .notNull()
+      .default([]),
+    loyaltyPointsBalance: integer("loyalty_points_balance").notNull().default(0),
     ordersCount: integer("orders_count").notNull().default(0),
     totalSpentMinor: integer("total_spent_minor").notNull().default(0),
     lastOrderAt: timestamp("last_order_at", { withTimezone: true }),
@@ -1137,6 +1172,248 @@ export const platformGlobalSettings = pgTable("platform_global_settings", {
     .default(2),
   platformAnnouncement: varchar("platform_announcement", { length: 280 }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Per-store promotional discount coupons (`#051` · Epic 010 `RF-01` / `CB-01` / `CB-03`).
+ * `discountValue` holds basis points when `PERCENTAGE` (`1500` = `15%`) or minor units when `FIXED_AMOUNT`.
+ */
+export const storeCoupons = pgTable(
+  "store_coupons",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    code: varchar("code", { length: 40 }).notNull(),
+    description: varchar("description", { length: 220 }).notNull().default(""),
+    discountType: varchar("discount_type", { length: 20 })
+      .$type<CouponDiscountType>()
+      .notNull()
+      .default("PERCENTAGE"),
+    discountValue: integer("discount_value").notNull(),
+    minOrderMinor: integer("min_order_minor").notNull().default(0),
+    maxUses: integer("max_uses"),
+    usedCount: integer("used_count").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_coupons_store_code_uq").on(table.storeId, table.code),
+  ],
+);
+
+/**
+ * Automatic store-wide promotional rules (`#052` · Epic 010).
+ */
+export const storePromotions = pgTable(
+  "store_promotions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 140 }).notNull(),
+    ruleType: varchar("rule_type", { length: 36 })
+      .$type<PromotionRuleType>()
+      .notNull()
+      .default("MIN_SUBTOTAL_PERCENT"),
+    thresholdValue: integer("threshold_value").notNull().default(0),
+    rewardValue: integer("reward_value").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_promotions_store_idx").on(table.storeId)],
+);
+
+/**
+ * Abandoned checkout leads & recovery reminders per store (`#053` · Epic 010).
+ */
+export const storeAbandonedCarts = pgTable(
+  "store_abandoned_carts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    buyerEmail: varchar("buyer_email", { length: 255 }).notNull(),
+    buyerName: varchar("buyer_name", { length: 160 }).notNull(),
+    itemsCount: integer("items_count").notNull().default(1),
+    cartValueMinor: integer("cart_value_minor").notNull().default(0),
+    recoveryStatus: varchar("recovery_status", { length: 24 })
+      .$type<AbandonedCartRecoveryStatus>()
+      .notNull()
+      .default("OPEN"),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("store_abandoned_carts_store_idx").on(
+      table.storeId,
+      table.lastActivityAt,
+    ),
+  ],
+);
+
+/**
+ * Segment-targeted merchant communication campaigns (`#054` · Epic 010).
+ */
+export const storeCampaigns = pgTable(
+  "store_campaigns",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 160 }).notNull(),
+    targetSegment: varchar("target_segment", { length: 32 })
+      .$type<CustomerSegmentCode>()
+      .notNull()
+      .default("ALL_CUSTOMERS"),
+    subject: varchar("subject", { length: 200 }).notNull(),
+    bodyPreview: text("body_preview").notNull().default(""),
+    status: varchar("status", { length: 20 })
+      .$type<CampaignStatus>()
+      .notNull()
+      .default("DRAFT"),
+    recipientsCount: integer("recipients_count").notNull().default(0),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("store_campaigns_store_idx").on(table.storeId, table.createdAt),
+  ],
+);
+
+/**
+ * Per-store loyalty points earning & redemption configuration (`#055` · Epic 010).
+ */
+export const storeLoyaltyConfigs = pgTable("store_loyalty_configs", {
+  storeId: uuid("store_id")
+    .primaryKey()
+    .references(() => stores.id, { onDelete: "cascade" }),
+  isEnabled: boolean("is_enabled").notNull().default(true),
+  pointsPerUnit: integer("points_per_unit").notNull().default(1),
+  unitAmountMinor: integer("unit_amount_minor").notNull().default(100),
+  redemptionPointsStep: integer("redemption_points_step")
+    .notNull()
+    .default(100),
+  redemptionDiscountMinor: integer("redemption_discount_minor")
+    .notNull()
+    .default(500),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Moderated buyer product reviews isolated per `store_id` (`#049` · Epic 010).
+ */
+export const storeProductReviews = pgTable(
+  "store_product_reviews",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    customerName: varchar("customer_name", { length: 160 }).notNull(),
+    customerEmail: varchar("customer_email", { length: 255 }).notNull(),
+    rating: smallint("rating").notNull(),
+    title: varchar("title", { length: 160 }).notNull(),
+    body: text("body").notNull(),
+    verifiedPurchase: boolean("verified_purchase").notNull().default(false),
+    status: varchar("status", { length: 20 })
+      .$type<ProductReviewStatus>()
+      .notNull()
+      .default("PENDING"),
+    merchantReply: text("merchant_reply"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("store_product_reviews_store_status_idx").on(
+      table.storeId,
+      table.status,
+      table.createdAt,
+    ),
+  ],
+);
+
+/**
+ * Post-sale return & refund requests with optional Kardex restock (`#044` · Epic 010 `RF-02` / `CB-02`).
+ */
+export const storeReturnRequests = pgTable(
+  "store_return_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => storeOrders.id, { onDelete: "cascade" }),
+    returnNumber: varchar("return_number", { length: 32 }).notNull(),
+    buyerEmail: varchar("buyer_email", { length: 255 }).notNull(),
+    reason: varchar("reason", { length: 280 }).notNull(),
+    refundAmountMinor: integer("refund_amount_minor").notNull(),
+    restockItems: boolean("restock_items").notNull().default(true),
+    status: varchar("status", { length: 28 })
+      .$type<ReturnRequestStatus>()
+      .notNull()
+      .default("REQUESTED"),
+    resolutionNote: text("resolution_note"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_return_requests_store_number_uq").on(
+      table.storeId,
+      table.returnNumber,
+    ),
+  ],
+);
+
+/**
+ * Global SaaS Subscription Acquisition Coupons governed by Superadmin (`#124` · Epic 010 `RF-05`).
+ */
+export const saasPlatformCoupons = pgTable("saas_platform_coupons", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  code: varchar("code", { length: 40 }).notNull().unique(),
+  description: varchar("description", { length: 220 }).notNull().default(""),
+  discountType: varchar("discount_type", { length: 20 })
+    .$type<SaasCouponDiscountType>()
+    .notNull()
+    .default("PERCENTAGE"),
+  discountValue: integer("discount_value").notNull(),
+  applicableTiers: jsonb("applicable_tiers")
+    .$type<SaasPlanTier[]>()
+    .notNull()
+    .default(["STARTER", "PROFESSIONAL", "ENTERPRISE"]),
+  maxRedemptions: integer("max_redemptions"),
+  redeemedCount: integer("redeemed_count").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });

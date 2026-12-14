@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ShoppingBag, User } from "lucide-react";
+import { Heart, ShoppingBag, User } from "lucide-react";
+import { useStoreWishlist } from "@/modules/marketing/wishlist-store";
 import { useStoreCart } from "@/modules/orders-checkout/cart-store";
 
 export function StorefrontHeaderActions({
@@ -16,6 +17,7 @@ export function StorefrontHeaderActions({
   accentTextColor: string;
 }) {
   const { totalCount } = useStoreCart(storeSlug);
+  const { count: wishlistCount } = useStoreWishlist(storeSlug);
   const [buyerFirstName, setBuyerFirstName] = useState<string | null>(null);
   const [pulseKey, setPulseKey] = useState(0);
   const prevCountRef = useRef(totalCount);
@@ -47,9 +49,18 @@ export function StorefrontHeaderActions({
   return (
     <div className="flex items-center gap-2">
       <Link
+        href={`/s/${storeSlug}/wishlist`}
+        aria-label={`Favoritos (${wishlistCount})`}
+        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[12px] font-medium transition-opacity hover:opacity-90"
+      >
+        <Heart className="size-3.5" aria-hidden="true" />
+        <span className="tabular-nums">{wishlistCount}</span>
+      </Link>
+
+      <Link
         href={
           buyerFirstName
-            ? `/s/${storeSlug}/account/orders`
+            ? `/s/${storeSlug}/account`
             : `/s/${storeSlug}/account/login`
         }
         className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[12px] font-medium transition-opacity hover:opacity-90"

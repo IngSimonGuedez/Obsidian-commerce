@@ -16,6 +16,7 @@ import {
   Settings,
   ShieldCheck,
   Store,
+  Tag,
   Users,
   X,
 } from "lucide-react";
@@ -88,6 +89,12 @@ const SUPERADMIN_CHAPTERS: ReadonlyArray<{
         label: "Facturación global",
         href: "/admin/billing",
         icon: DollarSign,
+      },
+      {
+        id: "coupons",
+        label: "Cupones SaaS",
+        href: "/admin/coupons",
+        icon: Tag,
       },
       {
         id: "settings",

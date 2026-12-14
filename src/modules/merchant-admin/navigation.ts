@@ -131,6 +131,13 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/orders?filter=receipts",
         availableInEpic004: true,
       },
+      {
+        id: "orders-returns",
+        label: "Devoluciones y reembolsos",
+        catalogRef: "#044",
+        relativePath: "/returns",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -147,6 +154,20 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/customers",
         availableInEpic004: true,
       },
+      {
+        id: "customers-segments",
+        label: "Segmentos de clientes",
+        catalogRef: "#048",
+        relativePath: "/customers/segments",
+        availableInEpic004: true,
+      },
+      {
+        id: "customers-reviews",
+        label: "Reseñas y valoraciones",
+        catalogRef: "#049",
+        relativePath: "/reviews",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -154,16 +175,49 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".05",
     label: "Marketing",
     defaultRelativePath: "/marketing",
-    availableInEpic004: false,
-    roadmapTag: "Fase 2 · 010",
+    availableInEpic004: true,
     children: [
       {
-        id: "coupons",
-        label: "Cupones y campañas",
-        catalogRef: "#050–#055",
+        id: "marketing-hub",
+        label: "Centro de marketing",
+        catalogRef: "#050",
         relativePath: "/marketing",
-        availableInEpic004: false,
-        roadmapTag: "Fase 2 · 010",
+        availableInEpic004: true,
+      },
+      {
+        id: "marketing-coupons",
+        label: "Cupones de descuento",
+        catalogRef: "#051",
+        relativePath: "/marketing/coupons",
+        availableInEpic004: true,
+      },
+      {
+        id: "marketing-promotions",
+        label: "Promociones",
+        catalogRef: "#052",
+        relativePath: "/marketing/promotions",
+        availableInEpic004: true,
+      },
+      {
+        id: "marketing-abandoned",
+        label: "Carritos abandonados",
+        catalogRef: "#053",
+        relativePath: "/marketing/abandoned-carts",
+        availableInEpic004: true,
+      },
+      {
+        id: "marketing-campaigns",
+        label: "Campañas",
+        catalogRef: "#054",
+        relativePath: "/marketing/campaigns",
+        availableInEpic004: true,
+      },
+      {
+        id: "marketing-loyalty",
+        label: "Programa de fidelización",
+        catalogRef: "#055",
+        relativePath: "/marketing/loyalty",
+        availableInEpic004: true,
       },
     ],
   },
@@ -343,12 +397,16 @@ export function resolveActiveSectionId(
     return "catalog";
   }
 
-  if (sub.startsWith("/orders")) {
+  if (sub.startsWith("/orders") || sub.startsWith("/returns")) {
     return "sales";
   }
 
-  if (sub.startsWith("/customers")) {
+  if (sub.startsWith("/customers") || sub.startsWith("/reviews")) {
     return "customers";
+  }
+
+  if (sub.startsWith("/marketing")) {
+    return "marketing";
   }
 
   if (sub.startsWith("/storefront")) {

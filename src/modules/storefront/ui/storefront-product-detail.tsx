@@ -7,12 +7,14 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Heart,
   Minus,
   PackageCheck,
   Plus,
   ShoppingBag,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useStoreWishlist } from "@/modules/marketing/wishlist-store";
 import { addVariantToStoredCart } from "@/modules/orders-checkout/cart-store";
 import type { PublicStorefrontProductDetail } from "@/modules/storefront/storefront.service";
 import type { StorefrontThemeConfig } from "@/modules/storefront/theme-config";
@@ -36,6 +38,7 @@ export function StorefrontProductDetailView({
   theme,
 }: StorefrontProductDetailViewProps) {
   const router = useRouter();
+  const { isSaved, toggle: toggleWishlist } = useStoreWishlist(storeSlug);
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants[0]?.id ?? "",
   );
@@ -349,6 +352,46 @@ export function StorefrontProductDetailView({
                 </button>
               ) : null}
             </div>
+
+            {selectedVariant ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const res = toggleWishlist({
+                    productId: product.id,
+                    productSlug: product.slug,
+                    variantId: selectedVariant.id,
+                    title: product.title,
+                    variantTitle: selectedVariant.title,
+                    priceFormatted: selectedVariant.formattedPrice,
+                    priceMinor: selectedVariant.priceMinor,
+                    imageUrl: product.images[0]?.url ?? null,
+                  });
+                  toast.success(
+                    res.added
+                      ? `"${product.title}" guardado en tus favoritos.`
+                      : `"${product.title}" removido de favoritos.`,
+                  );
+                }}
+                style={{
+                  backgroundColor: theme.palette.cardBg,
+                  color: theme.palette.textPrimary,
+                }}
+                className="obsidian-pressable inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-black/15 px-4 text-[12.5px] font-semibold cursor-pointer"
+              >
+                <Heart
+                  className={cn(
+                    "size-4",
+                    isSaved(product.id) ? "fill-current text-[#E97870]" : "",
+                  )}
+                />
+                <span>
+                  {isSaved(product.id)
+                    ? "En tus favoritos"
+                    : "Guardar en favoritos"}
+                </span>
+              </button>
+            ) : null}
           </div>
 
           {product.description ? (
