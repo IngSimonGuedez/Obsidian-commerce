@@ -53,7 +53,32 @@ export default async function PublicStorefrontLayout({
     notFound();
   }
 
-  // `CB-03`: Unauthenticated visitors see a clean preparation screen for DRAFT/SUSPENDED stores
+  // `RF-01` (Epic 009): A SUSPENDED store disables its public storefront immediately for everyone
+  if (bootstrap.store.status === "SUSPENDED") {
+    return (
+      <div
+        style={{
+          backgroundColor: bootstrap.theme.palette.headerBg,
+          color: bootstrap.theme.palette.headerText,
+        }}
+        className="min-h-screen flex items-center justify-center px-6 text-center"
+      >
+        <div className="max-w-md flex flex-col items-center gap-4">
+          <span className="rounded-full border border-white/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] opacity-80">
+            Operación pausada
+          </span>
+          <h1 className="text-[32px] font-bold tracking-[-0.03em]">
+            {bootstrap.store.name}
+          </h1>
+          <p className="text-[14px] opacity-75 leading-relaxed">
+            Este comercio no se encuentra disponible públicamente en este momento.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // `CB-03`: Unauthenticated visitors see a clean preparation screen for DRAFT stores
   if (bootstrap.store.status !== "ACTIVE" && !viewerIsStoreMember) {
     return (
       <div

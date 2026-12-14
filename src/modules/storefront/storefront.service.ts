@@ -588,11 +588,12 @@ export class StorefrontService {
     const [store] = await this.db
       .select({
         id: stores.id,
+        status: stores.status,
         defaultCurrencyCode: stores.defaultCurrencyCode,
       })
       .from(stores)
       .where(eq(stores.slug, params.storeSlug.toLowerCase()));
-    if (!store) return [];
+    if (!store || store.status === "SUSPENDED") return [];
 
     return this.loadActiveProductsForStore({
       storeId: store.id,
@@ -611,11 +612,12 @@ export class StorefrontService {
     const [store] = await this.db
       .select({
         id: stores.id,
+        status: stores.status,
         defaultCurrencyCode: stores.defaultCurrencyCode,
       })
       .from(stores)
       .where(eq(stores.slug, params.storeSlug.toLowerCase()));
-    if (!store) return null;
+    if (!store || store.status === "SUSPENDED") return null;
 
     const currencyCode = store.defaultCurrencyCode as CurrencyCode;
 

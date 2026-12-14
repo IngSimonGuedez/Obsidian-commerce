@@ -141,6 +141,8 @@ export const stores = pgTable("stores", {
   ownerUserId: uuid("owner_user_id")
     .notNull()
     .references(() => users.id, { onDelete: "restrict" }),
+  suspensionReason: text("suspension_reason"),
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -1081,3 +1083,60 @@ export const commercialLeads = pgTable(
     ),
   ],
 );
+
+/**
+ * Global SaaS Commercial Plan Catalog governed by Superadmin (`#121` · Epic 009 `RF-02` / `CB-01`).
+ */
+export const saasPlatformPlans = pgTable("saas_platform_plans", {
+  tier: varchar("tier", { length: 24 }).$type<SaasPlanTier>().primaryKey(),
+  code: varchar("code", { length: 8 }).notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  tagline: varchar("tagline", { length: 220 }).notNull(),
+  monthlyUsdMinor: integer("monthly_usd_minor").notNull().default(0),
+  yearlyMonthlyEquivalentUsdMinor: integer(
+    "yearly_monthly_equivalent_usd_minor",
+  )
+    .notNull()
+    .default(0),
+  yearlyTotalUsdMinor: integer("yearly_total_usd_minor").notNull().default(0),
+  trialDays: integer("trial_days").notNull().default(14),
+  maxProducts: integer("max_products"),
+  maxTeamMembers: integer("max_team_members").notNull().default(1),
+  maxStoresOwned: integer("max_stores_owned").notNull().default(2),
+  customDomainAllowed: boolean("custom_domain_allowed")
+    .notNull()
+    .default(false),
+  isPubliclyListed: boolean("is_publicly_listed").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Singleton Master Platform Settings governed by Superadmin (`#133` · Epic 009).
+ */
+export const platformGlobalSettings = pgTable("platform_global_settings", {
+  id: varchar("id", { length: 24 }).primaryKey().default("global"),
+  platformName: varchar("platform_name", { length: 120 })
+    .notNull()
+    .default("OBSIDIAN Commerce"),
+  supportEmail: varchar("support_email", { length: 255 })
+    .notNull()
+    .default("soporte@obsidian.commerce"),
+  salesEmail: varchar("sales_email", { length: 255 })
+    .notNull()
+    .default("ventas@obsidian.commerce"),
+  maintenanceMode: boolean("maintenance_mode").notNull().default(false),
+  allowNewRegistrations: boolean("allow_new_registrations")
+    .notNull()
+    .default(true),
+  defaultTrialDays: integer("default_trial_days").notNull().default(14),
+  pastDueGraceDays: integer("past_due_grace_days").notNull().default(7),
+  maxFreeStoresPerOwner: integer("max_free_stores_per_owner")
+    .notNull()
+    .default(2),
+  platformAnnouncement: varchar("platform_announcement", { length: 280 }),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});

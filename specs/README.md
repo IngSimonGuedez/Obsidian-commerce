@@ -22,7 +22,7 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 | [`006-storefront-and-theme-editor`](006-storefront-and-theme-editor/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Motor de tienda pública multi-tenant (`/s/[storeSlug]` + subdominios), editor visual dividido (3 plantillas, WCAG, borrador→publicar) y SEO |
 | [`007-checkout-orders-and-customers`](007-checkout-orders-and-customers/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Carrito, checkout guest/cuenta, Stripe/Mercado Pago/Manual (`0%` fee SaaS), envíos, pedidos, facturas y clientes |
 | [`008-saas-subscriptions-and-billing`](008-saas-subscriptions-and-billing/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Planes USD (`Free`, `Starter`, `Professional`, `Enterprise`), ahorro anual `20%`, trial 14d sin tarjeta, `PAST_DUE` 7d de gracia, bóveda PCI tokenizada y recibos imprimibles |
-| [`009-superadmin-control-center`](009-superadmin-control-center/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Dashboard global SaaS, gestión de usuarios/comercios/suscripciones/planes, soporte global y configuración maestra |
+| [`009-superadmin-control-center`](009-superadmin-control-center/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Dashboard global MRR/ARR (`#116`), usuarios anti-lockout (`#117`), comercios y suspensión auditada (`#118`–`#119`), suscripciones/planes/facturación (`#120`–`#122`), soporte (`#130`) y ajustes (`#133`) |
 
 ---
 
