@@ -1,30 +1,39 @@
 # Especificación: 008 — Planes Comerciales, Suscripciones y Facturación SaaS
-> **Estado:** BORRADOR
-> **Versión:** 1.0.0 | **Fecha:** 2026-12-06
-> **Aprobado por:** — | **Spec Agent sesión:** Pendiente de refinamiento
+> **Estado:** APROBADO
+> **Versión:** 2.0.0 | **Fecha:** 2026-12-13
+> **Aprobado por:** Saimon (Tech Lead) | **Spec Agent sesión:** 2026-12-13 (Decisión `A5` + `A2`)
 
 ---
 
 ## 1. Contexto y Motivación
 
-Convierte la plataforma en un verdadero negocio SaaS de ingresos recurrentes (MRR/ARR). Gestiona los planes comerciales (`Free`, `Starter`, `Professional`, `Enterprise`), los ciclos mensuales y anuales, los períodos de prueba, la aplicación automática de límites por plan (`PlanEntitlements`) y el portal de facturación del comerciante.
+Convierte la plataforma en un negocio SaaS completo de ingresos recurrentes (MRR/ARR). Gestiona la matriz oficial de planes comerciales (`Free`, `Starter`, `Professional`, `Enterprise`) en USD con ciclo mensual o anual (`20%` de ahorro), período de prueba gratuita de **14 días sin tarjeta**, cumplimiento transversal de cupos (`PlanEntitlements` sin destrucción de datos en downgrades), manejo de cobros vencidos (`PAST_DUE` con 7 días de gracia) y el portal financiero completo del comerciante.
 
-**Páginas del Catálogo Maestro cubiertas en MVP:**
-- `#085` Mi plan · `#086` Cambiar de plan · `#087` Historial de facturación · `#088` Métodos de pago de la suscripción.
+**Páginas del Catálogo Maestro cubiertas en esta épica (4 páginas — activa `.10 Mi suscripción`):**
+- `#085` Mi plan (`/stores/[storeSlug]/billing`)
+- `#086` Cambiar de plan (`/stores/[storeSlug]/billing/plans`)
+- `#087` Historial de facturación (`/stores/[storeSlug]/billing/invoices`)
+- `#088` Métodos de pago de la suscripción (`/stores/[storeSlug]/billing/payment-methods`)
 
 ---
 
-## 2. Objetivos
+## 2. Decisiones Aprobadas por el Tech Lead
 
-- [ ] Definir el motor central `PlanEntitlements` que controla límites cuantitativos (máx. productos, miembros, plantillas) y módulos habilitados según el plan de cada tienda.
-- [ ] Permitir al comerciante contratar, mejorar (*upgrade*), reducir (*downgrade*) o cancelar su suscripción mensual o anual desde `#085`–`#086`.
-- [ ] Automatizar la renovación, manejo de fallos de cobro (*grace period* / *past due*), recibos descargables (`#087`) y actualización de tarjetas (`#088`).
+1. **Matriz Oficial de Planes en USD (`A5`):**
+   - `FREE`: `US$ 0/mes` · Hasta `25` productos, `2` tiendas, `1` miembro, `3` plantillas y `0%` comisión SaaS.
+   - `STARTER`: `US$ 19/mes` (`US$ 15/mes` facturado anual = `US$ 180/año`, `20%` dto.) · Hasta `250` productos, `3` miembros.
+   - `PROFESSIONAL`: `US$ 49/mes` (`US$ 39/mes` facturado anual = `US$ 468/año`, `20%` dto.) · Hasta `2,500` productos, `10` miembros.
+   - `ENTERPRISE`: `US$ 149/mes` (`US$ 119/mes` facturado anual = `US$ 1,428/año`, `20%` dto.) · Productos ilimitados, `50` miembros y SLA prioritario.
+2. **Prueba Gratuita sin Fricción (`A5`):**
+   - **14 días de prueba gratuita sin exigir tarjeta** al activar por primera vez un plan pago (`TRIALING`), permitiendo asociar medio de pago tokenizado antes o durante el período de prueba.
+3. **Proveedores Recurrentes Desacoplados (`A2`):**
+   - Soporte Sandbox local 100% funcional para **Stripe Billing** y **Mercado Pago Suscripciones**, con bóveda PCI-safe que almacena únicamente tokens opacos y últimos 4 dígitos (`last4`).
 
 ---
 
 ## 3. Fuera de Alcance (Diferido a Fase 2)
 
-- Cupones promocionales complejos para suscripciones SaaS (`#124` — Fase 2) y facturación empresarial a medida con orden de compra manual.
+- Cupones promocionales de adquisición SaaS (`#124` — Fase 2 `010`) y facturación corporativa mediante orden de compra manual offline.
 
 ---
 
@@ -32,23 +41,21 @@ Convierte la plataforma en un verdadero negocio SaaS de ingresos recurrentes (MR
 
 | Actor | Descripción | Permisos |
 |-------|-------------|----------|
-| Propietario de Tienda (`StoreOwner`) | Responsable financiero del comercio ante el SaaS | Ver consumo de plan, cambiar plan, gestionar medio de pago y descargar facturas SaaS |
+| Propietario (`OWNER`) | Titular financiero de la tienda | Cambiar de plan, iniciar trial, cancelar/reactivar suscripción, gestionar medios de pago y descargar facturas SaaS |
+| Administrador / Staff (`ADMIN` / `STAFF`) | Equipo operativo de la tienda | Consultar plan activo y consumo de cupos (`#085`); mutaciones de suscripción restringidas a `OWNER` |
 
 ---
 
 ## 5. Requisitos Funcionales (Notación EARS)
 
-### RF-01: Cumplimiento transversal de límites de plan (`PlanEntitlements`)
-> **El sistema debe** verificar en backend los derechos y límites del plan activo de la tienda antes de ejecutar acciones restringidas (ej. publicar más productos del límite permitido).
+### RF-01: Cumplimiento transversal no destructivo de `PlanEntitlements` (`#085`, `#086`)
+> **Cuando** una tienda cambia de plan comercial (`upgrade` o `downgrade`), **el sistema debe** sincronizar inmediatamente `stores.plan_tier`, registrar la factura o período `TRIALING` correspondiente y escribir en `audit_logs`, preservando intactos todos los productos existentes aunque superen el tope del nuevo plan inferior (bloqueando únicamente nuevas altas hasta liberar cupo o subir de plan).
 
-**Criterios de aceptación:**
-- [ ] Si un comercio hace *downgrade* a un plan inferior con menos cupo del que ya usa, sus datos existentes no se destruyen, pero no puede crear nuevos recursos por encima del nuevo tope hasta liberar cupo o subir de plan.
+### RF-02: Ciclo recurrente, período de gracia `PAST_DUE` y webhooks idempotentes (`#085`, `#087`)
+> **Cuando** falla un cobro de renovación recurrente, **el sistema debe** marcar la suscripción como `PAST_DUE` con una ventana de gracia de **7 días**, notificar al comerciante en `#029`/`#085` manteniendo su tienda operativa y permitir reintentar/regularizar la factura pendiente desde `#087`.
 
-### RF-02: Ciclo de cobro recurrente y período de gracia (`#085`–`#088`)
-> **Cuando** falla el cobro recurrente de una suscripción activa, **el sistema debe** marcar la suscripción como `PAST_DUE`, notificar al propietario manteniendo la tienda operativa durante un período de gracia configurable y restringirla solo si vence dicho plazo sin pago.
-
-**Criterios de aceptación:**
-- [ ] Los webhooks de renovación/cancelación del proveedor de facturación SaaS se procesan de forma idempotente y auditable.
+### RF-03: Cancelación a fin de período y bóveda tokenizada (`#085`, `#088`)
+> **Cuando** el propietario solicita cancelar su suscripción pagada a mitad de ciclo (`CB-02`), **el sistema debe** marcar `cancel_at_period_end = true` conservando los beneficios contratados hasta `current_period_end`, permitiendo reactivarla con un clic antes del vencimiento.
 
 ---
 
@@ -56,28 +63,24 @@ Convierte la plataforma en un verdadero negocio SaaS de ingresos recurrentes (MR
 
 | ID | Requisito | Métrica Concreta |
 |----|-----------|-----------------|
-| RNF-01 | Confiabilidad de webhooks | Procesamiento idempotente al 100% con registro de firma criptográfica verificada |
-| RNF-02 | Cobertura de tests | ≥ 90% en reglas de `PlanEntitlements`, transiciones de estado de suscripción y prorrateos |
+| RNF-01 | Idempotencia financiera | 100% de cambios de plan (`CB-01`) y webhooks recurrentes protegidos por clave única de idempotencia |
+| RNF-02 | Seguridad PCI-DSS | Cero almacenamiento de números completos de tarjeta o CVV; solo tokens opacos + `brand`/`last4`/`exp` |
+| RNF-03 | Cobertura de tests | ≥ 90% en reglas de `PlanEntitlements`, transiciones `TRIALING`/`ACTIVE`/`PAST_DUE`/`CANCEL_AT_PERIOD_END` y webhooks |
 
 ---
 
 ## 7. Casos Borde y Escenarios de Error
 
-| ID | Escenario | Comportamiento esperado del sistema |
-|----|-----------|-------------------------------------|
-| CB-01 | Doble clic o reintento al cambiar de plan en `#086` | Clave de idempotencia evita generar dos suscripciones activas para la misma tienda |
-| CB-02 | Cancelación de suscripción pagada a mitad de mes/año | La suscripción queda marcada `CANCEL_AT_PERIOD_END` respetando los días ya pagados |
+| ID | Escenario | Comportamiento esperado |
+|----|-----------|-------------------------|
+| CB-01 | Doble clic o reintento con misma `idempotencyKey` en `#086` | Devuelve la suscripción resultante sin duplicar facturas SaaS ni reiniciar el período dos veces |
+| CB-02 | Cancelación a mitad de mes o año pagado | Queda en `cancel_at_period_end = true` respetando los días ya pagados |
+| CB-03 | Downgrade a `FREE` teniendo 30 productos activos (límite Free = 25) | No elimina ni archiva ningún producto; muestra aviso de exceso de cupo (`30 / 25`) e impide crear el producto 31 |
+| CB-04 | Intento de eliminar el único método de pago teniendo suscripción `ACTIVE` sin prueba | Permite agregar uno nuevo como predeterminado primero o advierte antes de remover |
 
 ---
 
-## 8. Dependencias con otras Features
+## 8. Dependencias
 
-- **Depende de:** `003-auth-and-onboarding` y `004-merchant-core-and-settings`.
-- **Conecta directamente con:** `009-superadmin-control-center`.
-
----
-
-## 9. Preguntas Abiertas (Para sesión con Spec Agent)
-
-- [x] **Resuelto (`2026-12-13`, `A5`):** Matriz oficial en **USD** (`Free $0` · `Starter $19` · `Professional $49` · `Enterprise $149`/mes, **20% dto. anual** y **14 días de prueba gratis sin exigir tarjeta**).
-- [ ] ¿Qué pasarela procesará el **cobro recurrente de suscripciones SaaS** en Latinoamérica (ej. **Stripe Billing** + **Mercado Pago Suscripciones**)?
+- **Depende de:** `003-auth-and-onboarding`, `004-merchant-core-and-settings`, `005-catalog-and-inventory`.
+- **Habilita:** `002-commercial-website` (catálogo compartido de precios USD) y `009-superadmin-control-center` (métricas MRR/ARR globales).

@@ -13,7 +13,7 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 
 | Épica | Estado `spec.md` | Estado `plan.md` | Progreso `tasks.md` | Alcance Resumido |
 |-------|------------------|------------------|---------------------|------------------|
-| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `12 / 12` | **Frontend Universal Split Enterprise:** Sidebar claro/oscuro adaptativo con scroll izquierdo + header/hero unificados + formularios `.studio-control` + catálogo con 20 fotografías reales |
+| [`000-universal-design-system`](000-universal-design-system/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `13 / 13` | **Frontend Universal Split Enterprise:** Sidebar claro/oscuro adaptativo + header/hero unificados + notificaciones `top-center` + motor de animaciones GPU + catálogo con 20 fotografías reales |
 | [`001-platform-foundation`](001-platform-foundation/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `7 / 7` | Monolito modular Next.js, PostgreSQL 16 + Drizzle ORM, aislamiento multi-tenant, `Money` ISO 4217 LATAM/Global, `UTC` y `audit_logs` |
 | [`002-commercial-website`](002-commercial-website/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Sitio comercial del SaaS: inicio, funcionalidades, cómo funciona, precios, contacto, FAQ y páginas legales |
 | [`003-auth-and-onboarding`](003-auth-and-onboarding/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Registro, login `HttpOnly`, verificación sin fricción, recuperación de clave, selector `/stores` (máx. 2 Free) y estudio `/onboarding` |
@@ -21,7 +21,7 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 | [`005-catalog-and-inventory`](005-catalog-and-inventory/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Productos físicos/digitales, galería híbrida (8 imgs), variantes (3 ejes/60), categorías, SKU, cupos por plan y Kardex |
 | [`006-storefront-and-theme-editor`](006-storefront-and-theme-editor/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Motor de tienda pública multi-tenant (`/s/[storeSlug]` + subdominios), editor visual dividido (3 plantillas, WCAG, borrador→publicar) y SEO |
 | [`007-checkout-orders-and-customers`](007-checkout-orders-and-customers/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `5 / 5` | Carrito, checkout guest/cuenta, Stripe/Mercado Pago/Manual (`0%` fee SaaS), envíos, pedidos, facturas y clientes |
-| [`008-saas-subscriptions-and-billing`](008-saas-subscriptions-and-billing/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Planes (`Free`, `Starter`, `Professional`, `Enterprise`), cobro mensual/anual, límites y facturación al comerciante |
+| [`008-saas-subscriptions-and-billing`](008-saas-subscriptions-and-billing/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Planes USD (`Free`, `Starter`, `Professional`, `Enterprise`), ahorro anual `20%`, trial 14d sin tarjeta, `PAST_DUE` 7d de gracia, bóveda PCI tokenizada y recibos imprimibles |
 | [`009-superadmin-control-center`](009-superadmin-control-center/spec.md) | 🟡 `BORRADOR` | ⚪ Pendiente Spec | `0 / —` | Dashboard global SaaS, gestión de usuarios/comercios/suscripciones/planes, soporte global y configuración maestra |
 
 ---

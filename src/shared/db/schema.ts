@@ -52,6 +52,16 @@ export type OrderFulfillmentStatus =
   | "DELIVERED"
   | "NOT_REQUIRED";
 export type OrderEventActorType = "BUYER" | "MERCHANT" | "WEBHOOK" | "SYSTEM";
+export type SaasBillingInterval = "MONTHLY" | "YEARLY";
+export type SaasSubscriptionStatus =
+  | "TRIALING"
+  | "ACTIVE"
+  | "PAST_DUE"
+  | "CANCELED";
+export type SaasBillingProvider =
+  | "STRIPE_BILLING"
+  | "MERCADO_PAGO_SUBSCRIPTIONS";
+export type SaasInvoiceStatus = "PAID" | "PAST_DUE" | "VOID";
 
 export interface ShippingAddressSnapshot {
   addressLine1: string;
@@ -843,6 +853,154 @@ export const storePaymentWebhookEvents = pgTable(
   (table) => [
     uniqueIndex("store_payment_webhooks_provider_event_uq").on(
       table.storeId,
+      table.provider,
+      table.providerEventId,
+    ),
+  ],
+);
+
+/**
+ * Per-store recurring SaaS subscription state (`#085`, `#086`).
+ */
+export const saasSubscriptions = pgTable(
+  "saas_subscriptions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    planTier: varchar("plan_tier", { length: 24 })
+      .$type<SaasPlanTier>()
+      .notNull()
+      .default("FREE"),
+    billingInterval: varchar("billing_interval", { length: 16 })
+      .$type<SaasBillingInterval>()
+      .notNull()
+      .default("MONTHLY"),
+    status: varchar("status", { length: 24 })
+      .$type<SaasSubscriptionStatus>()
+      .notNull()
+      .default("ACTIVE"),
+    billingProvider: varchar("billing_provider", { length: 36 })
+      .$type<SaasBillingProvider>()
+      .notNull()
+      .default("STRIPE_BILLING"),
+    priceUsdMinor: integer("price_usd_minor").notNull().default(0),
+    trialUsed: boolean("trial_used").notNull().default(false),
+    trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+    currentPeriodStart: timestamp("current_period_start", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    currentPeriodEnd: timestamp("current_period_end", {
+      withTimezone: true,
+    }).notNull(),
+    gracePeriodEndsAt: timestamp("grace_period_ends_at", {
+      withTimezone: true,
+    }),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    lastIdempotencyKey: varchar("last_idempotency_key", { length: 96 }),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [uniqueIndex("saas_subscriptions_store_uq").on(table.storeId)],
+);
+
+/**
+ * PCI-safe tokenized subscription payment instruments per store (`#088`).
+ */
+export const saasPaymentMethods = pgTable(
+  "saas_payment_methods",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 36 })
+      .$type<SaasBillingProvider>()
+      .notNull()
+      .default("STRIPE_BILLING"),
+    brand: varchar("brand", { length: 32 }).notNull(),
+    last4: varchar("last4", { length: 4 }).notNull(),
+    expMonth: integer("exp_month").notNull(),
+    expYear: integer("exp_year").notNull(),
+    holderName: varchar("holder_name", { length: 160 }).notNull(),
+    providerToken: varchar("provider_token", { length: 160 }).notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("saas_payment_methods_store_idx").on(table.storeId)],
+);
+
+/**
+ * Recurring SaaS subscription invoices in USD minor units (`#087`).
+ */
+export const saasBillingInvoices = pgTable(
+  "saas_billing_invoices",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    invoiceNumber: varchar("invoice_number", { length: 40 }).notNull().unique(),
+    planTier: varchar("plan_tier", { length: 24 })
+      .$type<SaasPlanTier>()
+      .notNull(),
+    billingInterval: varchar("billing_interval", { length: 16 })
+      .$type<SaasBillingInterval>()
+      .notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .default("USD"),
+    status: varchar("status", { length: 20 })
+      .$type<SaasInvoiceStatus>()
+      .notNull()
+      .default("PAID"),
+    billingProvider: varchar("billing_provider", { length: 36 })
+      .$type<SaasBillingProvider>()
+      .notNull(),
+    paymentMethodLabel: varchar("payment_method_label", {
+      length: 96,
+    }).notNull(),
+    description: varchar("description", { length: 220 }).notNull(),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("saas_billing_invoices_store_created_idx").on(
+      table.storeId,
+      table.createdAt,
+    ),
+  ],
+);
+
+/**
+ * Idempotency registry for recurring SaaS billing webhooks (`RNF-01`).
+ */
+export const saasBillingWebhookEvents = pgTable(
+  "saas_billing_webhook_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    provider: varchar("provider", { length: 36 })
+      .$type<SaasBillingProvider>()
+      .notNull(),
+    providerEventId: varchar("provider_event_id", { length: 128 }).notNull(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    processedAt: timestamp("processed_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("saas_billing_webhooks_provider_event_uq").on(
       table.provider,
       table.providerEventId,
     ),

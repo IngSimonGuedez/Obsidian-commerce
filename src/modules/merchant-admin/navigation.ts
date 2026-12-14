@@ -289,16 +289,35 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".10",
     label: "Mi suscripción",
     defaultRelativePath: "/billing",
-    availableInEpic004: false,
-    roadmapTag: "Épica 008",
+    availableInEpic004: true,
     children: [
       {
         id: "my-plan",
-        label: "Plan y facturación SaaS",
-        catalogRef: "#085–#088",
+        label: "Mi plan y cupos",
+        catalogRef: "#085",
         relativePath: "/billing",
-        availableInEpic004: false,
-        roadmapTag: "Épica 008",
+        availableInEpic004: true,
+      },
+      {
+        id: "change-plan",
+        label: "Cambiar de plan",
+        catalogRef: "#086",
+        relativePath: "/billing/plans",
+        availableInEpic004: true,
+      },
+      {
+        id: "billing-invoices",
+        label: "Historial de facturación",
+        catalogRef: "#087",
+        relativePath: "/billing/invoices",
+        availableInEpic004: true,
+      },
+      {
+        id: "billing-payment-methods",
+        label: "Métodos de pago",
+        catalogRef: "#088",
+        relativePath: "/billing/payment-methods",
+        availableInEpic004: true,
       },
     ],
   },
@@ -334,6 +353,10 @@ export function resolveActiveSectionId(
 
   if (sub.startsWith("/storefront")) {
     return "storefront";
+  }
+
+  if (sub.startsWith("/billing")) {
+    return "billing";
   }
 
   if (
