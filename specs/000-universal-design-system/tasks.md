@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (11/11)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (12/12)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       11 tareas
-Completadas: 11
+Total:       12 tareas
+Completadas: 12
 En curso:    0
 Pendientes:  0
 ```
@@ -69,3 +69,6 @@ Pendientes:  0
 
 - [x] **T-11** — Compactación del shell superior y adaptación lumínica del sidebar por modo: unificar el fondo exacto `--bg-header` entre topbar y `.split-hero-surface` eliminando gradientes dispares, reducir padding vertical de `SplitPageFrame` y `ProductPieceStudio`, convertir `AtmosphericModeSwitcher` (`variant="compact"`) en un único botón icono rotativo, y aplicar superficie clara piedra (`--bg-sidebar: #E6EAEE` en Split / `#E4DCC8` en Protector / `#0D1012` en Oscuro) con cápsula activa carbón e iconos adaptativos
   - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`17/17` archivos · `63/63` tests) y `next build` limpio (`55` rutas)
+
+- [x] **T-12** — Reemplazo total de láminas vectoriales demo por 20 fotografías reales de estudio (`640×640` PNG optimizados en `public/demo-catalog/piece-01.png`–`piece-20.png` mediante generación fotorrealista para piezas `01–10, 12, 14, 15` y curaduría Pexels verificada visualmente para `11, 13, 16–20`), más sustitución del marcador geométrico SVG en la Escena `.03` de `design-system-showcase.tsx` por fotografía real de producto (`/demo-catalog/piece-01.png`)
+  - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`17/17` archivos · `63/63` tests) y `next build` limpio (`21/21` páginas estáticas)

@@ -526,19 +526,17 @@ export function DesignSystemShowcase({
               </div>
 
               <div className="relative mx-auto my-2 flex h-52 w-full items-center justify-center overflow-hidden bg-obsidian-surface">
-                <svg viewBox="0 0 260 180" className="h-44 w-60" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="sculpt-stone" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="var(--obsidian-blue-gray)" />
-                      <stop offset="55%" stopColor="var(--obsidian-graphite)" />
-                      <stop offset="100%" stopColor="var(--obsidian-deep)" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="152" cy="78" r="52" fill="url(#sculpt-stone)" />
-                  <rect x="74" y="64" width="66" height="86" fill="var(--obsidian-bg)" stroke="var(--obsidian-blue-gray)" />
-                  <line x1="54" y1="150" x2="206" y2="150" stroke="var(--obsidian-amber)" strokeOpacity="0.45" />
-                </svg>
-                <span className="absolute bottom-3 right-4 font-mono-tech text-[11px] text-obsidian-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/demo-catalog/piece-01.png"
+                  alt="Fotografía de estudio de Lámpara Akari Obsidian 04"
+                  className="h-full w-full object-cover transition-transform duration-300"
+                />
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+                  aria-hidden="true"
+                />
+                <span className="absolute bottom-3 right-4 font-mono-tech text-[11px] text-white">
                   {piecePublished ? "PUBLICADO" : "PRIVADO"}
                 </span>
               </div>
