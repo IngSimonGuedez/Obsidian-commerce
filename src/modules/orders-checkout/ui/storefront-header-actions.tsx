@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { ShoppingBag, User } from "lucide-react";
 import { useStoreCart } from "@/modules/orders-checkout/cart-store";
 
@@ -16,6 +17,15 @@ export function StorefrontHeaderActions({
 }) {
   const { totalCount } = useStoreCart(storeSlug);
   const [buyerFirstName, setBuyerFirstName] = useState<string | null>(null);
+  const [pulseKey, setPulseKey] = useState(0);
+  const prevCountRef = useRef(totalCount);
+
+  useEffect(() => {
+    if (totalCount > prevCountRef.current) {
+      setPulseKey((k) => k + 1);
+    }
+    prevCountRef.current = totalCount;
+  }, [totalCount]);
 
   useEffect(() => {
     let active = true;
@@ -57,12 +67,23 @@ export function StorefrontHeaderActions({
           backgroundColor: accentColor,
           color: accentTextColor,
         }}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-bold transition-opacity hover:opacity-90"
+        className="obsidian-pressable inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-bold"
       >
         <ShoppingBag className="size-3.5" aria-hidden="true" />
-        <span data-testid="header-cart-count" className="tabular-nums">
+        <motion.span
+          key={pulseKey}
+          initial={
+            pulseKey > 0
+              ? { transform: "scale(1.28)" }
+              : { transform: "scale(1)" }
+          }
+          animate={{ transform: "scale(1)" }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          data-testid="header-cart-count"
+          className="inline-block tabular-nums"
+        >
           {totalCount}
-        </span>
+        </motion.span>
       </Link>
     </div>
   );

@@ -151,6 +151,14 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring-css: cubic-bezier(0.2, 0, 0, 1);
+
+  /* High-Contrast Top Notification Capsule Tokens */
+  --toast-bg: #161a1c;
+  --toast-ink: #f5f8fa;
+  --toast-muted: #aeb9be;
+  --toast-border: rgba(255, 255, 255, 0.14);
+  --toast-shadow: 0 16px 36px -8px rgba(14, 19, 22, 0.3), 0 4px 12px rgba(14, 19, 22, 0.14);
 }
 
 /* 2. MODO OSCURO COMPLETO (Full Dark Enterprise) */
@@ -248,6 +256,12 @@
   --selection-bg: rgba(29, 169, 201, 0.24);
   --skeleton-sheen: rgba(241, 244, 245, 0.06);
   --skeleton-static: rgba(241, 244, 245, 0.035);
+
+  --toast-bg: #20282e;
+  --toast-ink: #f5f8fa;
+  --toast-muted: #aeb9be;
+  --toast-border: rgba(103, 213, 238, 0.26);
+  --toast-shadow: 0 18px 42px -8px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 /* 3. MODO PROTECTOR DE VISTA (Split Cálido · Pergamino Sin Luz Azul) */
@@ -345,6 +359,12 @@
   --selection-bg: rgba(11, 116, 137, 0.18);
   --skeleton-sheen: rgba(45, 36, 24, 0.06);
   --skeleton-static: rgba(45, 36, 24, 0.04);
+
+  --toast-bg: #23201c;
+  --toast-ink: #faf6ee;
+  --toast-muted: #c8beae;
+  --toast-border: rgba(250, 246, 238, 0.16);
+  --toast-shadow: 0 16px 36px -8px rgba(32, 26, 18, 0.32), 0 4px 12px rgba(32, 26, 18, 0.14);
 }
 
 @layer base {
@@ -517,7 +537,193 @@
 }
 
 .obsidian-pressable:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+/* Suppress color smear when switching between Split, Dark, and Eye-Care (`better-motion`) */
+:root[data-switching-theme="true"] *,
+:root[data-switching-theme="true"] *::before,
+:root[data-switching-theme="true"] *::after {
+  transition-duration: 0ms !important;
+}
+
+/* ==========================================================================
+   ARCHITECTURAL TOP-CENTER NOTIFICATIONS (`ObsidianToaster` / Sonner)
+   Elevated charcoal/espresso capsule with full perimeter border & semantic icon
+   ========================================================================== */
+[data-sonner-toaster] [data-sonner-toast].obsidian-toast {
+  background: var(--toast-bg) !important;
+  color: var(--toast-ink) !important;
+  border: 1px solid var(--toast-border) !important;
+  border-radius: 14px !important;
+  padding: 13px 16px !important;
+  box-shadow: var(--toast-shadow) !important;
+  font-family: var(--font-sans, "Inter", sans-serif) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="success"].obsidian-toast {
+  border-color: rgba(54, 201, 232, 0.42) !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="success"].obsidian-toast [data-icon] {
+  color: #36c9e8 !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="error"].obsidian-toast {
+  border-color: rgba(242, 139, 130, 0.48) !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="error"].obsidian-toast [data-icon] {
+  color: #f28b82 !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"].obsidian-toast {
+  border-color: rgba(246, 212, 181, 0.46) !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"].obsidian-toast [data-icon] {
+  color: #f6d4b5 !important;
+}
+
+[data-sonner-toaster] .obsidian-toast-description {
+  color: var(--toast-muted) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  margin-top: 2px !important;
+}
+
+/* ==========================================================================
+   COMPOSITOR-ACCELERATED MOTION SYSTEM (`emil-design-eng` + `choreograph`)
+   Strictly `transform` & `opacity` on GPU compositor — zero layout thrashing
+   ========================================================================== */
+@keyframes obsidian-stage-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes obsidian-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes obsidian-kpi-wave {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes obsidian-spark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes obsidian-spark-fill {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.motion-hero-lead {
+  animation: obsidian-hero-enter 230ms var(--ease-out) both;
+}
+
+.motion-stage-enter {
+  animation: obsidian-stage-enter 260ms var(--ease-out) 55ms both;
+}
+
+.motion-route-fade {
+  animation: obsidian-stage-enter 220ms var(--ease-out) both;
+}
+
+/* Non-uniform shrinking stagger delays (`choreograph` rule: 0ms -> 45ms -> 80ms -> 105ms) */
+.motion-kpi-wave > * {
+  animation: obsidian-kpi-wave 260ms var(--ease-out) both;
+}
+.motion-kpi-wave > *:nth-child(1) {
+  animation-delay: 15ms;
+}
+.motion-kpi-wave > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+.motion-kpi-wave > *:nth-child(3) {
+  animation-delay: 95ms;
+}
+.motion-kpi-wave > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.motion-overlap-slab {
+  animation: obsidian-kpi-wave 250ms var(--ease-out) 25ms both;
+}
+
+.motion-spark-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: obsidian-spark-draw 560ms var(--ease-out) 90ms both;
+}
+
+.motion-spark-area {
+  animation: obsidian-spark-fill 420ms var(--ease-out) 140ms both;
+}
+
+/* Smooth CSS Grid Accordion for Sidebar Chapters (`180ms`, zero JS height measurement jitter) */
+.sidebar-subnav-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 190ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.sidebar-subnav-collapse[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.sidebar-subnav-inner {
+  overflow: hidden;
+}
+
+/* Fine-pointer gated hover lift (`emil-design-eng` — never sticky on touch devices) */
+@media (hover: hover) and (pointer: fine) {
+  .split-card-interactive {
+    transition:
+      transform 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
+  }
+
+  .split-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
 }
 
 /* Active Tab Caret Pointer in Split Dark Header */
@@ -568,8 +774,25 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .obsidian-pressable:active:not(:disabled) {
+  .obsidian-pressable:active:not(:disabled),
+  .split-card-interactive:hover {
     transform: none;
+  }
+
+  .motion-hero-lead,
+  .motion-stage-enter,
+  .motion-route-fade,
+  .motion-kpi-wave > *,
+  .motion-overlap-slab,
+  .motion-spark-line,
+  .motion-spark-area {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .sidebar-subnav-collapse {
+    transition: opacity 120ms ease;
   }
 
   .obsidian-skeleton-sweep::after {

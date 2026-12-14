@@ -71,13 +71,15 @@ export function MiniSparkline({
           <stop offset="100%" stopColor={strokeVar} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={area} fill={`url(#${gradId})`} />
+      <path d={area} fill={`url(#${gradId})`} className="motion-spark-area" />
       <path
         d={path}
         fill="none"
         stroke={strokeVar}
         strokeWidth="2"
         strokeLinecap="round"
+        pathLength={1}
+        className="motion-spark-line"
       />
     </svg>
   );
@@ -103,7 +105,7 @@ export function SplitKpiCard({
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "split-card-floating flex items-center justify-between gap-3 px-5 py-4 text-left",
+        "split-card-floating split-card-interactive flex items-center justify-between gap-3 px-5 py-4 text-left",
         onClick
           ? "obsidian-pressable cursor-pointer hover:border-[var(--border-strong)]"
           : "",
@@ -182,23 +184,27 @@ export function SplitPageFrame({
           hasOverlap ? "pb-14" : "pb-6",
         )}
       >
-        <div className="mx-auto w-full max-w-[1320px]">{headerContent}</div>
+        <div className="motion-hero-lead mx-auto w-full max-w-[1320px]">
+          {headerContent}
+        </div>
       </section>
 
       {/* Main Architectural Stone Workspace */}
       <div className="flex-1 bg-[var(--bg-main)] px-5 sm:px-8 lg:px-10 pb-14">
         <div className="mx-auto w-full max-w-[1320px]">
           {kpiCards ? (
-            <div className="-mt-9 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 relative z-10">
+            <div className="motion-kpi-wave -mt-9 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 relative z-10">
               {kpiCards}
             </div>
           ) : overlapContent ? (
-            <div className="-mt-9 mb-6 relative z-10">{overlapContent}</div>
+            <div className="motion-overlap-slab -mt-9 mb-6 relative z-10">
+              {overlapContent}
+            </div>
           ) : (
             <div className="pt-6" />
           )}
 
-          {children}
+          <div className="motion-stage-enter">{children}</div>
         </div>
       </div>
     </div>

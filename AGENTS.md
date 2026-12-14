@@ -85,7 +85,7 @@ Cuando el Tech Lead te asigne un rol, carga las instrucciones del agente corresp
 Todo agente que diseñe, implemente o audite interfaz de usuario **debe** apoyarse en las skills gratuitas instaladas en `.agents/skills/`:
 - **Dirección de Arte Maestra del Proyecto:** `obsidian-art-direction` (anclado a `DESIGN.md` y `docs/design-system.md` — **Dark Cinematic Minimalism**, composición asimétrica y rechazo total de plantillas SaaS genéricas).
 - **Dirección de Arte y Pulido Anti-Slop:** `impeccable` (modos `Operate`, `Persuade`, `Read`, `polish`, `critique`, `audit`).
-- **Ingeniería de Animaciones y Micro-interacciones:** `emil-design-eng`, `animate`, `choreograph`, `animation-performance`, `review-animations`, `fix-layout-shift`, `gestures`, `mobile-native`.
+- **Ingeniería de Animaciones y Micro-interacciones:** `emil-design-eng`, `better-motion`, `animate`, `choreograph`, `animation-performance`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `fix-layout-shift`, `gestures`, `mobile-native`.
 - **Primitivos, Accesibilidad y Rendimiento React/Next.js:** `shadcn`, `pick-ui-library`, `composition-patterns`, `web-design-guidelines`, `react-best-practices`.
 
 ---

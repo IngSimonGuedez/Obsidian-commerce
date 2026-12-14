@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Eye, Moon, Sun } from "lucide-react";
 import {
   VISUAL_ATMOSPHERE_CATALOG,
@@ -62,17 +63,28 @@ export function AtmosphericModeSwitcher({
         aria-label={`Atmósfera actual: ${currentSpec.fullLabel}. Pulsar para cambiar a ${nextSpec.fullLabel}.`}
         title={`Tema: ${currentSpec.fullLabel} · Clic para cambiar a ${nextSpec.shortLabel}`}
         className={cn(
-          "obsidian-pressable inline-flex size-9 shrink-0 items-center justify-center rounded-full border cursor-pointer transition-colors",
+          "obsidian-pressable relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border cursor-pointer transition-colors",
           isDarkHeader
             ? "border-[var(--border-dark)] bg-[var(--bg-header-secondary)] hover:border-[#495256] hover:text-white"
             : "border-[var(--border-strong)] bg-[var(--bg-subtle)] hover:border-[var(--accent-teal)]",
           className,
         )}
       >
-        <CurrentIcon
-          className={cn("size-4 stroke-[1.8]", iconTint)}
-          aria-hidden="true"
-        />
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={mode}
+            initial={{ opacity: 0, transform: "scale(0.55) rotate(-26deg)" }}
+            animate={{ opacity: 1, transform: "scale(1) rotate(0deg)" }}
+            exit={{ opacity: 0, transform: "scale(0.55) rotate(26deg)" }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="inline-flex items-center justify-center"
+          >
+            <CurrentIcon
+              className={cn("size-4 stroke-[1.8]", iconTint)}
+              aria-hidden="true"
+            />
+          </motion.span>
+        </AnimatePresence>
       </button>
     );
   }

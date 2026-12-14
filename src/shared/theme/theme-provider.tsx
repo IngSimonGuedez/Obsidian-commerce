@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 
 export type VisualAtmosphereMode = "light" | "obsidian" | "eyecare";
@@ -105,11 +106,23 @@ export function isVisualAtmosphereMode(value: unknown): value is VisualAtmospher
  */
 export const THEME_INIT_SCRIPT = `(function(){try{var k="${VISUAL_MODE_STORAGE_KEY}";var v=localStorage.getItem(k);var m=(v==="light"||v==="eyecare"||v==="obsidian")?v:"light";var r=document.documentElement;r.setAttribute("data-theme",m);r.style.colorScheme=(m==="obsidian"?"dark":"light");}catch(e){}})();`;
 
-function applyAtmosphereToDom(mode: VisualAtmosphereMode): void {
+function applyAtmosphereToDom(
+  mode: VisualAtmosphereMode,
+  suppressTransitions = false,
+): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
+  if (suppressTransitions) {
+    root.setAttribute("data-switching-theme", "true");
+  }
   root.setAttribute("data-theme", mode);
   root.style.colorScheme = VISUAL_ATMOSPHERE_CATALOG[mode].colorScheme;
+  if (suppressTransitions && typeof window !== "undefined") {
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.removeAttribute("data-switching-theme");
+    });
+  }
 }
 
 interface VisualAtmosphereContextValue {
@@ -160,7 +173,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setMode = useCallback((next: VisualAtmosphereMode) => {
     setModeState(next);
-    applyAtmosphereToDom(next);
+    applyAtmosphereToDom(next, true);
     try {
       window.localStorage.setItem(VISUAL_MODE_STORAGE_KEY, next);
     } catch {
@@ -172,7 +185,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setModeState((current) => {
       const idx = VISUAL_MODE_ORDER.indexOf(current);
       const next = VISUAL_MODE_ORDER[(idx + 1) % VISUAL_MODE_ORDER.length];
-      applyAtmosphereToDom(next);
+      applyAtmosphereToDom(next, true);
       try {
         window.localStorage.setItem(VISUAL_MODE_STORAGE_KEY, next);
       } catch {
@@ -194,7 +207,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <VisualAtmosphereContext.Provider value={value}>
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </VisualAtmosphereContext.Provider>
   );
 }
@@ -237,19 +250,24 @@ export function useVisualAtmosphere(): VisualAtmosphereContextValue {
   };
 }
 
+/**
+ * Architectural Top-Center Notification System (`Notifications alt+T`):
+ * Positioned at the upper command sightline (`top-center`) with calibrated dark-slate
+ * contrast against light/linen workspaces and semantic 3.5px left accent indicators —
+ * clearly noticeable at a glance without neon or exaggerated effects.
+ */
 export function ObsidianToaster() {
-  const { definition } = useVisualAtmosphere();
-
   return (
     <Toaster
-      theme={definition.colorScheme}
-      position="bottom-right"
+      theme="dark"
+      position="top-center"
+      offset={16}
+      gap={10}
+      visibleToasts={3}
+      closeButton
       toastOptions={{
-        style: {
-          background: "var(--bg-card)",
-          border: "1px solid var(--border-strong)",
-          color: "var(--text-primary)",
-        },
+        className: "obsidian-toast",
+        descriptionClassName: "obsidian-toast-description",
       }}
     />
   );

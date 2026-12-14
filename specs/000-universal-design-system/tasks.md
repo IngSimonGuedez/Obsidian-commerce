@@ -1,14 +1,14 @@
 # Tareas: 000 — Sistema de Diseño y Frontend Universal
 > **Plan de referencia:** [`specs/000-universal-design-system/plan.md`](plan.md)
-> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (12/12)
+> **Inicio:** 2026-12-06 | **Estado:** COMPLETADO (13/13)
 
 ---
 
 ## Progreso General
 
 ```text
-Total:       12 tareas
-Completadas: 12
+Total:       13 tareas
+Completadas: 13
 En curso:    0
 Pendientes:  0
 ```
@@ -72,3 +72,6 @@ Pendientes:  0
 
 - [x] **T-12** — Reemplazo total de láminas vectoriales demo por 20 fotografías reales de estudio (`640×640` PNG optimizados en `public/demo-catalog/piece-01.png`–`piece-20.png` mediante generación fotorrealista para piezas `01–10, 12, 14, 15` y curaduría Pexels verificada visualmente para `11, 13, 16–20`), más sustitución del marcador geométrico SVG en la Escena `.03` de `design-system-showcase.tsx` por fotografía real de producto (`/demo-catalog/piece-01.png`)
   - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`17/17` archivos · `63/63` tests) y `next build` limpio (`21/21` páginas estáticas)
+
+- [x] **T-13** — Notificaciones superiores calibradas (`ObsidianToaster` en `top-center` con cápsula carbón/espresso, borde perimetral tintado e icono semántico conforme a `impeccable`) e integración del motor de animaciones aceleradas en compositor GPU bajo las skills gratuitas `better-motion`, `improve-animations`, `find-animation-opportunities`, `animate` y `choreograph` (cascada orgánica en KPIs, trazo vivo en sparklines, popovers anclados al origen, acordeón lateral fluido, morph del selector de tema, pulso de bolsa en tienda, `MotionConfig reducedMotion="user"` y supresión anti-smear al cambiar tema)
+  - **Validación ejecutada:** `tsc --noEmit` (`0` errores), Vitest (`22/22` archivos · `81/81` tests) y `next build` limpio
