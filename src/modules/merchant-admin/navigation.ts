@@ -94,16 +94,42 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".03",
     label: "Ventas",
     defaultRelativePath: "/orders",
-    availableInEpic004: false,
-    roadmapTag: "Épica 007",
+    availableInEpic004: true,
     children: [
       {
-        id: "orders",
-        label: "Pedidos y comprobantes",
-        catalogRef: "#039–#045",
+        id: "orders-all",
+        label: "Todos los pedidos",
+        catalogRef: "#039",
         relativePath: "/orders",
-        availableInEpic004: false,
-        roadmapTag: "Épica 007",
+        availableInEpic004: true,
+      },
+      {
+        id: "orders-pending",
+        label: "Pendientes",
+        catalogRef: "#041",
+        relativePath: "/orders?filter=pending",
+        availableInEpic004: true,
+      },
+      {
+        id: "orders-shipped",
+        label: "Enviados",
+        catalogRef: "#042",
+        relativePath: "/orders?filter=shipped",
+        availableInEpic004: true,
+      },
+      {
+        id: "orders-cancelled",
+        label: "Cancelados",
+        catalogRef: "#043",
+        relativePath: "/orders?filter=cancelled",
+        availableInEpic004: true,
+      },
+      {
+        id: "orders-receipts",
+        label: "Facturas y comprobantes",
+        catalogRef: "#045",
+        relativePath: "/orders?filter=receipts",
+        availableInEpic004: true,
       },
     ],
   },
@@ -112,16 +138,14 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
     code: ".04",
     label: "Clientes",
     defaultRelativePath: "/customers",
-    availableInEpic004: false,
-    roadmapTag: "Épica 007",
+    availableInEpic004: true,
     children: [
       {
         id: "customers-dir",
         label: "Directorio de clientes",
-        catalogRef: "#046–#047",
+        catalogRef: "#046",
         relativePath: "/customers",
-        availableInEpic004: false,
-        roadmapTag: "Épica 007",
+        availableInEpic004: true,
       },
     ],
   },
@@ -217,6 +241,20 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         availableInEpic004: true,
       },
       {
+        id: "settings-payments",
+        label: "Métodos de pago",
+        catalogRef: "#064",
+        relativePath: "/settings/payments",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-shipping",
+        label: "Métodos de envío",
+        catalogRef: "#065",
+        relativePath: "/settings/shipping",
+        availableInEpic004: true,
+      },
+      {
         id: "settings-taxes",
         label: "Impuestos",
         catalogRef: "#067",
@@ -284,6 +322,14 @@ export function resolveActiveSectionId(
     sub.startsWith("/inventory")
   ) {
     return "catalog";
+  }
+
+  if (sub.startsWith("/orders")) {
+    return "sales";
+  }
+
+  if (sub.startsWith("/customers")) {
+    return "customers";
   }
 
   if (sub.startsWith("/storefront")) {

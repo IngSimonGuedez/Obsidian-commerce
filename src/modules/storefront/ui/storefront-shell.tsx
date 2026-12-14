@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Search, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { StorefrontHeaderActions } from "@/modules/orders-checkout/ui/storefront-header-actions";
 import type { PublicStorefrontBootstrap } from "@/modules/storefront/storefront.service";
 import type { StorefrontFontChoice } from "@/modules/storefront/theme-config";
 import { cn } from "@/shared/lib/cn";
@@ -122,25 +123,33 @@ export function StorefrontShell({ bootstrap, children }: StorefrontShellProps) {
             ))}
           </nav>
 
-          <form
-            action={`/s/${store.slug}/catalog`}
-            method="GET"
-            className="flex items-center gap-2"
-          >
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 opacity-60"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                name="q"
-                aria-label="Buscar productos en la tienda"
-                placeholder="Buscar…"
-                className="h-9 w-36 sm:w-52 rounded-full border border-white/20 bg-white/10 pl-8 pr-3 text-[12px] placeholder:opacity-70 focus:outline-none focus:ring-1 focus:ring-white/40"
-              />
-            </div>
-          </form>
+          <div className="flex items-center gap-2.5">
+            <form
+              action={`/s/${store.slug}/catalog`}
+              method="GET"
+              className="hidden sm:flex items-center gap-2"
+            >
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 opacity-60"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  name="q"
+                  aria-label="Buscar productos en la tienda"
+                  placeholder="Buscar…"
+                  className="h-9 w-36 lg:w-48 rounded-full border border-white/20 bg-white/10 pl-8 pr-3 text-[12px] placeholder:opacity-70 focus:outline-none focus:ring-1 focus:ring-white/40"
+                />
+              </div>
+            </form>
+
+            <StorefrontHeaderActions
+              storeSlug={store.slug}
+              accentColor={theme.palette.accent}
+              accentTextColor={theme.palette.accentText}
+            />
+          </div>
         </div>
       </header>
 
@@ -227,6 +236,12 @@ export function StorefrontShell({ bootstrap, children }: StorefrontShellProps) {
             </Link>
             <Link href={`/s/${store.slug}/catalog`} className="opacity-80 hover:opacity-100">
               Catálogo completo
+            </Link>
+            <Link href={`/s/${store.slug}/cart`} className="opacity-80 hover:opacity-100">
+              Carrito de compras
+            </Link>
+            <Link href={`/s/${store.slug}/account/orders`} className="opacity-80 hover:opacity-100">
+              Mis pedidos
             </Link>
             <Link href={`/s/${store.slug}/contact`} className="opacity-80 hover:opacity-100">
               Contacto

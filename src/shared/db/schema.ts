@@ -34,6 +34,33 @@ export type InventoryMovementReason =
   | "DAMAGE_LOSS"
   | "RETURN"
   | "ORDER_RESERVATION";
+export type PaymentProviderCode = "STRIPE" | "MERCADO_PAGO" | "MANUAL_TRANSFER";
+export type PaymentConfigMode = "SANDBOX" | "LIVE";
+export type ShippingMethodType = "STANDARD" | "EXPRESS" | "PICKUP";
+export type StoreOrderStatus =
+  | "AWAITING_PAYMENT"
+  | "PAID"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED";
+export type OrderPaymentStatus = "PENDING" | "PAID" | "REFUNDED" | "FAILED";
+export type OrderFulfillmentStatus =
+  | "UNFULFILLED"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "NOT_REQUIRED";
+export type OrderEventActorType = "BUYER" | "MERCHANT" | "WEBHOOK" | "SYSTEM";
+
+export interface ShippingAddressSnapshot {
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  region: string;
+  postalCode?: string;
+  countryCode: string;
+}
 
 export interface CatalogProductOptionAxis {
   name: string;
@@ -533,6 +560,292 @@ export const storefrontPages = pgTable(
   (table) => [
     uniqueIndex("storefront_pages_store_slug_uq").on(table.storeId, table.slug),
     index("storefront_pages_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Per-store payment gateway configuration (`#064` — Stripe, Mercado Pago, Manual Transfer).
+ */
+export const storePaymentConfigs = pgTable(
+  "store_payment_configs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 32 })
+      .$type<PaymentProviderCode>()
+      .notNull(),
+    isEnabled: boolean("is_enabled").notNull().default(false),
+    mode: varchar("mode", { length: 16 })
+      .$type<PaymentConfigMode>()
+      .notNull()
+      .default("SANDBOX"),
+    displayName: varchar("display_name", { length: 120 }).notNull(),
+    publicKey: varchar("public_key", { length: 255 }),
+    instructions: text("instructions").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_payment_configs_store_provider_uq").on(
+      table.storeId,
+      table.provider,
+    ),
+    index("store_payment_configs_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Per-store shipping tariffs and free-shipping thresholds (`#065`).
+ */
+export const storeShippingMethods = pgTable(
+  "store_shipping_methods",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    code: varchar("code", { length: 48 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    description: varchar("description", { length: 240 }).notNull().default(""),
+    methodType: varchar("method_type", { length: 24 })
+      .$type<ShippingMethodType>()
+      .notNull()
+      .default("STANDARD"),
+    flatRateMinor: integer("flat_rate_minor").notNull().default(0),
+    freeOverMinor: integer("free_over_minor"),
+    estimatedMinDays: integer("estimated_min_days").notNull().default(2),
+    estimatedMaxDays: integer("estimated_max_days").notNull().default(5),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_shipping_methods_store_code_uq").on(table.storeId, table.code),
+    index("store_shipping_methods_store_sort_idx").on(table.storeId, table.sortOrder),
+  ],
+);
+
+/**
+ * Per-store isolated customer directory & optional buyer account (`#046`, `#047`, `#103`, `#104`).
+ */
+export const storeCustomers = pgTable(
+  "store_customers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    email: varchar("email", { length: 255 }).notNull(),
+    fullName: varchar("full_name", { length: 160 }).notNull(),
+    phone: varchar("phone", { length: 48 }),
+    passwordHash: text("password_hash"),
+    defaultShippingAddress: jsonb("default_shipping_address").$type<ShippingAddressSnapshot | null>(),
+    ordersCount: integer("orders_count").notNull().default(0),
+    totalSpentMinor: integer("total_spent_minor").notNull().default(0),
+    lastOrderAt: timestamp("last_order_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_customers_store_email_uq").on(table.storeId, table.email),
+    index("store_customers_store_spent_idx").on(table.storeId, table.totalSpentMinor),
+  ],
+);
+
+/**
+ * Isolated buyer sessions scoped strictly to `store_id` (`RF-03`).
+ */
+export const storeCustomerSessions = pgTable(
+  "store_customer_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => storeCustomers.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("store_customer_sessions_customer_idx").on(table.customerId),
+    index("store_customer_sessions_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Immutable accounting & operational store orders (`#039`–`#045`, `#101`–`#102`, `#107`–`#108`).
+ */
+export const storeOrders = pgTable(
+  "store_orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => storeCustomers.id, { onDelete: "restrict" }),
+    orderNumber: varchar("order_number", { length: 32 }).notNull(),
+    lookupToken: varchar("lookup_token", { length: 64 }).notNull(),
+    idempotencyKey: varchar("idempotency_key", { length: 96 }).notNull(),
+    status: varchar("status", { length: 24 })
+      .$type<StoreOrderStatus>()
+      .notNull()
+      .default("AWAITING_PAYMENT"),
+    paymentStatus: varchar("payment_status", { length: 24 })
+      .$type<OrderPaymentStatus>()
+      .notNull()
+      .default("PENDING"),
+    fulfillmentStatus: varchar("fulfillment_status", { length: 24 })
+      .$type<OrderFulfillmentStatus>()
+      .notNull()
+      .default("UNFULFILLED"),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    subtotalMinor: integer("subtotal_minor").notNull(),
+    netMinor: integer("net_minor").notNull(),
+    taxMinor: integer("tax_minor").notNull().default(0),
+    taxRateBps: integer("tax_rate_bps").notNull().default(0),
+    taxLabel: varchar("tax_label", { length: 32 }).notNull().default("IVA"),
+    taxInclusive: boolean("tax_inclusive").notNull().default(true),
+    shippingMinor: integer("shipping_minor").notNull().default(0),
+    platformFeeMinor: integer("platform_fee_minor").notNull().default(0),
+    totalMinor: integer("total_minor").notNull(),
+    requiresShipping: boolean("requires_shipping").notNull().default(true),
+    shippingMethodCode: varchar("shipping_method_code", { length: 48 }),
+    shippingMethodName: varchar("shipping_method_name", { length: 120 }),
+    shippingAddress: jsonb("shipping_address").$type<ShippingAddressSnapshot | null>(),
+    buyerEmail: varchar("buyer_email", { length: 255 }).notNull(),
+    buyerName: varchar("buyer_name", { length: 160 }).notNull(),
+    buyerPhone: varchar("buyer_phone", { length: 48 }),
+    buyerNotes: varchar("buyer_notes", { length: 400 }),
+    paymentProvider: varchar("payment_provider", { length: 32 })
+      .$type<PaymentProviderCode>()
+      .notNull(),
+    paymentReference: varchar("payment_reference", { length: 120 }),
+    paymentInstructions: text("payment_instructions"),
+    trackingCompany: varchar("tracking_company", { length: 80 }),
+    trackingNumber: varchar("tracking_number", { length: 120 }),
+    stockDeducted: boolean("stock_deducted").notNull().default(true),
+    stockRestored: boolean("stock_restored").notNull().default(false),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    shippedAt: timestamp("shipped_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_orders_store_number_uq").on(table.storeId, table.orderNumber),
+    uniqueIndex("store_orders_store_idempotency_uq").on(
+      table.storeId,
+      table.idempotencyKey,
+    ),
+    index("store_orders_store_status_created_idx").on(
+      table.storeId,
+      table.status,
+      table.createdAt,
+    ),
+    index("store_orders_customer_created_idx").on(table.customerId, table.createdAt),
+  ],
+);
+
+/**
+ * Snapshot line items per store order preserving historical unit prices, SKUs, and photos.
+ */
+export const storeOrderItems = pgTable(
+  "store_order_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => storeOrders.id, { onDelete: "cascade" }),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").references(() => catalogProducts.id, {
+      onDelete: "set null",
+    }),
+    variantId: uuid("variant_id").references(() => catalogProductVariants.id, {
+      onDelete: "set null",
+    }),
+    productTitle: varchar("product_title", { length: 180 }).notNull(),
+    variantTitle: varchar("variant_title", { length: 180 }).notNull(),
+    sku: varchar("sku", { length: 80 }).notNull(),
+    productKind: varchar("product_kind", { length: 16 })
+      .$type<ProductKind>()
+      .notNull()
+      .default("PHYSICAL"),
+    imageUrl: text("image_url"),
+    digitalDeliveryUrl: text("digital_delivery_url"),
+    unitPriceMinor: integer("unit_price_minor").notNull(),
+    quantity: integer("quantity").notNull(),
+    lineTotalMinor: integer("line_total_minor").notNull(),
+  },
+  (table) => [
+    index("store_order_items_order_idx").on(table.orderId),
+    index("store_order_items_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Chronological status & operational event ledger per store order (`#040`, `#108`).
+ */
+export const storeOrderEvents = pgTable(
+  "store_order_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => storeOrders.id, { onDelete: "cascade" }),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    actorType: varchar("actor_type", { length: 24 })
+      .$type<OrderEventActorType>()
+      .notNull(),
+    title: varchar("title", { length: 160 }).notNull(),
+    detail: text("detail").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("store_order_events_order_created_idx").on(table.orderId, table.createdAt),
+  ],
+);
+
+/**
+ * Idempotency registry preventing duplicate payment webhook execution (`RF-01`).
+ */
+export const storePaymentWebhookEvents = pgTable(
+  "store_payment_webhook_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 32 })
+      .$type<PaymentProviderCode>()
+      .notNull(),
+    providerEventId: varchar("provider_event_id", { length: 128 }).notNull(),
+    orderId: uuid("order_id").references(() => storeOrders.id, {
+      onDelete: "set null",
+    }),
+    processedAt: timestamp("processed_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_payment_webhooks_provider_event_uq").on(
+      table.storeId,
+      table.provider,
+      table.providerEventId,
+    ),
   ],
 );
 

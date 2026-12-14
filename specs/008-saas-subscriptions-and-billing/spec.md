@@ -79,5 +79,5 @@ Convierte la plataforma en un verdadero negocio SaaS de ingresos recurrentes (MR
 
 ## 9. Preguntas Abiertas (Para sesión con Spec Agent)
 
-- [ ] ¿Qué pasarela procesará el **cobro recurrente de suscripciones SaaS** en Latinoamérica (ej. **Stripe Billing** en USD/monedas locales soportadas, complementado con **Mercado Pago Suscripciones** o dLocal)?
-- [ ] ¿Cuántos días durará la prueba gratuita (*free trial*) de los planes pagos (ej. 14 días sin tarjeta o con tarjeta)?
+- [x] **Resuelto (`2026-12-13`, `A5`):** Matriz oficial en **USD** (`Free $0` · `Starter $19` · `Professional $49` · `Enterprise $149`/mes, **20% dto. anual** y **14 días de prueba gratis sin exigir tarjeta**).
+- [ ] ¿Qué pasarela procesará el **cobro recurrente de suscripciones SaaS** en Latinoamérica (ej. **Stripe Billing** + **Mercado Pago Suscripciones**)?

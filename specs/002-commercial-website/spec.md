@@ -86,5 +86,4 @@ Es la carta de presentación comercial donde emprendedores y empresas de Latinoa
 
 ## 9. Preguntas Abiertas (Para sesión con Spec Agent)
 
-- [ ] ¿En qué moneda se mostrarán los precios de suscripción del SaaS en `/pricing` (USD global como referencia estándar en SaaS LATAM, o geolocalizado por país)?
-- [ ] ¿Cuáles serán los precios y límites iniciales exactos de los planes `Free`, `Starter`, `Professional` y `Enterprise`?
+- [x] **Resuelto (`2026-12-13`, `A5`):** Precios expresados en **USD** como moneda estándar SaaS LATAM/Global (`Free $0`, `Starter $19`, `Professional $49`, `Enterprise $149` mensuales, con **20% de descuento anual** y **14 días de prueba gratuita sin tarjeta**).
