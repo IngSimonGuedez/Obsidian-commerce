@@ -133,6 +133,17 @@ export interface B2bRfqLineItem {
   retailUnitMinor: number;
   wholesaleUnitMinor: number;
 }
+export type PosRegisterStatus = "OPEN" | "CLOSED";
+export type PosPaymentMethod = "CASH" | "CARD_TERMINAL" | "TRANSFER_QR";
+
+export interface PosSaleLineItem {
+  variantId: string;
+  sku: string;
+  title: string;
+  quantity: number;
+  unitPriceMinor: number;
+  lineTotalMinor: number;
+}
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -2287,5 +2298,151 @@ export const b2bRfqQuotes = pgTable(
       table.quoteNumber,
     ),
     index("b2b_rfq_quotes_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Physical retail branches isolated per store (`015-pos-and-branches`).
+ */
+export const storeBranches = pgTable(
+  "store_branches",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 120 }).notNull(),
+    code: varchar("code", { length: 32 }).notNull(),
+    address: text("address").notNull().default(""),
+    city: varchar("city", { length: 96 }).notNull().default(""),
+    countryCode: varchar("country_code", { length: 2 }).notNull().default("CO"),
+    isDefault: boolean("is_default").notNull().default(false),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_branches_store_code_uq").on(table.storeId, table.code),
+    index("store_branches_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * Per-branch stock allocation synced with unified catalog inventory (`015-pos-and-branches`).
+ */
+export const branchVariantStock = pgTable(
+  "branch_variant_stock",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    branchId: uuid("branch_id")
+      .notNull()
+      .references(() => storeBranches.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => catalogProductVariants.id, { onDelete: "cascade" }),
+    stockOnHand: integer("stock_on_hand").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("branch_variant_stock_branch_variant_uq").on(
+      table.branchId,
+      table.variantId,
+    ),
+    index("branch_variant_stock_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * POS cash register shifts with integer float, expected cash, and discrepancy (`015-pos-and-branches`).
+ */
+export const posCashRegisters = pgTable(
+  "pos_cash_registers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    branchId: uuid("branch_id")
+      .notNull()
+      .references(() => storeBranches.id, { onDelete: "cascade" }),
+    openedByUserId: uuid("opened_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    closedByUserId: uuid("closed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    status: varchar("status", { length: 16 })
+      .$type<PosRegisterStatus>()
+      .notNull()
+      .default("OPEN"),
+    openingFloatMinor: integer("opening_float_minor").notNull().default(0),
+    expectedCashMinor: integer("expected_cash_minor").notNull().default(0),
+    countedCashMinor: integer("counted_cash_minor"),
+    discrepancyMinor: integer("discrepancy_minor"),
+    notes: text("notes").notNull().default(""),
+    openedAt: timestamp("opened_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("pos_cash_registers_store_branch_idx").on(
+      table.storeId,
+      table.branchId,
+    ),
+  ],
+);
+
+/**
+ * In-person Point-of-Sale receipts (`015-pos-and-branches`).
+ */
+export const posSales = pgTable(
+  "pos_sales",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    branchId: uuid("branch_id")
+      .notNull()
+      .references(() => storeBranches.id, { onDelete: "cascade" }),
+    registerId: uuid("register_id")
+      .notNull()
+      .references(() => posCashRegisters.id, { onDelete: "cascade" }),
+    receiptNumber: varchar("receipt_number", { length: 32 }).notNull(),
+    cashierUserId: uuid("cashier_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    paymentMethod: varchar("payment_method", { length: 24 })
+      .$type<PosPaymentMethod>()
+      .notNull()
+      .default("CASH"),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    itemsJson: jsonb("items_json")
+      .$type<PosSaleLineItem[]>()
+      .notNull()
+      .default([]),
+    subtotalMinor: integer("subtotal_minor").notNull().default(0),
+    totalMinor: integer("total_minor").notNull().default(0),
+    tenderedMinor: integer("tendered_minor").notNull().default(0),
+    changeMinor: integer("change_minor").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("pos_sales_store_receipt_uq").on(
+      table.storeId,
+      table.receiptNumber,
+    ),
+    index("pos_sales_store_idx").on(table.storeId),
   ],
 );

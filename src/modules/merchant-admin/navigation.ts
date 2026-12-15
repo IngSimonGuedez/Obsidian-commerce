@@ -187,6 +187,27 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/b2b/approvals",
         availableInEpic004: true,
       },
+      {
+        id: "pos-terminal",
+        label: "Terminal POS presencial",
+        catalogRef: "POS-01",
+        relativePath: "/pos",
+        availableInEpic004: true,
+      },
+      {
+        id: "pos-registers",
+        label: "Apertura y arqueo de caja",
+        catalogRef: "POS-02",
+        relativePath: "/pos/registers",
+        availableInEpic004: true,
+      },
+      {
+        id: "pos-branches",
+        label: "Sucursales y stock",
+        catalogRef: "POS-03",
+        relativePath: "/pos/branches",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -574,7 +595,8 @@ export function resolveActiveSectionId(
   if (
     sub.startsWith("/orders") ||
     sub.startsWith("/returns") ||
-    sub.startsWith("/b2b")
+    sub.startsWith("/b2b") ||
+    sub.startsWith("/pos")
   ) {
     return "sales";
   }
