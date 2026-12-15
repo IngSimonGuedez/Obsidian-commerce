@@ -382,6 +382,27 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/seo/redirects",
         availableInEpic004: true,
       },
+      {
+        id: "multichannel-hub",
+        label: "Canales y marketplaces",
+        catalogRef: "MCH-01",
+        relativePath: "/channels",
+        availableInEpic004: true,
+      },
+      {
+        id: "multichannel-storefronts",
+        label: "Multi-storefront",
+        catalogRef: "MCH-02",
+        relativePath: "/channels/storefronts",
+        availableInEpic004: true,
+      },
+      {
+        id: "multichannel-developers",
+        label: "Ecosistema API v1",
+        catalogRef: "MCH-03",
+        relativePath: "/channels/developers",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -659,7 +680,11 @@ export function resolveActiveSectionId(
     return "marketing";
   }
 
-  if (sub.startsWith("/storefront") || sub.startsWith("/seo")) {
+  if (
+    sub.startsWith("/storefront") ||
+    sub.startsWith("/seo") ||
+    sub.startsWith("/channels")
+  ) {
     return "storefront";
   }
 

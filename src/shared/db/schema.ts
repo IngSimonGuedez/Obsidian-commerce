@@ -169,6 +169,14 @@ export interface ShipmentTrackingEvent {
 export type AiGenerationKind = "PRODUCT_COPY" | "VISUAL_BRIEF" | "SEO_META";
 export type AiCopyTone = "EDITORIAL" | "CONVERSATIONAL" | "TECHNICAL" | "LUXURY";
 export type AiRecommendationStrategy = "CROSS_SELL" | "UPSELL" | "COMPLEMENTARY";
+export type SalesChannelCode =
+  | "INSTAGRAM_SHOP"
+  | "FACEBOOK_COMMERCE"
+  | "GOOGLE_SHOPPING"
+  | "MERCADO_LIBRE"
+  | "AMAZON_SELLER"
+  | "TIKTOK_SHOP";
+export type SalesChannelStatus = "CONNECTED" | "PAUSED" | "ERROR";
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -2684,5 +2692,83 @@ export const aiRecommendationRules = pgTable(
       table.targetProductId,
     ),
     index("ai_recommendation_rules_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * External Sales Channels & Marketplace Sync Connections (`018-multichannel-and-public-api`).
+ */
+export const multichannelConnections = pgTable(
+  "multichannel_connections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    channelCode: varchar("channel_code", { length: 32 })
+      .$type<SalesChannelCode>()
+      .notNull(),
+    accountHandle: varchar("account_handle", { length: 120 })
+      .notNull()
+      .default(""),
+    status: varchar("status", { length: 24 })
+      .$type<SalesChannelStatus>()
+      .notNull()
+      .default("CONNECTED"),
+    syncIntervalMinutes: integer("sync_interval_minutes").notNull().default(60),
+    syncedProductsCount: integer("synced_products_count").notNull().default(0),
+    lastSyncSummary: varchar("last_sync_summary", { length: 240 })
+      .notNull()
+      .default(""),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("multichannel_connections_store_channel_uq").on(
+      table.storeId,
+      table.channelCode,
+    ),
+  ],
+);
+
+/**
+ * Multi-Storefront regional/headless endpoints scoped per store (`018-multichannel-and-public-api`).
+ */
+export const storeMultiStorefronts = pgTable(
+  "store_multi_storefronts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 120 }).notNull(),
+    handle: varchar("handle", { length: 64 }).notNull(),
+    localeCode: varchar("locale_code", { length: 16 })
+      .$type<SupportedPanelLocale>()
+      .notNull()
+      .default("es-419"),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    themeTemplateId: varchar("theme_template_id", { length: 48 })
+      .notNull()
+      .default("atelier-split"),
+    customHostname: varchar("custom_hostname", { length: 190 }),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_multi_storefronts_store_handle_uq").on(
+      table.storeId,
+      table.handle,
+    ),
+    index("store_multi_storefronts_store_idx").on(table.storeId),
   ],
 );

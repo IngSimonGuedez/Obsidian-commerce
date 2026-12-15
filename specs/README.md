@@ -37,7 +37,7 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 
 ---
 
-## Fase 3 — Competencia Internacional (Activa)
+## Fase 3 — Competencia Internacional (Completada 5/5)
 
 > Consulta el detalle completo en [`docs/roadmap-sdd.md`](../docs/roadmap-sdd.md) y [`docs/page-catalog.md`](../docs/page-catalog.md).
 
@@ -47,4 +47,4 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 | [`015-pos-and-branches`](015-pos-and-branches/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Terminal POS presencial (`/pos`), apertura y arqueo exacto de caja (`/pos/registers`), sucursales físicas y sincronización ACID de stock (`/pos/branches`) |
 | [`016-advanced-logistics`](016-advanced-logistics/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Conectores de transportistas LATAM/globales, etiquetas con peso volumétrico, rastreo sincronizado, portal público `/returns-portal` y transferencias multi-almacén |
 | [`017-commerce-ai`](017-commerce-ai/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Generador IA de descripciones y briefs visuales con cuota por plan, asistente de madurez (`0–100`), predicción entera de demanda SKU y recomendaciones |
-| `018-multichannel-and-public-api` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | Sincronización con Instagram/Facebook, Google Shopping, marketplaces externos, multi-storefront por comercio y ecosistema developer |
+| [`018-multichannel-and-public-api`](018-multichannel-and-public-api/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Sincronización con Instagram/Facebook/Google/Mercado Libre/Amazon/TikTok, multi-storefront por comercio y Public API v1 (`OpenAPI 3.1`) con API Keys SHA-256 |
