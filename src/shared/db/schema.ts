@@ -166,6 +166,9 @@ export interface ShipmentTrackingEvent {
   note: string;
   at: string;
 }
+export type AiGenerationKind = "PRODUCT_COPY" | "VISUAL_BRIEF" | "SEO_META";
+export type AiCopyTone = "EDITORIAL" | "CONVERSATIONAL" | "TECHNICAL" | "LUXURY";
+export type AiRecommendationStrategy = "CROSS_SELL" | "UPSELL" | "COMPLEMENTARY";
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -2597,4 +2600,89 @@ export const logisticsStockTransfers = pgTable(
       .notNull(),
   },
   (table) => [index("logistics_stock_transfers_store_idx").on(table.storeId)],
+);
+
+/**
+ * AI-generated product copy, SEO metadata & visual studio briefs (`017-commerce-ai`).
+ */
+export const aiContentGenerations = pgTable(
+  "ai_content_generations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").references(() => catalogProducts.id, {
+      onDelete: "set null",
+    }),
+    kind: varchar("kind", { length: 24 })
+      .$type<AiGenerationKind>()
+      .notNull()
+      .default("PRODUCT_COPY"),
+    tone: varchar("tone", { length: 24 })
+      .$type<AiCopyTone>()
+      .notNull()
+      .default("EDITORIAL"),
+    locale: varchar("locale", { length: 16 })
+      .$type<SupportedPanelLocale>()
+      .notNull()
+      .default("es-419"),
+    promptSummary: text("prompt_summary").notNull().default(""),
+    generatedTitle: varchar("generated_title", { length: 200 }).notNull(),
+    generatedDescription: text("generated_description").notNull(),
+    generatedVisualPrompt: text("generated_visual_prompt").notNull(),
+    highlightsJson: jsonb("highlights_json")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("ai_content_generations_store_created_idx").on(
+      table.storeId,
+      table.createdAt,
+    ),
+  ],
+);
+
+/**
+ * Store-scoped AI/Merchandising product recommendation rules (`017-commerce-ai`).
+ */
+export const aiRecommendationRules = pgTable(
+  "ai_recommendation_rules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    sourceProductId: uuid("source_product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    targetProductId: uuid("target_product_id")
+      .notNull()
+      .references(() => catalogProducts.id, { onDelete: "cascade" }),
+    strategy: varchar("strategy", { length: 24 })
+      .$type<AiRecommendationStrategy>()
+      .notNull()
+      .default("CROSS_SELL"),
+    priority: integer("priority").notNull().default(1),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("ai_recommendation_rules_store_pair_uq").on(
+      table.storeId,
+      table.sourceProductId,
+      table.targetProductId,
+    ),
+    index("ai_recommendation_rules_store_idx").on(table.storeId),
+  ],
 );

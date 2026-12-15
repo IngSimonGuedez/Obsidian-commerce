@@ -317,6 +317,27 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/marketing/loyalty",
         availableInEpic004: true,
       },
+      {
+        id: "ai-assistant",
+        label: "Asistente IA",
+        catalogRef: "AI-01",
+        relativePath: "/ai",
+        availableInEpic004: true,
+      },
+      {
+        id: "ai-copywriter",
+        label: "Generador IA de contenido",
+        catalogRef: "AI-02",
+        relativePath: "/ai/copywriter",
+        availableInEpic004: true,
+      },
+      {
+        id: "ai-forecast",
+        label: "Predicción y recomendaciones",
+        catalogRef: "AI-03",
+        relativePath: "/ai/forecast",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -634,7 +655,7 @@ export function resolveActiveSectionId(
     return "customers";
   }
 
-  if (sub.startsWith("/marketing")) {
+  if (sub.startsWith("/marketing") || sub.startsWith("/ai")) {
     return "marketing";
   }
 
