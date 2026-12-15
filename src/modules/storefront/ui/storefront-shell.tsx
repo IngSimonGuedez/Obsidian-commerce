@@ -249,6 +249,9 @@ export function StorefrontShell({ bootstrap, children }: StorefrontShellProps) {
             <Link href={`/s/${store.slug}/wholesale`} className="opacity-80 hover:opacity-100">
               Mayoristas B2B
             </Link>
+            <Link href={`/s/${store.slug}/returns-portal`} className="opacity-80 hover:opacity-100">
+              Devoluciones
+            </Link>
           </div>
 
           <div className="flex flex-col gap-2 text-[13px]">

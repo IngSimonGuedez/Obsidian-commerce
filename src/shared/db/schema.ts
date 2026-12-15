@@ -144,6 +144,28 @@ export interface PosSaleLineItem {
   unitPriceMinor: number;
   lineTotalMinor: number;
 }
+export type LogisticsCarrierCode =
+  | "SERVIENTREGA"
+  | "COORDINADORA"
+  | "CHILEXPRESS"
+  | "ESTAFETA"
+  | "OLVA"
+  | "CORREIOS"
+  | "DHL_EXPRESS"
+  | "FEDEX";
+export type ShipmentDirection = "OUTBOUND" | "RETURN";
+export type ShipmentStatus =
+  | "LABEL_CREATED"
+  | "IN_TRANSIT"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "EXCEPTION";
+
+export interface ShipmentTrackingEvent {
+  status: ShipmentStatus;
+  note: string;
+  at: string;
+}
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -2445,4 +2467,134 @@ export const posSales = pgTable(
     ),
     index("pos_sales_store_idx").on(table.storeId),
   ],
+);
+
+/**
+ * Carrier connectors with contract integer rates per store (`016-advanced-logistics`).
+ */
+export const logisticsCarrierConnections = pgTable(
+  "logistics_carrier_connections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    carrierCode: varchar("carrier_code", { length: 32 })
+      .$type<LogisticsCarrierCode>()
+      .notNull(),
+    accountReference: varchar("account_reference", { length: 80 })
+      .notNull()
+      .default(""),
+    mode: varchar("mode", { length: 16 })
+      .$type<PaymentConfigMode>()
+      .notNull()
+      .default("SANDBOX"),
+    baseRateMinor: integer("base_rate_minor").notNull().default(0),
+    per500gMinor: integer("per_500g_minor").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("logistics_carrier_connections_store_carrier_uq").on(
+      table.storeId,
+      table.carrierCode,
+    ),
+  ],
+);
+
+/**
+ * Outbound & return shipments with volumetric billable weight and tracking state machine.
+ */
+export const logisticsShipments = pgTable(
+  "logistics_shipments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id").references(() => storeOrders.id, {
+      onDelete: "set null",
+    }),
+    direction: varchar("direction", { length: 16 })
+      .$type<ShipmentDirection>()
+      .notNull()
+      .default("OUTBOUND"),
+    carrierCode: varchar("carrier_code", { length: 32 })
+      .$type<LogisticsCarrierCode>()
+      .notNull(),
+    originBranchId: uuid("origin_branch_id").references(
+      () => storeBranches.id,
+      { onDelete: "set null" },
+    ),
+    trackingNumber: varchar("tracking_number", { length: 40 })
+      .notNull()
+      .unique(),
+    status: varchar("status", { length: 24 })
+      .$type<ShipmentStatus>()
+      .notNull()
+      .default("LABEL_CREATED"),
+    weightGrams: integer("weight_grams").notNull().default(0),
+    lengthCm: integer("length_cm").notNull().default(0),
+    widthCm: integer("width_cm").notNull().default(0),
+    heightCm: integer("height_cm").notNull().default(0),
+    billableWeightGrams: integer("billable_weight_grams").notNull().default(0),
+    rateMinor: integer("rate_minor").notNull().default(0),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    recipientName: varchar("recipient_name", { length: 160 })
+      .notNull()
+      .default(""),
+    destinationJson: jsonb("destination_json").$type<ShippingAddressSnapshot | null>(),
+    returnReason: varchar("return_reason", { length: 400 }),
+    eventsJson: jsonb("events_json")
+      .$type<ShipmentTrackingEvent[]>()
+      .notNull()
+      .default([]),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("logistics_shipments_store_idx").on(table.storeId),
+    index("logistics_shipments_order_idx").on(table.orderId),
+  ],
+);
+
+/**
+ * Inter-warehouse stock transfers preserving unified catalog stock (`016-advanced-logistics`).
+ */
+export const logisticsStockTransfers = pgTable(
+  "logistics_stock_transfers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    fromBranchId: uuid("from_branch_id")
+      .notNull()
+      .references(() => storeBranches.id, { onDelete: "cascade" }),
+    toBranchId: uuid("to_branch_id")
+      .notNull()
+      .references(() => storeBranches.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => catalogProductVariants.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("logistics_stock_transfers_store_idx").on(table.storeId)],
 );

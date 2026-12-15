@@ -208,6 +208,34 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/pos/branches",
         availableInEpic004: true,
       },
+      {
+        id: "logistics-shipments",
+        label: "Etiquetas y rastreo",
+        catalogRef: "LOG-01",
+        relativePath: "/logistics",
+        availableInEpic004: true,
+      },
+      {
+        id: "logistics-carriers",
+        label: "Transportistas",
+        catalogRef: "LOG-02",
+        relativePath: "/logistics/carriers",
+        availableInEpic004: true,
+      },
+      {
+        id: "logistics-warehouses",
+        label: "Multi-almacén",
+        catalogRef: "LOG-03",
+        relativePath: "/logistics/warehouses",
+        availableInEpic004: true,
+      },
+      {
+        id: "logistics-returns",
+        label: "Logística inversa",
+        catalogRef: "LOG-04",
+        relativePath: "/logistics/returns",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -596,7 +624,8 @@ export function resolveActiveSectionId(
     sub.startsWith("/orders") ||
     sub.startsWith("/returns") ||
     sub.startsWith("/b2b") ||
-    sub.startsWith("/pos")
+    sub.startsWith("/pos") ||
+    sub.startsWith("/logistics")
   ) {
     return "sales";
   }
