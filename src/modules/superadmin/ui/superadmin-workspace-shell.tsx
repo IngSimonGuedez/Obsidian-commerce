@@ -15,6 +15,8 @@ import {
   Lock,
   LogOut,
   Menu,
+  Palette,
+  Server,
   Settings,
   ShieldCheck,
   Store,
@@ -116,6 +118,18 @@ const SUPERADMIN_CHAPTERS: ReadonlyArray<{
         label: "CMS de la plataforma",
         href: "/admin/cms",
         icon: FileText,
+      },
+      {
+        id: "themes",
+        label: "Plantillas globales",
+        href: "/admin/themes",
+        icon: Palette,
+      },
+      {
+        id: "providers",
+        label: "Pasarelas y proveedores",
+        href: "/admin/providers",
+        icon: Server,
       },
       {
         id: "settings",

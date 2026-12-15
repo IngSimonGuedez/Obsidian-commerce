@@ -24,10 +24,26 @@ export function classifyRequestSurface(params: {
   host: string;
   pathname: string;
   rootDomain: string;
+  customDomainHostMap?: ReadonlyMap<string, string>;
 }): ClassifiedSurface {
   const hostname = stripPort(params.host);
   const rootHostname = stripPort(params.rootDomain);
   const path = params.pathname.startsWith("/") ? params.pathname : `/${params.pathname}`;
+
+  // 0. Verified Custom Domain resolution (`#070` — e.g. `tienda.casabruma.co` -> `BUYER_STOREFRONT`)
+  if (
+    params.customDomainHostMap &&
+    hostname &&
+    hostname !== rootHostname &&
+    hostname !== `www.${rootHostname}` &&
+    hostname !== `app.${rootHostname}` &&
+    hostname !== `admin.${rootHostname}`
+  ) {
+    const mappedSlug = params.customDomainHostMap.get(hostname);
+    if (mappedSlug && !RESERVED_STORE_SLUGS.has(mappedSlug)) {
+      return { surface: "BUYER_STOREFRONT", storeSlug: mappedSlug };
+    }
+  }
 
   // 1. Dedicated Superadmin subdomain (`admin.obsidian.app` or `admin.localhost`)
   if (hostname === `admin.${rootHostname}`) {

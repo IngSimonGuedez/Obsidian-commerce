@@ -32,7 +32,7 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 |-------|------------------|------------------|---------------------|------------------|
 | [`010-marketing-and-promotions`](010-marketing-and-promotions/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Cupones de tienda (`#051`), promociones (`#052`), carritos abandonados (`#053`), campañas (`#054`), fidelización (`#055`), segmentos (`#048`), reseñas (`#049`), devoluciones Kardex (`#044`), favoritos/cuenta comprador (`#099`, `#106`, `#109`) y cupones SaaS (`#124`) |
 | [`011-analytics-and-reports`](011-analytics-and-reports/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Reportes avanzados de ventas/productos/pedidos/clientes/conversión (`#071`–`#075`), importador/exportador CSV ACID (`#038`), centro de ayuda (`#089`), CMS comercial (`#132` → `#007`, `#009`) y reportes financieros SaaS (`#123`, `#137`) |
-| `012-internationalization-and-domains` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | Dominios propios SSL, multidioma, multimoneda activa, zonas de envío, plantillas globales y SEO avanzado |
+| [`012-internationalization-and-domains`](012-internationalization-and-domains/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Dominios propios SSL (`#070`), multimoneda BigInt (`#068`), idiomas (`#069`), zonas de envío (`#066`), marcas (`#035`), banners (`#061`), SEO/redirects 301 (`#077`–`#078`), plantillas/proveedores globales (`#127`, `#134`), galería `#004`, comparativa `#006`, demo `#012`, DPA `#016` y clave comprador `#105` |
 | `013-apps-webhooks-and-rbac` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | 2FA, invitaciones y RBAC granular de equipos, marketplace de apps, webhooks/API privada, anuncios y monitoreo |
 
 ---

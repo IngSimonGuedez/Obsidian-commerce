@@ -74,6 +74,13 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         availableInEpic004: true,
       },
       {
+        id: "brands",
+        label: "Marcas",
+        catalogRef: "#035",
+        relativePath: "/brands",
+        availableInEpic004: true,
+      },
+      {
         id: "variants",
         label: "Variantes y SKUs",
         catalogRef: "#036",
@@ -249,6 +256,27 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/storefront/editor?tab=seo",
         availableInEpic004: true,
       },
+      {
+        id: "storefront-media",
+        label: "Banners y multimedia",
+        catalogRef: "#061",
+        relativePath: "/storefront/media",
+        availableInEpic004: true,
+      },
+      {
+        id: "seo-metadata",
+        label: "Metadatos y URLs SEO",
+        catalogRef: "#077",
+        relativePath: "/seo/metadata",
+        availableInEpic004: true,
+      },
+      {
+        id: "seo-redirects",
+        label: "Redirecciones y sitemap",
+        catalogRef: "#078",
+        relativePath: "/seo/redirects",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -342,10 +370,38 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         availableInEpic004: true,
       },
       {
+        id: "settings-shipping-zones",
+        label: "Zonas de envío",
+        catalogRef: "#066",
+        relativePath: "/settings/shipping-zones",
+        availableInEpic004: true,
+      },
+      {
         id: "settings-taxes",
         label: "Impuestos",
         catalogRef: "#067",
         relativePath: "/settings/taxes",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-currencies",
+        label: "Monedas",
+        catalogRef: "#068",
+        relativePath: "/settings/currencies",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-languages",
+        label: "Idiomas y traducciones",
+        catalogRef: "#069",
+        relativePath: "/settings/languages",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-domains",
+        label: "Dominios personalizados",
+        catalogRef: "#070",
+        relativePath: "/settings/domains",
         availableInEpic004: true,
       },
       {
@@ -431,6 +487,7 @@ export function resolveActiveSectionId(
   if (
     sub.startsWith("/products") ||
     sub.startsWith("/categories") ||
+    sub.startsWith("/brands") ||
     sub.startsWith("/variants") ||
     sub.startsWith("/inventory")
   ) {
@@ -449,7 +506,7 @@ export function resolveActiveSectionId(
     return "marketing";
   }
 
-  if (sub.startsWith("/storefront")) {
+  if (sub.startsWith("/storefront") || sub.startsWith("/seo")) {
     return "storefront";
   }
 

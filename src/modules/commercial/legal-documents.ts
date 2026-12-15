@@ -2,6 +2,7 @@ export type LegalDocumentSlug =
   | "terms"
   | "privacy"
   | "cookies"
+  | "dpa"
   | "acceptable-use";
 
 export interface LegalDocumentSection {
@@ -169,11 +170,50 @@ export const COMMERCIAL_LEGAL_DOCUMENTS: Record<
       },
     ],
   },
+  dpa: {
+    slug: "dpa",
+    catalogCode: "#016",
+    title: "Acuerdo de tratamiento de datos personales (DPA Internacional)",
+    summary:
+      "Contrato regulatorio entre el Comerciante (Responsable) y OBSIDIAN Commerce (Encargado) para cumplimiento en Latinoamérica, LGPD, RGPD y comercio transfronterizo.",
+    version: "v1.0",
+    effectiveDate: "14 de diciembre de 2026",
+    sections: [
+      {
+        id: "alcance-encargo",
+        heading: "1. Objeto del encargo y aislamiento por comercio",
+        paragraphs: [
+          "El presente Acuerdo de Tratamiento de Datos (Data Processing Addendum) regula el procesamiento tecnológico que OBSIDIAN realiza por cuenta exclusiva del Comerciante sobre los datos personales de sus compradores, pedidos y direcciones de entrega.",
+          "Toda fila operativa persiste vinculada de forma innegociable al identificador único store_id del comercio, impidiendo cualquier mezcla, perfilamiento cruzado o cesión comercial entre tiendas distintas.",
+        ],
+      },
+      {
+        id: "medidas-tecnicas",
+        heading: "2. Medidas técnicas y criptográficas obligatorias",
+        paragraphs: [
+          "OBSIDIAN aplica cifrado en tránsito TLS 1.3, derivación de credenciales mediante scrypt, sesiones opacas hasheadas con SHA-256, tokenización externa PCI-DSS para instrumentos de pago y bitácora inmutable audit_logs con redacción automática de campos sensibles.",
+        ],
+        bullets: [
+          "Notificación documentada ante cualquier incidente de seguridad relevante dentro de las 48 horas siguientes a su confirmación.",
+          "Asistencia técnica para atender solicitudes de acceso, rectificación o eliminación presentadas por compradores del comercio.",
+        ],
+      },
+      {
+        id: "subencargados-retencion",
+        heading: "3. Subencargados de infraestructura y restitución de datos",
+        paragraphs: [
+          "Los subencargados autorizados se limitan a proveedores certificados de alojamiento de base de datos, red de entrega TLS/SSL y pasarelas financieras activadas expresamente por el Comerciante.",
+          "Al término de la suscripción, el Comerciante dispone de herramientas de exportación CSV estructurada para recuperar su catálogo e historial antes de solicitar el borrado definitivo de su instancia.",
+        ],
+      },
+    ],
+  },
 };
 
 export const COMMERCIAL_LEGAL_LIST: readonly LegalDocumentSpec[] = [
   COMMERCIAL_LEGAL_DOCUMENTS.terms,
   COMMERCIAL_LEGAL_DOCUMENTS.privacy,
   COMMERCIAL_LEGAL_DOCUMENTS.cookies,
+  COMMERCIAL_LEGAL_DOCUMENTS.dpa,
   COMMERCIAL_LEGAL_DOCUMENTS["acceptable-use"],
 ];

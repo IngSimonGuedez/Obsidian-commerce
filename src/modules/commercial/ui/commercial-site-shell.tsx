@@ -11,10 +11,12 @@ export type CommercialNavKey =
   | "home"
   | "features"
   | "how-it-works"
+  | "templates"
   | "pricing"
   | "customers"
   | "blog"
   | "faq"
+  | "demo"
   | "contact"
   | "legal";
 
@@ -32,10 +34,11 @@ const NAV_LINKS: ReadonlyArray<{
   { key: "home", label: "Inicio", href: "/" },
   { key: "features", label: "Funcionalidades", href: "/features" },
   { key: "how-it-works", label: "Cómo funciona", href: "/how-it-works" },
+  { key: "templates", label: "Plantillas", href: "/templates" },
   { key: "pricing", label: "Precios", href: "/pricing" },
   { key: "customers", label: "Casos de éxito", href: "/customers" },
   { key: "blog", label: "Blog", href: "/blog" },
-  { key: "faq", label: "Preguntas frecuentes", href: "/faq" },
+  { key: "demo", label: "Demo", href: "/demo" },
   { key: "contact", label: "Contacto", href: "/contact" },
 ];
 
@@ -216,6 +219,18 @@ export function CommercialSiteShell({
                 Planes y precios USD
               </Link>
               <Link
+                href="/pricing/compare"
+                className="text-[var(--text-header-muted)] hover:text-white transition-colors"
+              >
+                Comparativa de planes
+              </Link>
+              <Link
+                href="/templates"
+                className="text-[var(--text-header-muted)] hover:text-white transition-colors"
+              >
+                Plantillas oficiales
+              </Link>
+              <Link
                 href="/customers"
                 className="text-[var(--text-header-muted)] hover:text-white transition-colors"
               >
@@ -250,6 +265,12 @@ export function CommercialSiteShell({
                 Contacto comercial
               </Link>
               <Link
+                href="/demo"
+                className="text-[var(--text-header-muted)] hover:text-white transition-colors"
+              >
+                Solicitar demostración
+              </Link>
+              <Link
                 href="/auth/login"
                 className="text-[var(--text-header-muted)] hover:text-white transition-colors"
               >
@@ -282,6 +303,12 @@ export function CommercialSiteShell({
                 className="text-[var(--text-header-muted)] hover:text-white transition-colors"
               >
                 Política de cookies
+              </Link>
+              <Link
+                href="/legal/dpa"
+                className="text-[var(--text-header-muted)] hover:text-white transition-colors"
+              >
+                Acuerdo de datos (DPA)
               </Link>
               <Link
                 href="/legal/acceptable-use"

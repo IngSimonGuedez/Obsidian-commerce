@@ -95,6 +95,18 @@ export type SaasCmsEntryStatus = "DRAFT" | "PUBLISHED";
 export type CatalogCsvDuplicateStrategy =
   | "REJECT_DUPLICATES"
   | "SKIP_EXISTING";
+export type CustomDomainSslStatus = "PENDING_DNS" | "ACTIVE_SSL";
+export type CurrencyRoundingMode = "EXACT" | "NEAREST_UNIT";
+export type MediaBannerPlacement =
+  | "HERO_PRIMARY"
+  | "COLLECTION_STRIP"
+  | "ANNOUNCEMENT_PROMO";
+export type GlobalProviderCategory =
+  | "PAYMENTS"
+  | "EMAIL"
+  | "DNS_SSL"
+  | "STORAGE";
+export type GlobalProviderStatus = "OPERATIONAL" | "DEGRADED" | "DISABLED";
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -1501,3 +1513,322 @@ export const catalogImportJobs = pgTable(
     ),
   ],
 );
+
+/**
+ * Per-store custom domains & automated DNS/SSL verification (`#070` · Epic 012 `RF-01`, `CB-01`, `CB-02`).
+ */
+export const storeCustomDomains = pgTable(
+  "store_custom_domains",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    hostname: varchar("hostname", { length: 190 }).notNull().unique(),
+    verificationToken: varchar("verification_token", { length: 80 }).notNull(),
+    dnsTarget: varchar("dns_target", { length: 160 })
+      .notNull()
+      .default("cname.obsidian.commerce"),
+    sslStatus: varchar("ssl_status", { length: 24 })
+      .$type<CustomDomainSslStatus>()
+      .notNull()
+      .default("PENDING_DNS"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_custom_domains_store_idx").on(table.storeId)],
+);
+
+/**
+ * Secondary presentation/checkout currencies per store using integer `rate_micros` (`#068` · Epic 012 `RF-02`).
+ */
+export const storeCurrencyConfigs = pgTable(
+  "store_currency_configs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    rateMicros: integer("rate_micros").notNull().default(1000000),
+    roundingMode: varchar("rounding_mode", { length: 24 })
+      .$type<CurrencyRoundingMode>()
+      .notNull()
+      .default("EXACT"),
+    isEnabled: boolean("is_enabled").notNull().default(true),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_currency_configs_store_code_uq").on(
+      table.storeId,
+      table.currencyCode,
+    ),
+  ],
+);
+
+/**
+ * Published storefront locales & key-value catalog translations per store (`#069` · Epic 012 `RF-02`).
+ */
+export const storeLanguageConfigs = pgTable(
+  "store_language_configs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    localeCode: varchar("locale_code", { length: 16 })
+      .$type<SupportedPanelLocale>()
+      .notNull(),
+    label: varchar("label", { length: 64 }).notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    isPublished: boolean("is_published").notNull().default(true),
+    translationsJson: jsonb("translations_json")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_language_configs_store_locale_uq").on(
+      table.storeId,
+      table.localeCode,
+    ),
+  ],
+);
+
+/**
+ * Geographic shipping zones by country/region per store (`#066` · Epic 012 `RF-03`).
+ */
+export const storeShippingZones = pgTable(
+  "store_shipping_zones",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 120 }).notNull(),
+    countryCodes: jsonb("country_codes")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    regionPattern: varchar("region_pattern", { length: 160 })
+      .notNull()
+      .default("*"),
+    baseRateMinor: integer("base_rate_minor").notNull().default(0),
+    freeOverMinor: integer("free_over_minor"),
+    estimatedMinDays: integer("estimated_min_days").notNull().default(2),
+    estimatedMaxDays: integer("estimated_max_days").notNull().default(6),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_shipping_zones_store_idx").on(table.storeId)],
+);
+
+/**
+ * Dedicated store catalog brands & manufacturers directory (`#035` · Epic 012 `RF-03`).
+ */
+export const storeCatalogBrands = pgTable(
+  "store_catalog_brands",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    originCountry: varchar("origin_country", { length: 2 })
+      .notNull()
+      .default("CO"),
+    storyExcerpt: varchar("story_excerpt", { length: 280 })
+      .notNull()
+      .default(""),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_catalog_brands_store_slug_uq").on(
+      table.storeId,
+      table.slug,
+    ),
+  ],
+);
+
+/**
+ * Promotional sliders & media banner assets per store (`#061` · Epic 012 `RF-03`).
+ */
+export const storeMediaBanners = pgTable(
+  "store_media_banners",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 160 }).notNull(),
+    subtitle: varchar("subtitle", { length: 240 }).notNull().default(""),
+    imageUrl: text("image_url").notNull(),
+    ctaLabel: varchar("cta_label", { length: 80 })
+      .notNull()
+      .default("Explorar colección"),
+    ctaHref: varchar("cta_href", { length: 200 }).notNull().default("/catalog"),
+    placement: varchar("placement", { length: 32 })
+      .$type<MediaBannerPlacement>()
+      .notNull()
+      .default("HERO_PRIMARY"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("store_media_banners_store_sort_idx").on(
+      table.storeId,
+      table.sortOrder,
+    ),
+  ],
+);
+
+/**
+ * Advanced SEO metadata templates & canonical indexing rules per store (`#077` · Epic 012 `RF-04`).
+ */
+export const storeSeoSettings = pgTable("store_seo_settings", {
+  storeId: uuid("store_id")
+    .primaryKey()
+    .references(() => stores.id, { onDelete: "cascade" }),
+  productTitleTemplate: varchar("product_title_template", { length: 160 })
+    .notNull()
+    .default("{{product_title}} — {{store_name}}"),
+  categoryTitleTemplate: varchar("category_title_template", { length: 160 })
+    .notNull()
+    .default("{{category_name}} | Catálogo {{store_name}}"),
+  canonicalDomainPreference: varchar("canonical_domain_preference", {
+    length: 24,
+  })
+    .notNull()
+    .default("CUSTOM_IF_ACTIVE"),
+  robotsPolicy: varchar("robots_policy", { length: 40 })
+    .notNull()
+    .default("INDEX_FOLLOW"),
+  structuredDataEnabled: boolean("structured_data_enabled")
+    .notNull()
+    .default(true),
+  twitterCardStyle: varchar("twitter_card_style", { length: 32 })
+    .notNull()
+    .default("SUMMARY_LARGE_IMAGE"),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Store-scoped HTTP 301/302 URL redirect rules (`#078` · Epic 012 `RF-04`, `CB-03`).
+ */
+export const storeSeoRedirects = pgTable(
+  "store_seo_redirects",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    sourcePath: varchar("source_path", { length: 240 }).notNull(),
+    targetPath: varchar("target_path", { length: 240 }).notNull(),
+    httpCode: smallint("http_code").notNull().default(301),
+    hitsCount: integer("hits_count").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_seo_redirects_store_source_uq").on(
+      table.storeId,
+      table.sourcePath,
+    ),
+  ],
+);
+
+/**
+ * Store-isolated buyer password recovery tokens (`#105` · Epic 012 `CB-04`).
+ */
+export const storeBuyerPasswordResets = pgTable(
+  "store_buyer_password_resets",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => storeCustomers.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("store_buyer_password_resets_store_idx").on(
+      table.storeId,
+      table.customerId,
+    ),
+  ],
+);
+
+/**
+ * Global Storefront Theme Catalog governed by Superadmin (`#127` -> `#004` `/templates`).
+ */
+export const saasGlobalThemes = pgTable("saas_global_themes", {
+  templateId: varchar("template_id", { length: 48 }).primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  tagline: varchar("tagline", { length: 240 }).notNull(),
+  idealFor: varchar("ideal_for", { length: 180 }).notNull(),
+  minPlanTier: varchar("min_plan_tier", { length: 24 })
+    .$type<SaasPlanTier>()
+    .notNull()
+    .default("FREE"),
+  previewImageUrl: text("preview_image_url").notNull(),
+  accentHex: varchar("accent_hex", { length: 16 }).notNull().default("#0787A4"),
+  isActive: boolean("is_active").notNull().default(true),
+  isFeatured: boolean("is_featured").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Global SaaS Infrastructure & Payment Providers Registry governed by Superadmin (`#134`).
+ */
+export const saasGlobalProviders = pgTable("saas_global_providers", {
+  providerCode: varchar("provider_code", { length: 48 }).primaryKey(),
+  category: varchar("category", { length: 24 })
+    .$type<GlobalProviderCategory>()
+    .notNull(),
+  displayName: varchar("display_name", { length: 140 }).notNull(),
+  regionScope: varchar("region_scope", { length: 80 }).notNull(),
+  mode: varchar("mode", { length: 16 })
+    .$type<PaymentConfigMode>()
+    .notNull()
+    .default("SANDBOX"),
+  status: varchar("status", { length: 24 })
+    .$type<GlobalProviderStatus>()
+    .notNull()
+    .default("OPERATIONAL"),
+  endpointHint: varchar("endpoint_hint", { length: 200 }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
