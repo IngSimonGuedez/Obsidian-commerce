@@ -112,6 +112,27 @@ export type MarketplaceAppApprovalStatus = "APPROVED" | "PENDING" | "SUSPENDED";
 export type StoreInstalledAppStatus = "ACTIVE" | "PAUSED";
 export type AnnouncementSeverity = "INFO" | "WARNING" | "CRITICAL";
 export type SecurityBlockSeverity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+export type B2bPaymentTerms = "PREPAID" | "NET_15" | "NET_30" | "NET_60";
+export type B2bCompanyApprovalStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "SUSPENDED";
+export type B2bRfqStatus =
+  | "SUBMITTED"
+  | "QUOTED"
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "REJECTED";
+
+export interface B2bRfqLineItem {
+  variantId: string;
+  sku: string;
+  title: string;
+  quantity: number;
+  retailUnitMinor: number;
+  wholesaleUnitMinor: number;
+}
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -2097,3 +2118,174 @@ export const saasSecurityBlocks = pgTable("saas_security_blocks", {
     .defaultNow()
     .notNull(),
 });
+
+/**
+ * B2B Wholesale Price Lists isolated per store (`014-b2b-wholesale`).
+ */
+export const b2bPriceLists = pgTable(
+  "b2b_price_lists",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 120 }).notNull(),
+    code: varchar("code", { length: 48 }).notNull(),
+    discountBasisPoints: integer("discount_basis_points")
+      .notNull()
+      .default(1500),
+    minOrderAmountMinor: integer("min_order_amount_minor")
+      .notNull()
+      .default(0),
+    paymentTerms: varchar("payment_terms", { length: 24 })
+      .$type<B2bPaymentTerms>()
+      .notNull()
+      .default("PREPAID"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("b2b_price_lists_store_code_uq").on(table.storeId, table.code),
+    index("b2b_price_lists_store_idx").on(table.storeId),
+  ],
+);
+
+/**
+ * B2B Volume Pricing Tiers (global to a price list or scoped to a specific SKU variant).
+ */
+export const b2bVolumeTiers = pgTable(
+  "b2b_volume_tiers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    priceListId: uuid("price_list_id")
+      .notNull()
+      .references(() => b2bPriceLists.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id").references(() => catalogProductVariants.id, {
+      onDelete: "cascade",
+    }),
+    minQuantity: integer("min_quantity").notNull(),
+    unitPriceMinor: integer("unit_price_minor"),
+    discountBasisPoints: integer("discount_basis_points")
+      .notNull()
+      .default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("b2b_volume_tiers_store_list_idx").on(
+      table.storeId,
+      table.priceListId,
+    ),
+  ],
+);
+
+/**
+ * B2B Wholesale Corporate Accounts with credit limits & approval thresholds (`014-b2b-wholesale`).
+ */
+export const b2bCompanyAccounts = pgTable(
+  "b2b_company_accounts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    companyName: varchar("company_name", { length: 180 }).notNull(),
+    taxId: varchar("tax_id", { length: 64 }).notNull(),
+    contactName: varchar("contact_name", { length: 160 }).notNull(),
+    contactEmail: varchar("contact_email", { length: 255 }).notNull(),
+    contactPhone: varchar("contact_phone", { length: 48 }),
+    priceListId: uuid("price_list_id").references(() => b2bPriceLists.id, {
+      onDelete: "set null",
+    }),
+    creditLimitMinor: integer("credit_limit_minor").notNull().default(0),
+    creditUsedMinor: integer("credit_used_minor").notNull().default(0),
+    approvalStatus: varchar("approval_status", { length: 24 })
+      .$type<B2bCompanyApprovalStatus>()
+      .notNull()
+      .default("PENDING"),
+    requiresOrderApproval: boolean("requires_order_approval")
+      .notNull()
+      .default(true),
+    orderApprovalThresholdMinor: integer("order_approval_threshold_minor")
+      .notNull()
+      .default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("b2b_company_accounts_store_email_uq").on(
+      table.storeId,
+      table.contactEmail,
+    ),
+    uniqueIndex("b2b_company_accounts_store_tax_uq").on(
+      table.storeId,
+      table.taxId,
+    ),
+  ],
+);
+
+/**
+ * B2B Request-for-Quote (RFQ) & Corporate Approval Workflow (`014-b2b-wholesale`).
+ */
+export const b2bRfqQuotes = pgTable(
+  "b2b_rfq_quotes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    quoteNumber: varchar("quote_number", { length: 32 }).notNull(),
+    companyAccountId: uuid("company_account_id").references(
+      () => b2bCompanyAccounts.id,
+      { onDelete: "set null" },
+    ),
+    companyName: varchar("company_name", { length: 180 }).notNull(),
+    requesterName: varchar("requester_name", { length: 160 }).notNull(),
+    requesterEmail: varchar("requester_email", { length: 255 }).notNull(),
+    currencyCode: varchar("currency_code", { length: 3 })
+      .notNull()
+      .references(() => currencies.code),
+    status: varchar("status", { length: 24 })
+      .$type<B2bRfqStatus>()
+      .notNull()
+      .default("SUBMITTED"),
+    paymentTerms: varchar("payment_terms", { length: 24 })
+      .$type<B2bPaymentTerms>()
+      .notNull()
+      .default("PREPAID"),
+    itemsJson: jsonb("items_json")
+      .$type<B2bRfqLineItem[]>()
+      .notNull()
+      .default([]),
+    retailSubtotalMinor: integer("retail_subtotal_minor").notNull().default(0),
+    wholesaleTotalMinor: integer("wholesale_total_minor").notNull().default(0),
+    notes: text("notes").notNull().default(""),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
+    approvedByUserId: uuid("approved_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("b2b_rfq_quotes_store_num_uq").on(
+      table.storeId,
+      table.quoteNumber,
+    ),
+    index("b2b_rfq_quotes_store_idx").on(table.storeId),
+  ],
+);

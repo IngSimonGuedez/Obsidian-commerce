@@ -37,8 +37,14 @@ Cada subcarpeta contiene exactamente tres artefactos gobernados por distintos ro
 
 ---
 
-## Fases Futuras Planificadas (Se crearán al iniciar cada fase)
+## Fase 3 — Competencia Internacional (Activa)
 
-> Consulta el detalle completo y mapeo de las 138 páginas en [`docs/roadmap-sdd.md`](../docs/roadmap-sdd.md) y [`docs/page-catalog.md`](../docs/page-catalog.md).
+> Consulta el detalle completo en [`docs/roadmap-sdd.md`](../docs/roadmap-sdd.md) y [`docs/page-catalog.md`](../docs/page-catalog.md).
 
-- **Fase 3 — Competencia Internacional:** `014-b2b-wholesale` · `015-pos-and-branches` · `016-advanced-logistics` · `017-commerce-ai` · `018-multichannel-and-public-api`
+| Épica | Estado `spec.md` | Estado `plan.md` | Progreso `tasks.md` | Alcance Resumido |
+|-------|------------------|------------------|---------------------|------------------|
+| [`014-b2b-wholesale`](014-b2b-wholesale/spec.md) | 🟢 `APROBADO` | 🟢 `APROBADO` | ✅ `4 / 4` | Listas de precios mayoristas (`NET_15/30/60`), escalas enteras por volumen, cuentas empresariales con cupo de crédito, cotizaciones RFQ, flujos de aprobación y portal `/s/[storeSlug]/wholesale` |
+| `015-pos-and-branches` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | Punto de Venta (POS) presencial, apertura/arqueo de caja, sucursales y sincronización unificada de stock |
+| `016-advanced-logistics` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | Conectores directos con transportistas, etiquetas automáticas, portal de devoluciones y gestión multi-almacén |
+| `017-commerce-ai` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | Generación IA de descripciones y recursos visuales, asistente inteligente de configuración, análisis predictivo y recomendaciones |
+| `018-multichannel-and-public-api` | ⚪ Pendiente | ⚪ Pendiente | `0 / —` | Sincronización con Instagram/Facebook, Google Shopping, marketplaces externos, multi-storefront por comercio y ecosistema developer |

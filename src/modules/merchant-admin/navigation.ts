@@ -159,6 +159,34 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/returns",
         availableInEpic004: true,
       },
+      {
+        id: "b2b-accounts",
+        label: "Cuentas B2B mayoristas",
+        catalogRef: "B2B-01",
+        relativePath: "/b2b",
+        availableInEpic004: true,
+      },
+      {
+        id: "b2b-price-lists",
+        label: "Listas y volumen B2B",
+        catalogRef: "B2B-02",
+        relativePath: "/b2b/price-lists",
+        availableInEpic004: true,
+      },
+      {
+        id: "b2b-quotes",
+        label: "Cotizaciones (RFQ)",
+        catalogRef: "B2B-03",
+        relativePath: "/b2b/quotes",
+        availableInEpic004: true,
+      },
+      {
+        id: "b2b-approvals",
+        label: "Flujos de aprobación B2B",
+        catalogRef: "B2B-04",
+        relativePath: "/b2b/approvals",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -543,7 +571,11 @@ export function resolveActiveSectionId(
     return "catalog";
   }
 
-  if (sub.startsWith("/orders") || sub.startsWith("/returns")) {
+  if (
+    sub.startsWith("/orders") ||
+    sub.startsWith("/returns") ||
+    sub.startsWith("/b2b")
+  ) {
     return "sales";
   }
 
