@@ -107,6 +107,11 @@ export type GlobalProviderCategory =
   | "DNS_SSL"
   | "STORAGE";
 export type GlobalProviderStatus = "OPERATIONAL" | "DEGRADED" | "DISABLED";
+export type TeamInvitationStatus = "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED";
+export type MarketplaceAppApprovalStatus = "APPROVED" | "PENDING" | "SUSPENDED";
+export type StoreInstalledAppStatus = "ACTIVE" | "PAUSED";
+export type AnnouncementSeverity = "INFO" | "WARNING" | "CRITICAL";
+export type SecurityBlockSeverity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 
 export interface BuyerSavedAddress extends ShippingAddressSnapshot {
   id: string;
@@ -1829,6 +1834,266 @@ export const saasGlobalProviders = pgTable("saas_global_providers", {
     .default("OPERATIONAL"),
   endpointHint: varchar("endpoint_hint", { length: 200 }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * User Two-Factor Authentication (TOTP RFC 6238 + hashed backup codes) (`#023`).
+ */
+export const userTwoFactor = pgTable("user_two_factor", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  secretBase32: varchar("secret_base32", { length: 64 }).notNull(),
+  isEnabled: boolean("is_enabled").notNull().default(false),
+  backupCodesHashes: jsonb("backup_codes_hashes")
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  enabledAt: timestamp("enabled_at", { withTimezone: true }),
+  lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Granular per-store RBAC permission matrix (`#083`).
+ */
+export const storeRolePermissions = pgTable(
+  "store_role_permissions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    role: varchar("role", { length: 24 }).$type<StoreMemberRole>().notNull(),
+    permissionsJson: jsonb("permissions_json")
+      .$type<Record<string, boolean>>()
+      .notNull()
+      .default({}),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_role_permissions_store_role_uq").on(
+      table.storeId,
+      table.role,
+    ),
+  ],
+);
+
+/**
+ * Team member invitations with SHA-256 token digests (`#024`, `#025`, `#084`).
+ */
+export const storeTeamInvitations = pgTable(
+  "store_team_invitations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    email: varchar("email", { length: 255 }).notNull(),
+    role: varchar("role", { length: 24 })
+      .$type<StoreMemberRole>()
+      .notNull()
+      .default("STAFF"),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    status: varchar("status", { length: 24 })
+      .$type<TeamInvitationStatus>()
+      .notNull()
+      .default("PENDING"),
+    invitedByUserId: uuid("invited_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_team_invitations_store_idx").on(table.storeId)],
+);
+
+/**
+ * Global SaaS Marketplace Applications governed by Superadmin (`#126`, `#008`, `#079`).
+ */
+export const saasMarketplaceApps = pgTable("saas_marketplace_apps", {
+  appSlug: varchar("app_slug", { length: 64 }).primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  category: varchar("category", { length: 40 }).notNull(),
+  developer: varchar("developer", { length: 120 }).notNull(),
+  summary: varchar("summary", { length: 320 }).notNull(),
+  scopes: jsonb("scopes").$type<string[]>().notNull().default([]),
+  approvalStatus: varchar("approval_status", { length: 24 })
+    .$type<MarketplaceAppApprovalStatus>()
+    .notNull()
+    .default("APPROVED"),
+  isFeatured: boolean("is_featured").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Store-installed Marketplace Apps isolated per tenant (`#079`, `#080`).
+ */
+export const storeInstalledApps = pgTable(
+  "store_installed_apps",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    appSlug: varchar("app_slug", { length: 64 })
+      .notNull()
+      .references(() => saasMarketplaceApps.appSlug, { onDelete: "cascade" }),
+    status: varchar("status", { length: 24 })
+      .$type<StoreInstalledAppStatus>()
+      .notNull()
+      .default("ACTIVE"),
+    configJson: jsonb("config_json")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    installedByUserId: uuid("installed_by_user_id").references(
+      () => users.id,
+      { onDelete: "set null" },
+    ),
+    installedAt: timestamp("installed_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("store_installed_apps_store_slug_uq").on(
+      table.storeId,
+      table.appSlug,
+    ),
+  ],
+);
+
+/**
+ * Private Store API Keys storing only SHA-256 digest and display prefix (`#081`).
+ */
+export const storeApiKeys = pgTable(
+  "store_api_keys",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    label: varchar("label", { length: 120 }).notNull(),
+    keyPrefix: varchar("key_prefix", { length: 24 }).notNull(),
+    keyHash: varchar("key_hash", { length: 64 }).notNull().unique(),
+    scopes: jsonb("scopes").$type<string[]>().notNull().default([]),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_api_keys_store_idx").on(table.storeId)],
+);
+
+/**
+ * Outbound Store Webhooks with HMAC-SHA256 signing secret (`#081`).
+ */
+export const storeWebhooks = pgTable(
+  "store_webhooks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    label: varchar("label", { length: 120 }).notNull(),
+    targetUrl: text("target_url").notNull(),
+    signingSecret: varchar("signing_secret", { length: 96 }).notNull(),
+    events: jsonb("events").$type<string[]>().notNull().default([]),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_webhooks_store_idx").on(table.storeId)],
+);
+
+/**
+ * Store Webhook Delivery & Test Dispatch Log (`#081`).
+ */
+export const storeWebhookDeliveries = pgTable(
+  "store_webhook_deliveries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    webhookId: uuid("webhook_id")
+      .notNull()
+      .references(() => storeWebhooks.id, { onDelete: "cascade" }),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    eventName: varchar("event_name", { length: 80 }).notNull(),
+    httpStatus: integer("http_status").notNull().default(200),
+    signatureHeader: varchar("signature_header", { length: 128 }).notNull(),
+    payloadPreview: jsonb("payload_preview")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("store_webhook_deliveries_store_idx").on(table.storeId)],
+);
+
+/**
+ * Global SaaS Announcements managed by Superadmin (`#131`).
+ */
+export const saasGlobalAnnouncements = pgTable("saas_global_announcements", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title", { length: 160 }).notNull(),
+  body: text("body").notNull(),
+  severity: varchar("severity", { length: 24 })
+    .$type<AnnouncementSeverity>()
+    .notNull()
+    .default("INFO"),
+  targetAudience: varchar("target_audience", { length: 32 })
+    .notNull()
+    .default("ALL_MERCHANTS"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/**
+ * Platform Security IP/CIDR Blocks & Alerts managed by Superadmin (`#136`).
+ */
+export const saasSecurityBlocks = pgTable("saas_security_blocks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  ipOrCidr: varchar("ip_or_cidr", { length: 64 }).notNull().unique(),
+  reason: varchar("reason", { length: 240 }).notNull(),
+  severity: varchar("severity", { length: 24 })
+    .$type<SecurityBlockSeverity>()
+    .notNull()
+    .default("HIGH"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdByUserId: uuid("created_by_user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });

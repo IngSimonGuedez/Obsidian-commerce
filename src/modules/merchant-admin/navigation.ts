@@ -43,6 +43,13 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         relativePath: "/notifications",
         availableInEpic004: true,
       },
+      {
+        id: "activity",
+        label: "Actividad reciente",
+        catalogRef: "#030",
+        relativePath: "/activity",
+        availableInEpic004: true,
+      },
     ],
   },
   {
@@ -405,6 +412,48 @@ export const MERCHANT_TEN_SECTIONS: readonly MerchantNavSection[] = [
         availableInEpic004: true,
       },
       {
+        id: "apps-marketplace",
+        label: "Marketplace de apps",
+        catalogRef: "#079",
+        relativePath: "/apps",
+        availableInEpic004: true,
+      },
+      {
+        id: "apps-installed",
+        label: "Apps instaladas",
+        catalogRef: "#080",
+        relativePath: "/apps/installed",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-webhooks",
+        label: "API y webhooks",
+        catalogRef: "#081",
+        relativePath: "/settings/webhooks",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-team",
+        label: "Miembros del equipo",
+        catalogRef: "#082",
+        relativePath: "/settings/team",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-roles",
+        label: "Roles y permisos",
+        catalogRef: "#083",
+        relativePath: "/settings/roles",
+        availableInEpic004: true,
+      },
+      {
+        id: "settings-invitations",
+        label: "Invitaciones y accesos",
+        catalogRef: "#084",
+        relativePath: "/settings/invitations",
+        availableInEpic004: true,
+      },
+      {
         id: "help-center",
         label: "Centro de ayuda",
         catalogRef: "#089",
@@ -520,6 +569,7 @@ export function resolveActiveSectionId(
 
   if (
     sub.startsWith("/settings") ||
+    sub.startsWith("/apps") ||
     sub.startsWith("/support") ||
     sub.startsWith("/account")
   ) {

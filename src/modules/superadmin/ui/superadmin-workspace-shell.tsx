@@ -132,6 +132,48 @@ const SUPERADMIN_CHAPTERS: ReadonlyArray<{
         icon: Server,
       },
       {
+        id: "apps",
+        label: "Apps globales",
+        href: "/admin/apps",
+        icon: Layers,
+      },
+      {
+        id: "announcements",
+        label: "Anuncios globales",
+        href: "/admin/announcements",
+        icon: Tag,
+      },
+      {
+        id: "staff",
+        label: "Personal y admins",
+        href: "/admin/staff",
+        icon: Users,
+      },
+      {
+        id: "roles",
+        label: "Roles internos",
+        href: "/admin/roles",
+        icon: ShieldCheck,
+      },
+      {
+        id: "audit-logs",
+        label: "Registros y auditoría",
+        href: "/admin/audit-logs",
+        icon: FileText,
+      },
+      {
+        id: "security",
+        label: "Seguridad y accesos",
+        href: "/admin/security",
+        icon: Lock,
+      },
+      {
+        id: "system-status",
+        label: "Estado de la plataforma",
+        href: "/admin/system-status",
+        icon: Activity,
+      },
+      {
         id: "settings",
         label: "Configuración global",
         href: "/admin/settings",

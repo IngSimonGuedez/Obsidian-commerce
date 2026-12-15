@@ -10,6 +10,7 @@ import { AtmosphericModeSwitcher } from "@/shared/ui/atmospheric-mode-switcher";
 export type CommercialNavKey =
   | "home"
   | "features"
+  | "integrations"
   | "how-it-works"
   | "templates"
   | "pricing"
@@ -33,6 +34,7 @@ const NAV_LINKS: ReadonlyArray<{
 }> = [
   { key: "home", label: "Inicio", href: "/" },
   { key: "features", label: "Funcionalidades", href: "/features" },
+  { key: "integrations", label: "Integraciones", href: "/integrations" },
   { key: "how-it-works", label: "Cómo funciona", href: "/how-it-works" },
   { key: "templates", label: "Plantillas", href: "/templates" },
   { key: "pricing", label: "Precios", href: "/pricing" },
